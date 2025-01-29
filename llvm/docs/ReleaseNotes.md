@@ -590,6 +590,9 @@ Changes to LLDB
 
 * Incorrect floating-point register DWARF numbers for LoongArch were [fixed](https://github.com/llvm/llvm-project/pull/120391).
 
+* When building LLDB with Python support, the minimum version of Python is now
+  3.8.
+
 Changes to BOLT
 ---------------------------------
 
