@@ -4021,14 +4021,7 @@ bool SelectionDAGLegalize::ExpandNode(SDNode *Node) {
     else
       Index = DAG.getNode(ISD::MUL, dl, Index.getValueType(), Index,
                           DAG.getConstant(EntrySize, dl, Index.getValueType()));
-
-    // NB: Operands commuted for capabilities as PTRADD always takes the
-    // pointer on the left, but not for integers (would perturb tests).
-    SDValue Addr;
-    if (Table.getValueType().isFatPointer())
-      Addr = DAG.getNode(ISD::PTRADD, dl, Table.getValueType(), Table, Index);
-    else
-      Addr = DAG.getNode(ISD::ADD, dl, Table.getValueType(), Index, Table);
+    SDValue Addr = DAG.getMemBasePlusOffset(Table, Index, dl);
 
     EVT MemVT = EVT::getIntegerVT(*DAG.getContext(), EntrySize * 8);
     SDValue LD = DAG.getExtLoad(
@@ -4037,14 +4030,10 @@ bool SelectionDAGLegalize::ExpandNode(SDNode *Node) {
     Addr = LD;
     if (TLI.isJumpTableRelative()) {
       // For PIC, the sequence is:
-      // BRIND(load(Jumptable + index) + RelocBase)
+      // BRIND(RelocBase + load(Jumptable + index))
       // RelocBase can be JumpTable, GOT or some sort of global base.
-      SDValue Base = TLI.getPICJumpTableRelocBase(Table, DAG);
-      // NB: See table indexing comment
-      if (Base.getValueType().isFatPointer())
-        Addr = DAG.getNode(ISD::PTRADD, dl, Base.getValueType(), Base, Addr);
-      else
-        Addr = DAG.getNode(ISD::ADD, dl, Base.getValueType(), Addr, Base);
+      Addr = DAG.getMemBasePlusOffset(TLI.getPICJumpTableRelocBase(Table, DAG),
+                                      Addr, dl);
     }
 
     Tmp1 = TLI.expandIndirectJTBranch(dl, LD.getValue(1), Addr, JTI, DAG);
