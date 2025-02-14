@@ -45,7 +45,7 @@ include "RISCVMacroFusion.td"
 //===----------------------------------------------------------------------===//
 // RISC-V Scheduling Models
 //===----------------------------------------------------------------------===//
-
+include "RISCVSchedGenericOOO.td"
 include "RISCVSchedCodasipX730.td"
 include "RISCVSchedCodasipA730.td"
 include "RISCVSchedCodasipV730.td"
