@@ -258,13 +258,10 @@ void RISCVELFStreamer::emitCheriCapability(const MCExpr *Value,
   insert(DF);
 }
 
-namespace llvm {
-MCELFStreamer *createRISCVELFStreamer(MCContext &C,
-                                      std::unique_ptr<MCAsmBackend> MAB,
-                                      std::unique_ptr<MCObjectWriter> MOW,
-                                      std::unique_ptr<MCCodeEmitter> MCE) {
-  RISCVELFStreamer *S =
-      new RISCVELFStreamer(C, std::move(MAB), std::move(MOW), std::move(MCE));
-  return S;
+MCStreamer *llvm::createRISCVELFStreamer(const Triple &, MCContext &C,
+                                         std::unique_ptr<MCAsmBackend> &&MAB,
+                                         std::unique_ptr<MCObjectWriter> &&MOW,
+                                         std::unique_ptr<MCCodeEmitter> &&MCE) {
+  return new RISCVELFStreamer(C, std::move(MAB), std::move(MOW),
+                              std::move(MCE));
 }
-} // namespace llvm
