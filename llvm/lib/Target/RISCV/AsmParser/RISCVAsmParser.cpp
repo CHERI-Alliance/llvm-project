@@ -33,6 +33,7 @@
 #include "llvm/MC/MCRegisterInfo.h"
 #include "llvm/MC/MCStreamer.h"
 #include "llvm/MC/MCSubtargetInfo.h"
+#include "llvm/MC/MCTargetOptions.h"
 #include "llvm/MC/MCValue.h"
 #include "llvm/MC/TargetRegistry.h"
 #include "llvm/Support/Casting.h"
@@ -81,6 +82,8 @@ class RISCVAsmParser : public MCTargetAsmParser {
 
   SmallVector<ParserOptionsSet, 4> ParserOptionsStack;
   ParserOptionsSet ParserOptions;
+
+  RISCVABI::ABI ABI;
 
   SMLoc getLoc() const { return getParser().getTok().getLoc(); }
   bool isRV64() const { return getSTI().hasFeature(RISCV::Feature64Bit); }
@@ -364,8 +367,8 @@ public:
 
     // Use computeTargetABI to check if ABIName is valid. If invalid, output
     // error message.
-    RISCVABI::computeTargetABI(STI.getTargetTriple(), STI.getFeatureBits(),
-                               ABIName);
+    ABI = RISCVABI::computeTargetABI(STI.getTargetTriple(),
+                                     STI.getFeatureBits(), ABIName);
 
     const MCObjectFileInfo *MOFI = Parser.getContext().getObjectFileInfo();
     ParserOptions.IsPicEnabled = MOFI->isPositionIndependent();
@@ -712,7 +715,8 @@ public:
 
     RISCV::Specifier VK = RISCV::S_None;
     return RISCVAsmParser::classifySymbolRef(getImm(), VK) &&
-           VK == ELF::R_RISCV_TPREL_ADD;
+           (VK == ELF::R_RISCV_TPREL_ADD ||
+            VK == ELF::R_RISCV_CHERI_TLS_TGOT_ADD);
   }
 
   bool isTLSDESCCallSymbol() const {
@@ -1027,7 +1031,8 @@ public:
     return RISCVAsmParser::classifySymbolRef(getImm(), VK) &&
            (VK == RISCV::S_LO || VK == RISCV::S_PCREL_LO ||
             VK == RISCV::S_TPREL_LO || VK == ELF::R_RISCV_TLSDESC_LOAD_LO12 ||
-            VK == ELF::R_RISCV_TLSDESC_ADD_LO12);
+            VK == ELF::R_RISCV_TLSDESC_ADD_LO12 ||
+            VK == ELF::R_RISCV_CHERI_TLS_TGOT_LO12_I);
   }
 
   bool isSImm12Lsb00000() const {
@@ -1072,7 +1077,8 @@ public:
 
     RISCV::Specifier VK = RISCV::S_None;
     return RISCVAsmParser::classifySymbolRef(getImm(), VK) &&
-           (VK == ELF::R_RISCV_HI20 || VK == ELF::R_RISCV_TPREL_HI20);
+           (VK == ELF::R_RISCV_HI20 || VK == ELF::R_RISCV_TPREL_HI20 ||
+            VK == ELF::R_RISCV_CHERI_TLS_TGOT_HI20);
   }
 
   bool isUImm20AUIPC() const {
@@ -1087,7 +1093,9 @@ public:
     return RISCVAsmParser::classifySymbolRef(getImm(), VK) &&
            (VK == ELF::R_RISCV_PCREL_HI20 || VK == ELF::R_RISCV_GOT_HI20 ||
             VK == ELF::R_RISCV_TLS_GOT_HI20 || VK == ELF::R_RISCV_TLS_GD_HI20 ||
-            VK == ELF::R_RISCV_TLSDESC_HI20);
+            VK == ELF::R_RISCV_TLSDESC_HI20 ||
+            VK == ELF::R_RISCV_CHERI_TLS_TGOT_GOT_HI20 ||
+            VK == ELF::R_RISCV_CHERI_TLS_TGOT_GD_HI20);
   }
 
   bool isImmZero() const {
@@ -2494,7 +2502,8 @@ bool RISCVAsmParser::parseExprWithSpecifier(const MCExpr *&Res, SMLoc &E) {
   if (getLexer().getKind() != AsmToken::Identifier)
     return TokError("expected '%' relocation specifier");
   StringRef Identifier = getParser().getTok().getIdentifier();
-  auto Spec = RISCV::parseSpecifierName(Identifier);
+  auto Spec = RISCV::parseSpecifierName(Identifier,
+                                        RISCVABI::isCheriPureCapABI(ABI));
   if (!Spec)
     return TokError("invalid relocation specifier");
 
@@ -4358,8 +4367,12 @@ void RISCVAsmParser::emitCapLoadTLSIEAddress(MCInst &Inst, SMLoc IDLoc,
   MCOperand TmpReg = MCOperand::createReg(convertGPRToGPCR(DestReg.getReg()));
   const MCExpr *Symbol = Inst.getOperand(1).getExpr();
   unsigned SecondOpcode = isRV64() ? RISCV::CLD : RISCV::CLW;
-  emitAuipccInstPair(DestReg, TmpReg, Symbol, ELF::R_RISCV_TLS_GOT_HI20,
-                     SecondOpcode, IDLoc, Out);
+  RISCV::Specifier VKHi;
+  if (RISCVABI::isCheriPureCapABI(ABI) && MCTargetOptions::cheriTLSUseTGOT())
+    VKHi = ELF::R_RISCV_CHERI_TLS_TGOT_GOT_HI20;
+  else
+    VKHi = ELF::R_RISCV_TLS_GOT_HI20;
+  emitAuipccInstPair(DestReg, TmpReg, Symbol, VKHi, SecondOpcode, IDLoc, Out);
 }
 
 void RISCVAsmParser::emitCapLoadTLSGDCap(MCInst &Inst, SMLoc IDLoc,
@@ -4372,11 +4385,15 @@ void RISCVAsmParser::emitCapLoadTLSGDCap(MCInst &Inst, SMLoc IDLoc,
   //             CINCOFFSET cdest, cdest, %pcrel_lo(TmpLabel)
   MCOperand DestReg = Inst.getOperand(0);
   const MCExpr *Symbol = Inst.getOperand(1).getExpr();
+  RISCV::Specifier VKHi;
+  if (RISCVABI::isCheriPureCapABI(ABI) && MCTargetOptions::cheriTLSUseTGOT())
+    VKHi = ELF::R_RISCV_CHERI_TLS_TGOT_GD_HI20;
+  else
+    VKHi = ELF::R_RISCV_TLS_GD_HI20;
   const bool HasZCheriPurecap =
       STI->hasFeature(RISCV::FeatureStdExtZCheriPureCap);
   const unsigned IncOpc = HasZCheriPurecap ? RISCV::CADDI : RISCV::CIncOffsetImm;
-  emitAuipccInstPair(DestReg, DestReg, Symbol, ELF::R_RISCV_TLS_GD_HI20,
-                     IncOpc, IDLoc, Out);
+  emitAuipccInstPair(DestReg, DestReg, Symbol, VKHi, IncOpc, IDLoc, Out);
 }
 
 bool RISCVAsmParser::checkPseudoCIncOffsetTPRel(MCInst &Inst,

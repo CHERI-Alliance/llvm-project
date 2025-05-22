@@ -146,6 +146,7 @@ static void addFixup(SmallVectorImpl<MCFixup> &Fixups, uint32_t Offset,
   case RISCV::fixup_riscv_qc_e_branch:
   case RISCV::fixup_riscv_qc_e_call_plt:
   case RISCV::fixup_riscv_nds_branch_10:
+  case RISCV::fixup_riscv_tlsdesc_hi20:
     PCRel = true;
   }
   Fixups.push_back(MCFixup::create(Offset, Value, Kind, PCRel));
@@ -299,13 +300,15 @@ void RISCVMCCodeEmitter::expandCIncOffsetTPRel(
          "Expected expression as third input to CTP-relative cincoffset");
 
   const MCSpecifierExpr *Expr = dyn_cast<MCSpecifierExpr>(SrcSymbol.getExpr());
-  assert(Expr && Expr->getSpecifier() == ELF::R_RISCV_TPREL_ADD &&
+  assert(Expr && (Expr->getSpecifier() == ELF::R_RISCV_TPREL_ADD ||
+                  Expr->getSpecifier() == ELF::R_RISCV_CHERI_TLS_TGOT_ADD) &&
          "Expected tprel_add relocation on CTP-relative symbol");
 
   // Emit the correct tprel_add relocation for the symbol.
-  addFixup(Fixups, 0, Expr, ELF::R_RISCV_TPREL_ADD);
+  addFixup(Fixups, 0, Expr, Expr->getSpecifier());
 
-  // Emit fixup_riscv_relax for tprel_add where the relax feature is enabled.
+  // Emit fixup_riscv_relax for tprel_add/tgot_tprel_add where the relax
+  // feature is enabled.
   if (STI.hasFeature(RISCV::FeatureRelax))
     Fixups.back().setLinkerRelaxable();
 
@@ -726,6 +729,28 @@ uint64_t RISCVMCCodeEmitter::getImmOpValue(const MCInst &MI, unsigned OpNo,
       FixupKind = RISCV::fixup_riscv_qc_abs20_u;
       RelaxCandidate = true;
       break;
+    case ELF::R_RISCV_TLSDESC_LOAD_LO12:
+      FixupKind = RISCV::fixup_riscv_tlsdesc_load_lo12;
+      break;
+    case ELF::R_RISCV_TLSDESC_ADD_LO12:
+      FixupKind = RISCV::fixup_riscv_tlsdesc_add_lo12;
+      break;
+    case ELF::R_RISCV_TLSDESC_CALL:
+      FixupKind = RISCV::fixup_riscv_tlsdesc_call;
+      break;
+    case ELF::R_RISCV_CHERI_TLS_TGOT_LO12_I:
+      if (MIFrm != RISCVII::InstFormatI)
+        llvm_unreachable("ELF::R_RISCV_CHERI_TLS_TGOT_LO12_I used with "
+                         "unexpected instruction format");
+      RelaxCandidate = true;
+      break;
+    case ELF::R_RISCV_CHERI_TLS_TGOT_HI20:
+      RelaxCandidate = true;
+      break;
+    case ELF::R_RISCV_CHERI_TLS_TGOT_ADD:
+      // See ELF::R_RISCV_TPREL_ADD.
+      llvm_unreachable("ELF::R_RISCV_CHERI_TLS_TGOT_ADD should not represent "
+                       "an instruction operand");
     }
   } else if (Kind == MCExpr::SymbolRef || Kind == MCExpr::Binary) {
     // FIXME: Sub kind binary exprs have chance of underflow.

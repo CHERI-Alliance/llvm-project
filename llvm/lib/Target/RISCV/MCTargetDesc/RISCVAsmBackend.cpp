@@ -87,6 +87,11 @@ MCFixupKindInfo RISCVAsmBackend::getFixupKindInfo(MCFixupKind Kind) const {
 
       // Andes fixups
       {"fixup_riscv_nds_branch_10", 0, 32, 0},
+
+      {"fixup_riscv_tlsdesc_hi20", 12, 20, 0},
+      {"fixup_riscv_tlsdesc_load_lo12", 20, 12, 0},
+      {"fixup_riscv_tlsdesc_add_lo12", 20, 12, 0},
+      {"fixup_riscv_tlsdesc_call", 0, 0, 0},
   };
   static_assert((std::size(Infos)) == RISCV::NumTargetFixupKinds,
                 "Not all fixup kinds added to Infos array");
@@ -697,6 +702,8 @@ static const MCFixup *getPCRelHiFixup(const MCSpecifierExpr &Expr,
     case ELF::R_RISCV_TLS_GOT_HI20:
     case ELF::R_RISCV_TLS_GD_HI20:
     case ELF::R_RISCV_TLSDESC_HI20:
+    case ELF::R_RISCV_CHERI_TLS_TGOT_GOT_HI20:
+    case ELF::R_RISCV_CHERI_TLS_TGOT_GD_HI20:
       *DFOut = DF;
       return &F;
     }
