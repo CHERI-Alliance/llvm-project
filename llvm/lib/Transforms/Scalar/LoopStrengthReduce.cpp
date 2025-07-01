@@ -1502,6 +1502,10 @@ void Cost::RateFormula(const Formula &F, SmallPtrSetImpl<const SCEV *> &Regs,
       return;
   }
   for (const SCEV *BaseReg : F.BaseRegs) {
+    if (!TTI->isLegalBaseRegForLSR(BaseReg)) {
+      Lose();
+      return;
+    }
     if (VisitedRegs.count(BaseReg)) {
       Lose();
       return;
