@@ -16,12 +16,12 @@
 ; PRELINK-LABEL: @foo
 ; PRELINK-LABEL: yes:
 ; PRELINK-LABEL: no:
-; PRELINK-NEXT:     call void @llvm.instrprof.increment(ptr @foo, i64 [[#]], i32 2, i32 1)
+; PRELINK-NEXT:     call void @llvm.instrprof.increment.p0(ptr @foo, i64 [[#]], i32 2, i32 1)
 
 ; PRELINK-LABEL: @an_entrypoint
 ; PRELINK:       br i1 %t, label %yes, label %common.ret, !prof ![[PREPROF:[0-9]+]]
 ; PRELINK-LABEL: yes:
-; PRELINK-NEXT:    call void @llvm.instrprof.increment(ptr @an_entrypoint, i64 [[#]], i32 2, i32 1)
+; PRELINK-NEXT:    call void @llvm.instrprof.increment.p0(ptr @an_entrypoint, i64 [[#]], i32 2, i32 1)
 ; PRELINK:      ![[#]] = !{i32 1, !"ProfileSummary", !1}
 ; PRELINK:      ![[#]] = !{!"TotalCount", i64 151600}
 ; PRELINK:      ![[#]] = !{!"MaxCount", i64 102000}
