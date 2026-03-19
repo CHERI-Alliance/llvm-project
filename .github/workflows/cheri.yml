@@ -1,0 +1,63 @@
+name: CHERI LLVM CI
+
+on: [push]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: the-capable-hub-aws-ci
+    #runs-on: ubuntu-latest
+    env:
+      BASE_DIR: ${{github.workspace}}/volatile/${{ github.job }}
+      CMAKE_GENERATOR: Ninja
+      LIT_XFAIL: SemaCXX/warn-unsafe-buffer-usage-libc-functions.cpp;ExecutionEngine/OrcLazy/debug-descriptor.ll;ExecutionEngine/OrcLazy/debug-objects.ll;Driver/hexagon-toolchain-linux.c
+      LLVM_LIT_ARGS: --max-time 3600 --timeout 300 -s -vv
+    container:
+        image: capablehub/tch-ubuntu-24-builder:latest
+
+    steps:
+      - name: setup
+        run: |
+          mkdir -p "$BASE_DIR"
+          echo HOME=/home/ci | sudo tee -a $GITHUB_ENV
+          ln -sf /home/ci "$BASE_DIR"
+
+          sudo apt-get update && sudo apt-get install -y ccache googletest mold python3-psutil
+        
+      - uses: actions/checkout@v5
+        with:
+          path: ${{env.BASE_DIR}}
+
+      - name: ccache
+        uses: hendrikmuhs/ccache-action@v1.2.21
+        with:
+          max-size: 10G
+          
+      - name: configure
+        run: |
+          cmake -S "$BASE_DIR/llvm" -B "$BASE_DIR/build" \
+              -Wno-dev \
+              -DCMAKE_BUILD_TYPE=Release \
+              -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+              -DCMAKE_C_COMPILER_LAUNCHER=ccache \
+              -DLLVM_ENABLE_PROJECTS="clang;lld" \
+              -DLLVM_TARGETS_TO_BUILD="AArch64;Mips;RISCV;X86" \
+              -DLLVM_ENABLE_ASSERTIONS=ON \
+              -DLLVM_USE_LINKER=mold \
+              -DLLVM_INCLUDE_EXAMPLES=OFF \
+              -DLLVM_ENABLE_RTTI=ON \
+              -DLLVM_ENABLE_EH=ON  \
+              -DLLVM_LIT_ARGS="${LLVM_LIT_ARGS}" \
+              -DCLANG_DEFAULT_RTLIB="compiler-rt" \
+                            
+      - name: build
+        working-directory: "${{env.BASE_DIR}}/build"
+        run: |
+          ninja
+          
+      - name: test
+        working-directory: "${{env.BASE_DIR}}/build"
+        run: |
+          ninja check-all
