@@ -56,6 +56,22 @@ static LLVM_THREAD_LOCAL std::vector<ThreadPoolTaskGroup *>
     *CurrentThreadTaskGroups = nullptr;
 #endif
 
+void StdThreadPool::asyncEnqueue(std::function<void()> Task,
+                                 ThreadPoolTaskGroup *Group) {
+  int requestedThreads;
+  {
+    // Lock the queue and push the new task
+    std::unique_lock<std::mutex> LockGuard(QueueLock);
+
+    // Don't allow enqueueing after disabling the pool
+    assert(EnableFlag && "Queuing a thread during ThreadPool destruction");
+    Tasks.emplace_back(std::make_pair(std::move(Task), Group));
+    requestedThreads = ActiveThreads + Tasks.size();
+  }
+  QueueCondition.notify_one();
+  grow(requestedThreads);
+}
+
 // WaitingForGroup == nullptr means all tasks regardless of their group.
 void StdThreadPool::processTasks(ThreadPoolTaskGroup *WaitingForGroup) {
   while (true) {

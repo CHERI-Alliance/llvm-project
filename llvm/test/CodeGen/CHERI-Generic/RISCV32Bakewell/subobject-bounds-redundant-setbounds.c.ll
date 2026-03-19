@@ -38,7 +38,7 @@ define void @use_inline(ptr addrspace(200) nocapture %arg) local_unnamed_addr ad
 ; ASM-NEXT:    sw a1, 0(ca0)
 ; ASM-NEXT:    ret
 ; CHECK-LABEL: define void @use_inline(
-; CHECK-SAME: ptr addrspace(200) nocapture [[ARG:%.*]]) local_unnamed_addr addrspace(200) #[[ATTR0:[0-9]+]] {
+; CHECK-SAME: ptr addrspace(200) captures(none) [[ARG:%.*]]) local_unnamed_addr addrspace(200) #[[ATTR0:[0-9]+]] {
 ; CHECK-NEXT:    store i32 2, ptr addrspace(200) [[ARG]], align 4
 ; CHECK-NEXT:    ret void
 ;

@@ -163,20 +163,7 @@ private:
   /// Asynchronous submission of a task to the pool. The returned future can be
   /// used to wait for the task to finish and is *non-blocking* on destruction.
   void asyncEnqueue(std::function<void()> Task,
-                    ThreadPoolTaskGroup *Group) override {
-    int requestedThreads;
-    {
-      // Lock the queue and push the new task
-      std::unique_lock<std::mutex> LockGuard(QueueLock);
-
-      // Don't allow enqueueing after disabling the pool
-      assert(EnableFlag && "Queuing a thread during ThreadPool destruction");
-      Tasks.emplace_back(std::make_pair(std::move(Task), Group));
-      requestedThreads = ActiveThreads + Tasks.size();
-    }
-    QueueCondition.notify_one();
-    grow(requestedThreads);
-  }
+                    ThreadPoolTaskGroup *Group) override;
 
   /// Grow to ensure that we have at least `requested` Threads, but do not go
   /// over MaxThreadCount.
