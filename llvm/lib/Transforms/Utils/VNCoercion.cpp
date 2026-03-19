@@ -355,7 +355,7 @@ int analyzeLoadFromClobberingMemInst(Type *LoadTy, Value *LoadPtr,
 
 static Value *getStoreValueForLoadHelper(Value *SrcVal, unsigned Offset,
                                          Type *LoadTy, IRBuilderBase &Builder,
-                                         const DataLayout &DL) {
+                                         Function *F) {
   LLVMContext &Ctx = SrcVal->getType()->getContext();
 
   // If two pointers are in the same address space, they have the same size,
@@ -384,14 +384,15 @@ static Value *getStoreValueForLoadHelper(Value *SrcVal, unsigned Offset,
     return SrcVal;
   }
 
+  const DataLayout &DL = F->getDataLayout();
   uint64_t StoreSize =
       (DL.getTypeSizeInBits(SrcVal->getType()).getFixedValue() + 7) / 8;
   uint64_t LoadSize = (DL.getTypeSizeInBits(LoadTy).getFixedValue() + 7) / 8;
 
   if ((LoadSize == StoreSize) && Offset == 0 &&
        SrcVal->getType()->isPointerTy() && LoadTy->isPointerTy())
-    return coerceAvailableValueToLoadType(
-        Builder.CreateBitCast(SrcVal, LoadTy), LoadTy, Builder, DL);
+    return coerceAvailableValueToLoadType(Builder.CreateBitCast(SrcVal, LoadTy),
+                                          LoadTy, Builder, F);
 
   // Compute which bits of the stored value are being used by the load.  Convert
   // to an integer type to start with.
@@ -441,7 +442,7 @@ Value *getValueForLoad(Value *SrcVal, unsigned Offset, Type *LoadTy,
          "Expected offset of zero and LoadSize <= SrcValSize");
 #endif
   IRBuilder<> Builder(InsertPt);
-  SrcVal = getStoreValueForLoadHelper(SrcVal, Offset, LoadTy, Builder, DL);
+  SrcVal = getStoreValueForLoadHelper(SrcVal, Offset, LoadTy, Builder, F);
   return coerceAvailableValueToLoadType(SrcVal, LoadTy, Builder, F);
 }
 
