@@ -12,7 +12,7 @@ jobs:
     env:
       BASE_DIR: ${{github.workspace}}/volatile/${{ github.job }}
       CMAKE_GENERATOR: Ninja
-      LIT_XFAIL: SemaCXX/warn-unsafe-buffer-usage-libc-functions.cpp;ExecutionEngine/OrcLazy/debug-descriptor.ll;ExecutionEngine/OrcLazy/debug-objects.ll;Driver/hexagon-toolchain-linux.c
+      LIT_XFAIL: SemaCXX/warn-unsafe-buffer-usage-libc-functions.cpp;Driver/hexagon-toolchain-linux.c
       LLVM_LIT_ARGS: --max-time 3600 --timeout 300 -s -vv
     container:
         image: capablehub/tch-ubuntu-24-builder:latest
