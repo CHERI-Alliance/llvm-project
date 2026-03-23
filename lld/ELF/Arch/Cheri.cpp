@@ -1016,12 +1016,12 @@ static bool needsCheriMipsTrampoline(Ctx &ctx, RelType type, const Symbol &sym) 
 static Symbol &getCheriMipsTrampolineSym(Ctx &ctx, RelType type, Symbol &sym) {
   assert(needsCheriMipsTrampoline(ctx, type, sym));
 
-  if (sym.includeInDynsym(ctx))
+  if (sym.isExported)
     return sym;
 
   Defined &newSym = *ctx.symtab->ensureSymbolWillBeInDynsym(&sym);
   assert(newSym.isFunc() && "This should only be used for functions");
-  assert(newSym.includeInDynsym(ctx));
+  assert(newSym.isExported);
   assert(newSym.binding == llvm::ELF::STB_GLOBAL);
   assert(newSym.visibility() == llvm::ELF::STV_HIDDEN);
   return newSym;
@@ -1054,7 +1054,7 @@ void addRelativeCapabilityRelocation(
     if (ctx.arg.emachine != EM_RISCV)
       error("Relative Relocs method not implemented yet!");
     RelocationBaseSection &oSec =
-        sym->includeInDynsym(ctx) ? *ctx.mainPart->relaDyn : *ctx.in.relaDyn;
+        ctx.arg.exportDynamic ? *ctx.mainPart->relaDyn : *ctx.in.relaDyn;
     oSec.addReloc(DynamicReloc::AgainstSymbol, R_RISCV_CHERI_RELATIVE, isec,
                   offsetInSec, *sym, addend, expr, ctx.target->symbolicRel);
     writeCatableRelocationFragments(ctx, &isec, sym, offsetInSec);

@@ -30,7 +30,7 @@ using namespace lld;
 using namespace lld::elf;
 
 Defined *SymbolTable::ensureSymbolWillBeInDynsym(Symbol* original) {
-  assert(!original->includeInDynsym(ctx) && "Already included in dynsym?");
+  assert(!original->isExported && "Already included in dynsym?");
   assert(original->isFunc() && "This should only be used for functions");
   // Hack: Add a new global symbol with a unique name so that we can use
   // a dynamic relocation against it.
@@ -60,6 +60,7 @@ Defined *SymbolTable::ensureSymbolWillBeInDynsym(Symbol* original) {
   newSym->usedByDynReloc = true;
   newSym->isUsedInRegularObj = true;
   newSym->isPreemptible = false;
+  newSym->isExported = true;
   assert(newSym->computeBinding(ctx) == llvm::ELF::STB_GLOBAL);
 
   assert(newSym->isFunc() && "This should only be used for functions");
