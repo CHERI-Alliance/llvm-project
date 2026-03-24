@@ -405,9 +405,7 @@ public:
   }
 
   uint64_t value;
-private:
   uint64_t size; // Avoid accessing this directly due to CHERI st_size hack.
-public:
   SectionBase *section;
 };
 
