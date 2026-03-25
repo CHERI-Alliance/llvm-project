@@ -1853,7 +1853,7 @@ void RelocationBaseSection::finalizeContents() {
     if (ctx.in.relaDyn.get() == this) {
       if (ctx.in.igotPlt && ctx.in.igotPlt->isNeeded()) {
         getParent()->info = ctx.in.igotPlt->getParent()->sectionIndex;
-      } else if (!ctx.arg.hasDynSymTab) {
+      } else if (!ctx.hasDynsym) {
         getParent()->info = 0;
       }
     }
