@@ -461,7 +461,8 @@ void elf::parseVersionAndComputeIsPreemptible(Ctx &ctx) {
   // Let them parse and update their names to exclude version suffix.
   // In addition, compute isExported and isPreemptible.
   bool hasDynsym = ctx.hasDynsym;
-  bool maybePreemptible = ctx.sharedFiles.size() || ctx.arg.shared;
+  bool maybePreemptible =
+      ctx.sharedFiles.size() || ctx.arg.shared || ctx.arg.isCheriAbi;
   for (Symbol *sym : ctx.symtab->getSymbols()) {
     if (sym->hasVersionSuffix)
       sym->parseSymbolVersion(ctx);
