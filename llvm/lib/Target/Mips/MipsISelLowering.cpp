@@ -2714,7 +2714,8 @@ SDValue MipsTargetLowering::lowerREADCYCLECOUNTER(SDValue Op,
   SDLoc DL(Op);
   MachineFunction &MF = DAG.getMachineFunction();
   unsigned RdhwrOpc, DestReg;
-  EVT PtrVT = getPointerTy(DAG.getDataLayout());
+  EVT PtrVT = getPointerTy(DAG.getDataLayout(),
+                           0); // TODO check that ASO is correct here
 
   if (PtrVT == MVT::i64) {
     RdhwrOpc = Mips::RDHWR64;
