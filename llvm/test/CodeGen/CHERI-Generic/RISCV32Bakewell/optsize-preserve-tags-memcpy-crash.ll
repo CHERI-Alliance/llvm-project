@@ -98,15 +98,15 @@ define hidden void @default_preserve_tags_memmove(i8 addrspace(200)* %dst, i8 ad
 ; CHECK-LABEL: default_preserve_tags_memmove:
 ; CHECK:       # %bb.0:
 ; CHECK-NEXT:    lw a2, 24(ca1)
-; CHECK-NEXT:    lc ca3, 0(ca1)
-; CHECK-NEXT:    lh a4, 28(ca1)
-; CHECK-NEXT:    lc ca5, 16(ca1)
-; CHECK-NEXT:    lb a6, 30(ca1)
-; CHECK-NEXT:    sc ca3, 0(ca0)
+; CHECK-NEXT:    lh a3, 28(ca1)
+; CHECK-NEXT:    lb a4, 30(ca1)
+; CHECK-NEXT:    lc ca5, 0(ca1)
+; CHECK-NEXT:    lc ca6, 16(ca1)
+; CHECK-NEXT:    sc ca5, 0(ca0)
 ; CHECK-NEXT:    lc ca1, 8(ca1)
-; CHECK-NEXT:    sc ca5, 16(ca0)
-; CHECK-NEXT:    sb a6, 30(ca0)
-; CHECK-NEXT:    sh a4, 28(ca0)
+; CHECK-NEXT:    sc ca6, 16(ca0)
+; CHECK-NEXT:    sb a4, 30(ca0)
+; CHECK-NEXT:    sh a3, 28(ca0)
 ; CHECK-NEXT:    sc ca1, 8(ca0)
 ; CHECK-NEXT:    sw a2, 24(ca0)
 ; CHECK-NEXT:    ret

@@ -15,17 +15,17 @@ define i64 @load_global_i64_align_1(i64 %y) addrspace(200) nounwind {
 ; CHECK-NEXT:    lbu a2, 1(ca0)
 ; CHECK-NEXT:    lbu a3, 2(ca0)
 ; CHECK-NEXT:    lbu a4, 3(ca0)
-; CHECK-NEXT:    lbu a5, 4(ca0)
 ; CHECK-NEXT:    slli a2, a2, 8
 ; CHECK-NEXT:    or a1, a2, a1
-; CHECK-NEXT:    lbu a2, 5(ca0)
+; CHECK-NEXT:    lbu a2, 4(ca0)
 ; CHECK-NEXT:    slli a3, a3, 16
 ; CHECK-NEXT:    slli a4, a4, 24
 ; CHECK-NEXT:    or a3, a4, a3
+; CHECK-NEXT:    lbu a4, 5(ca0)
+; CHECK-NEXT:    slli a4, a4, 8
+; CHECK-NEXT:    or a2, a4, a2
 ; CHECK-NEXT:    lbu a4, 6(ca0)
 ; CHECK-NEXT:    lbu a0, 7(ca0)
-; CHECK-NEXT:    slli a2, a2, 8
-; CHECK-NEXT:    or a2, a2, a5
 ; CHECK-NEXT:    slli a4, a4, 16
 ; CHECK-NEXT:    slli a0, a0, 24
 ; CHECK-NEXT:    or a0, a0, a4
@@ -43,15 +43,15 @@ define i64 @load_global_i64_align_2(i64 %y) addrspace(200) nounwind {
 ; CHECK-NEXT:  .LBB1_1: # Label of block must be emitted
 ; CHECK-NEXT:    auipc ca0, %got_pcrel_hi(a2)
 ; CHECK-NEXT:    lc ca0, %pcrel_lo(.LBB1_1)(ca0)
-; CHECK-NEXT:    lhu a1, 2(ca0)
-; CHECK-NEXT:    lhu a2, 0(ca0)
-; CHECK-NEXT:    lhu a3, 4(ca0)
+; CHECK-NEXT:    lhu a1, 0(ca0)
+; CHECK-NEXT:    lhu a2, 2(ca0)
+; CHECK-NEXT:    slli a2, a2, 16
+; CHECK-NEXT:    or a1, a2, a1
+; CHECK-NEXT:    lhu a2, 4(ca0)
 ; CHECK-NEXT:    lhu a0, 6(ca0)
-; CHECK-NEXT:    slli a1, a1, 16
-; CHECK-NEXT:    or a1, a1, a2
-; CHECK-NEXT:    slli a3, a3, 32
+; CHECK-NEXT:    slli a2, a2, 32
 ; CHECK-NEXT:    slli a0, a0, 48
-; CHECK-NEXT:    or a0, a0, a3
+; CHECK-NEXT:    or a0, a0, a2
 ; CHECK-NEXT:    or a0, a0, a1
 ; CHECK-NEXT:    ret
   %ret = load i64, i64 addrspace(200)* @a2, align 2
@@ -63,10 +63,10 @@ define i64 @load_global_i64_align_4(i64 %y) addrspace(200) nounwind {
 ; CHECK-NEXT:  .LBB2_1: # Label of block must be emitted
 ; CHECK-NEXT:    auipc ca0, %got_pcrel_hi(a4)
 ; CHECK-NEXT:    lc ca0, %pcrel_lo(.LBB2_1)(ca0)
-; CHECK-NEXT:    lwu a1, 4(ca0)
-; CHECK-NEXT:    lwu a0, 0(ca0)
-; CHECK-NEXT:    slli a1, a1, 32
-; CHECK-NEXT:    or a0, a1, a0
+; CHECK-NEXT:    lwu a1, 0(ca0)
+; CHECK-NEXT:    lwu a0, 4(ca0)
+; CHECK-NEXT:    slli a0, a0, 32
+; CHECK-NEXT:    or a0, a0, a1
 ; CHECK-NEXT:    ret
   %ret = load i64, i64 addrspace(200)* @a4, align 4
   ret i64 %ret

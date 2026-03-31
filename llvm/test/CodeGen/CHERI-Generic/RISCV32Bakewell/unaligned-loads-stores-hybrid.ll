@@ -24,23 +24,23 @@ define i64 @load_global_i64_align_1(i64 %y) addrspace(200) nounwind {
 ; CHECK-NEXT:    caddi ca3, ca0, 2
 ; CHECK-NEXT:    caddi ca4, ca0, 3
 ; CHECK-NEXT:    lbu.cap a2, (ca2)
-; CHECK-NEXT:    caddi ca5, ca0, 4
-; CHECK-NEXT:    lbu.cap a3, (ca3)
-; CHECK-NEXT:    lbu.cap a4, (ca4)
 ; CHECK-NEXT:    slli a2, a2, 8
 ; CHECK-NEXT:    or a1, a2, a1
-; CHECK-NEXT:    caddi ca2, ca0, 5
+; CHECK-NEXT:    caddi ca2, ca0, 4
+; CHECK-NEXT:    lbu.cap a3, (ca3)
+; CHECK-NEXT:    lbu.cap a4, (ca4)
 ; CHECK-NEXT:    slli a3, a3, 16
 ; CHECK-NEXT:    slli a4, a4, 24
 ; CHECK-NEXT:    or a3, a4, a3
+; CHECK-NEXT:    caddi ca4, ca0, 5
+; CHECK-NEXT:    lbu.cap a2, (ca2)
+; CHECK-NEXT:    lbu.cap a4, (ca4)
+; CHECK-NEXT:    slli a4, a4, 8
+; CHECK-NEXT:    or a2, a4, a2
 ; CHECK-NEXT:    caddi ca4, ca0, 6
 ; CHECK-NEXT:    caddi ca0, ca0, 7
-; CHECK-NEXT:    lbu.cap a2, (ca2)
-; CHECK-NEXT:    lbu.cap a5, (ca5)
 ; CHECK-NEXT:    lbu.cap a4, (ca4)
 ; CHECK-NEXT:    lbu.cap a0, (ca0)
-; CHECK-NEXT:    slli a2, a2, 8
-; CHECK-NEXT:    or a2, a2, a5
 ; CHECK-NEXT:    slli a4, a4, 16
 ; CHECK-NEXT:    slli a0, a0, 24
 ; CHECK-NEXT:    or a4, a0, a4
@@ -59,22 +59,22 @@ define i64 @load_global_i64_align_2(i64 %y) addrspace(200) nounwind {
 ; CHECK-NEXT:    csrrc ca1, ddc, zero
 ; CHECK-NEXT:    bnez a0, .LBB1_2
 ; CHECK-NEXT:  # %bb.1:
-; CHECK-NEXT:    cmv ca0, cnull
+; CHECK-NEXT:    cmv ca1, cnull
 ; CHECK-NEXT:    j .LBB1_3
 ; CHECK-NEXT:  .LBB1_2:
-; CHECK-NEXT:    scaddr ca0, ca1, a0
+; CHECK-NEXT:    scaddr ca1, ca1, a0
 ; CHECK-NEXT:  .LBB1_3:
-; CHECK-NEXT:    lhu.cap a1, (ca0)
-; CHECK-NEXT:    caddi ca2, ca0, 2
-; CHECK-NEXT:    caddi ca3, ca0, 4
+; CHECK-NEXT:    lhu.cap a0, (ca1)
+; CHECK-NEXT:    caddi ca2, ca1, 2
 ; CHECK-NEXT:    lhu.cap a2, (ca2)
-; CHECK-NEXT:    caddi ca0, ca0, 6
-; CHECK-NEXT:    lhu.cap a4, (ca0)
-; CHECK-NEXT:    lhu.cap a3, (ca3)
-; CHECK-NEXT:    slli a0, a2, 16
-; CHECK-NEXT:    or a0, a0, a1
-; CHECK-NEXT:    slli a1, a4, 16
-; CHECK-NEXT:    or a1, a1, a3
+; CHECK-NEXT:    slli a2, a2, 16
+; CHECK-NEXT:    or a0, a2, a0
+; CHECK-NEXT:    caddi ca2, ca1, 4
+; CHECK-NEXT:    caddi ca1, ca1, 6
+; CHECK-NEXT:    lhu.cap a1, (ca1)
+; CHECK-NEXT:    lhu.cap a2, (ca2)
+; CHECK-NEXT:    slli a1, a1, 16
+; CHECK-NEXT:    or a1, a1, a2
 ; CHECK-NEXT:    ret
   %ret = load i64, i64 addrspace(200)* addrspacecast(i64* @a2 to i64 addrspace(200)*), align 2
   ret i64 %ret

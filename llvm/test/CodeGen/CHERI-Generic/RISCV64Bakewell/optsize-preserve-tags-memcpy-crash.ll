@@ -90,14 +90,14 @@ define hidden void @default_preserve_tags_memmove(i8 addrspace(200)* %dst, i8 ad
 ; CHECK-LABEL: default_preserve_tags_memmove:
 ; CHECK:       # %bb.0:
 ; CHECK-NEXT:    lc ca2, 0(ca1)
-; CHECK-NEXT:    lb a3, 30(ca1)
-; CHECK-NEXT:    lh a4, 28(ca1)
-; CHECK-NEXT:    lw a5, 24(ca1)
-; CHECK-NEXT:    ld a1, 16(ca1)
-; CHECK-NEXT:    sb a3, 30(ca0)
-; CHECK-NEXT:    sh a4, 28(ca0)
-; CHECK-NEXT:    sw a5, 24(ca0)
-; CHECK-NEXT:    sd a1, 16(ca0)
+; CHECK-NEXT:    ld a3, 16(ca1)
+; CHECK-NEXT:    lw a4, 24(ca1)
+; CHECK-NEXT:    lh a5, 28(ca1)
+; CHECK-NEXT:    lb a1, 30(ca1)
+; CHECK-NEXT:    sb a1, 30(ca0)
+; CHECK-NEXT:    sh a5, 28(ca0)
+; CHECK-NEXT:    sw a4, 24(ca0)
+; CHECK-NEXT:    sd a3, 16(ca0)
 ; CHECK-NEXT:    sc ca2, 0(ca0)
 ; CHECK-NEXT:    ret
   tail call void @llvm.memmove.p200i8.p200i8.i64(i8 addrspace(200)* noundef nonnull align 16 dereferenceable(31) %dst, i8 addrspace(200)* noundef nonnull align 16 dereferenceable(31) %src, i64 31, i1 false) must_preserve_cheri_tags

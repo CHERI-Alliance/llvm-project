@@ -34,10 +34,8 @@ define { i8, i1 } @test_cmpxchg_strong_i8(ptr addrspace(200) %ptr, i8 %exp, i8 %
 ; PURECAP-LIBCALLS-NEXT:    li a3, 4
 ; PURECAP-LIBCALLS-NEXT:    li a4, 2
 ; PURECAP-LIBCALLS-NEXT:    call __atomic_compare_exchange_1
-; PURECAP-LIBCALLS-NEXT:    lb a1, 7(csp)
-; PURECAP-LIBCALLS-NEXT:    mv a2, a0
-; PURECAP-LIBCALLS-NEXT:    mv a0, a1
-; PURECAP-LIBCALLS-NEXT:    mv a1, a2
+; PURECAP-LIBCALLS-NEXT:    mv a1, a0
+; PURECAP-LIBCALLS-NEXT:    lb a0, 7(csp)
 ; PURECAP-LIBCALLS-NEXT:    lc cra, 8(csp) # 8-byte Folded Reload
 ; PURECAP-LIBCALLS-NEXT:    caddi csp, csp, 16
 ; PURECAP-LIBCALLS-NEXT:    ret
@@ -51,10 +49,8 @@ define { i8, i1 } @test_cmpxchg_strong_i8(ptr addrspace(200) %ptr, i8 %exp, i8 %
 ; HYBRID-NEXT:    li a3, 4
 ; HYBRID-NEXT:    li a4, 2
 ; HYBRID-NEXT:    call __atomic_compare_exchange_1_c
-; HYBRID-NEXT:    lbu a1, 11(sp)
-; HYBRID-NEXT:    mv a2, a0
-; HYBRID-NEXT:    mv a0, a1
-; HYBRID-NEXT:    mv a1, a2
+; HYBRID-NEXT:    mv a1, a0
+; HYBRID-NEXT:    lbu a0, 11(sp)
 ; HYBRID-NEXT:    lw ra, 12(sp) # 4-byte Folded Reload
 ; HYBRID-NEXT:    addi sp, sp, 16
 ; HYBRID-NEXT:    ret
@@ -88,10 +84,8 @@ define { i16, i1 } @test_cmpxchg_strong_i16(ptr addrspace(200) %ptr, i16 %exp, i
 ; PURECAP-LIBCALLS-NEXT:    li a3, 4
 ; PURECAP-LIBCALLS-NEXT:    li a4, 2
 ; PURECAP-LIBCALLS-NEXT:    call __atomic_compare_exchange_2
-; PURECAP-LIBCALLS-NEXT:    lh a1, 6(csp)
-; PURECAP-LIBCALLS-NEXT:    mv a2, a0
-; PURECAP-LIBCALLS-NEXT:    mv a0, a1
-; PURECAP-LIBCALLS-NEXT:    mv a1, a2
+; PURECAP-LIBCALLS-NEXT:    mv a1, a0
+; PURECAP-LIBCALLS-NEXT:    lh a0, 6(csp)
 ; PURECAP-LIBCALLS-NEXT:    lc cra, 8(csp) # 8-byte Folded Reload
 ; PURECAP-LIBCALLS-NEXT:    caddi csp, csp, 16
 ; PURECAP-LIBCALLS-NEXT:    ret
@@ -105,10 +99,8 @@ define { i16, i1 } @test_cmpxchg_strong_i16(ptr addrspace(200) %ptr, i16 %exp, i
 ; HYBRID-NEXT:    li a3, 4
 ; HYBRID-NEXT:    li a4, 2
 ; HYBRID-NEXT:    call __atomic_compare_exchange_2_c
-; HYBRID-NEXT:    lh a1, 10(sp)
-; HYBRID-NEXT:    mv a2, a0
-; HYBRID-NEXT:    mv a0, a1
-; HYBRID-NEXT:    mv a1, a2
+; HYBRID-NEXT:    mv a1, a0
+; HYBRID-NEXT:    lh a0, 10(sp)
 ; HYBRID-NEXT:    lw ra, 12(sp) # 4-byte Folded Reload
 ; HYBRID-NEXT:    addi sp, sp, 16
 ; HYBRID-NEXT:    ret
@@ -140,10 +132,8 @@ define { i32, i1 } @test_cmpxchg_strong_i32(ptr addrspace(200) %ptr, i32 %exp, i
 ; PURECAP-LIBCALLS-NEXT:    li a3, 4
 ; PURECAP-LIBCALLS-NEXT:    li a4, 2
 ; PURECAP-LIBCALLS-NEXT:    call __atomic_compare_exchange_4
-; PURECAP-LIBCALLS-NEXT:    lw a1, 4(csp)
-; PURECAP-LIBCALLS-NEXT:    mv a2, a0
-; PURECAP-LIBCALLS-NEXT:    mv a0, a1
-; PURECAP-LIBCALLS-NEXT:    mv a1, a2
+; PURECAP-LIBCALLS-NEXT:    mv a1, a0
+; PURECAP-LIBCALLS-NEXT:    lw a0, 4(csp)
 ; PURECAP-LIBCALLS-NEXT:    lc cra, 8(csp) # 8-byte Folded Reload
 ; PURECAP-LIBCALLS-NEXT:    caddi csp, csp, 16
 ; PURECAP-LIBCALLS-NEXT:    ret
@@ -157,10 +147,8 @@ define { i32, i1 } @test_cmpxchg_strong_i32(ptr addrspace(200) %ptr, i32 %exp, i
 ; HYBRID-NEXT:    li a3, 4
 ; HYBRID-NEXT:    li a4, 2
 ; HYBRID-NEXT:    call __atomic_compare_exchange_4_c
-; HYBRID-NEXT:    lw a1, 8(sp)
-; HYBRID-NEXT:    mv a2, a0
-; HYBRID-NEXT:    mv a0, a1
-; HYBRID-NEXT:    mv a1, a2
+; HYBRID-NEXT:    mv a1, a0
+; HYBRID-NEXT:    lw a0, 8(sp)
 ; HYBRID-NEXT:    lw ra, 12(sp) # 4-byte Folded Reload
 ; HYBRID-NEXT:    addi sp, sp, 16
 ; HYBRID-NEXT:    ret
@@ -187,10 +175,10 @@ define { i64, i1 } @test_cmpxchg_strong_i64(ptr addrspace(200) %ptr, i64 %exp, i
 ; PURECAP-NEXT:    mv a2, a7
 ; PURECAP-NEXT:    mv a3, a6
 ; PURECAP-NEXT:    call __atomic_compare_exchange_8
-; PURECAP-NEXT:    lw a1, 12(csp)
-; PURECAP-NEXT:    lw a2, 8(csp)
-; PURECAP-NEXT:    sw a1, 4(cs0)
-; PURECAP-NEXT:    sw a2, 0(cs0)
+; PURECAP-NEXT:    lw a1, 8(csp)
+; PURECAP-NEXT:    lw a2, 12(csp)
+; PURECAP-NEXT:    sw a2, 4(cs0)
+; PURECAP-NEXT:    sw a1, 0(cs0)
 ; PURECAP-NEXT:    sb a0, 8(cs0)
 ; PURECAP-NEXT:    lc cra, 24(csp) # 8-byte Folded Reload
 ; PURECAP-NEXT:    lc cs0, 16(csp) # 8-byte Folded Reload
@@ -252,10 +240,8 @@ define { ptr addrspace(200), i1 } @test_cmpxchg_strong_cap(ptr addrspace(200) %p
 ; PURECAP-LIBCALLS-NEXT:    li a3, 4
 ; PURECAP-LIBCALLS-NEXT:    li a4, 2
 ; PURECAP-LIBCALLS-NEXT:    call __atomic_compare_exchange_cap
-; PURECAP-LIBCALLS-NEXT:    lc ca1, 0(csp)
-; PURECAP-LIBCALLS-NEXT:    mv a2, a0
-; PURECAP-LIBCALLS-NEXT:    cmv ca0, ca1
-; PURECAP-LIBCALLS-NEXT:    mv a1, a2
+; PURECAP-LIBCALLS-NEXT:    mv a1, a0
+; PURECAP-LIBCALLS-NEXT:    lc ca0, 0(csp)
 ; PURECAP-LIBCALLS-NEXT:    lc cra, 8(csp) # 8-byte Folded Reload
 ; PURECAP-LIBCALLS-NEXT:    caddi csp, csp, 16
 ; PURECAP-LIBCALLS-NEXT:    ret
@@ -269,10 +255,8 @@ define { ptr addrspace(200), i1 } @test_cmpxchg_strong_cap(ptr addrspace(200) %p
 ; HYBRID-NEXT:    li a3, 4
 ; HYBRID-NEXT:    li a4, 2
 ; HYBRID-NEXT:    call __atomic_compare_exchange_cap_c
-; HYBRID-NEXT:    lc ca1, 0(sp)
-; HYBRID-NEXT:    mv a2, a0
-; HYBRID-NEXT:    cmv ca0, ca1
-; HYBRID-NEXT:    mv a1, a2
+; HYBRID-NEXT:    mv a1, a0
+; HYBRID-NEXT:    lc ca0, 0(sp)
 ; HYBRID-NEXT:    lw ra, 12(sp) # 4-byte Folded Reload
 ; HYBRID-NEXT:    addi sp, sp, 16
 ; HYBRID-NEXT:    ret
@@ -304,10 +288,8 @@ define { ptr addrspace(200), i1 } @test_cmpxchg_strong_cap_i32(ptr addrspace(200
 ; PURECAP-LIBCALLS-NEXT:    li a3, 4
 ; PURECAP-LIBCALLS-NEXT:    li a4, 2
 ; PURECAP-LIBCALLS-NEXT:    call __atomic_compare_exchange_cap
-; PURECAP-LIBCALLS-NEXT:    lc ca1, 0(csp)
-; PURECAP-LIBCALLS-NEXT:    mv a2, a0
-; PURECAP-LIBCALLS-NEXT:    cmv ca0, ca1
-; PURECAP-LIBCALLS-NEXT:    mv a1, a2
+; PURECAP-LIBCALLS-NEXT:    mv a1, a0
+; PURECAP-LIBCALLS-NEXT:    lc ca0, 0(csp)
 ; PURECAP-LIBCALLS-NEXT:    lc cra, 8(csp) # 8-byte Folded Reload
 ; PURECAP-LIBCALLS-NEXT:    caddi csp, csp, 16
 ; PURECAP-LIBCALLS-NEXT:    ret
@@ -321,10 +303,8 @@ define { ptr addrspace(200), i1 } @test_cmpxchg_strong_cap_i32(ptr addrspace(200
 ; HYBRID-NEXT:    li a3, 4
 ; HYBRID-NEXT:    li a4, 2
 ; HYBRID-NEXT:    call __atomic_compare_exchange_cap_c
-; HYBRID-NEXT:    lc ca1, 0(sp)
-; HYBRID-NEXT:    mv a2, a0
-; HYBRID-NEXT:    cmv ca0, ca1
-; HYBRID-NEXT:    mv a1, a2
+; HYBRID-NEXT:    mv a1, a0
+; HYBRID-NEXT:    lc ca0, 0(sp)
 ; HYBRID-NEXT:    lw ra, 12(sp) # 4-byte Folded Reload
 ; HYBRID-NEXT:    addi sp, sp, 16
 ; HYBRID-NEXT:    ret
@@ -358,10 +338,8 @@ define { i8, i1 } @test_cmpxchg_weak_i8(ptr addrspace(200) %ptr, i8 %exp, i8 %ne
 ; PURECAP-LIBCALLS-NEXT:    li a3, 4
 ; PURECAP-LIBCALLS-NEXT:    li a4, 2
 ; PURECAP-LIBCALLS-NEXT:    call __atomic_compare_exchange_1
-; PURECAP-LIBCALLS-NEXT:    lb a1, 7(csp)
-; PURECAP-LIBCALLS-NEXT:    mv a2, a0
-; PURECAP-LIBCALLS-NEXT:    mv a0, a1
-; PURECAP-LIBCALLS-NEXT:    mv a1, a2
+; PURECAP-LIBCALLS-NEXT:    mv a1, a0
+; PURECAP-LIBCALLS-NEXT:    lb a0, 7(csp)
 ; PURECAP-LIBCALLS-NEXT:    lc cra, 8(csp) # 8-byte Folded Reload
 ; PURECAP-LIBCALLS-NEXT:    caddi csp, csp, 16
 ; PURECAP-LIBCALLS-NEXT:    ret
@@ -375,10 +353,8 @@ define { i8, i1 } @test_cmpxchg_weak_i8(ptr addrspace(200) %ptr, i8 %exp, i8 %ne
 ; HYBRID-NEXT:    li a3, 4
 ; HYBRID-NEXT:    li a4, 2
 ; HYBRID-NEXT:    call __atomic_compare_exchange_1_c
-; HYBRID-NEXT:    lbu a1, 11(sp)
-; HYBRID-NEXT:    mv a2, a0
-; HYBRID-NEXT:    mv a0, a1
-; HYBRID-NEXT:    mv a1, a2
+; HYBRID-NEXT:    mv a1, a0
+; HYBRID-NEXT:    lbu a0, 11(sp)
 ; HYBRID-NEXT:    lw ra, 12(sp) # 4-byte Folded Reload
 ; HYBRID-NEXT:    addi sp, sp, 16
 ; HYBRID-NEXT:    ret
@@ -412,10 +388,8 @@ define { i16, i1 } @test_cmpxchg_weak_i16(ptr addrspace(200) %ptr, i16 %exp, i16
 ; PURECAP-LIBCALLS-NEXT:    li a3, 4
 ; PURECAP-LIBCALLS-NEXT:    li a4, 2
 ; PURECAP-LIBCALLS-NEXT:    call __atomic_compare_exchange_2
-; PURECAP-LIBCALLS-NEXT:    lh a1, 6(csp)
-; PURECAP-LIBCALLS-NEXT:    mv a2, a0
-; PURECAP-LIBCALLS-NEXT:    mv a0, a1
-; PURECAP-LIBCALLS-NEXT:    mv a1, a2
+; PURECAP-LIBCALLS-NEXT:    mv a1, a0
+; PURECAP-LIBCALLS-NEXT:    lh a0, 6(csp)
 ; PURECAP-LIBCALLS-NEXT:    lc cra, 8(csp) # 8-byte Folded Reload
 ; PURECAP-LIBCALLS-NEXT:    caddi csp, csp, 16
 ; PURECAP-LIBCALLS-NEXT:    ret
@@ -429,10 +403,8 @@ define { i16, i1 } @test_cmpxchg_weak_i16(ptr addrspace(200) %ptr, i16 %exp, i16
 ; HYBRID-NEXT:    li a3, 4
 ; HYBRID-NEXT:    li a4, 2
 ; HYBRID-NEXT:    call __atomic_compare_exchange_2_c
-; HYBRID-NEXT:    lh a1, 10(sp)
-; HYBRID-NEXT:    mv a2, a0
-; HYBRID-NEXT:    mv a0, a1
-; HYBRID-NEXT:    mv a1, a2
+; HYBRID-NEXT:    mv a1, a0
+; HYBRID-NEXT:    lh a0, 10(sp)
 ; HYBRID-NEXT:    lw ra, 12(sp) # 4-byte Folded Reload
 ; HYBRID-NEXT:    addi sp, sp, 16
 ; HYBRID-NEXT:    ret
@@ -464,10 +436,8 @@ define { i32, i1 } @test_cmpxchg_weak_i32(ptr addrspace(200) %ptr, i32 %exp, i32
 ; PURECAP-LIBCALLS-NEXT:    li a3, 4
 ; PURECAP-LIBCALLS-NEXT:    li a4, 2
 ; PURECAP-LIBCALLS-NEXT:    call __atomic_compare_exchange_4
-; PURECAP-LIBCALLS-NEXT:    lw a1, 4(csp)
-; PURECAP-LIBCALLS-NEXT:    mv a2, a0
-; PURECAP-LIBCALLS-NEXT:    mv a0, a1
-; PURECAP-LIBCALLS-NEXT:    mv a1, a2
+; PURECAP-LIBCALLS-NEXT:    mv a1, a0
+; PURECAP-LIBCALLS-NEXT:    lw a0, 4(csp)
 ; PURECAP-LIBCALLS-NEXT:    lc cra, 8(csp) # 8-byte Folded Reload
 ; PURECAP-LIBCALLS-NEXT:    caddi csp, csp, 16
 ; PURECAP-LIBCALLS-NEXT:    ret
@@ -481,10 +451,8 @@ define { i32, i1 } @test_cmpxchg_weak_i32(ptr addrspace(200) %ptr, i32 %exp, i32
 ; HYBRID-NEXT:    li a3, 4
 ; HYBRID-NEXT:    li a4, 2
 ; HYBRID-NEXT:    call __atomic_compare_exchange_4_c
-; HYBRID-NEXT:    lw a1, 8(sp)
-; HYBRID-NEXT:    mv a2, a0
-; HYBRID-NEXT:    mv a0, a1
-; HYBRID-NEXT:    mv a1, a2
+; HYBRID-NEXT:    mv a1, a0
+; HYBRID-NEXT:    lw a0, 8(sp)
 ; HYBRID-NEXT:    lw ra, 12(sp) # 4-byte Folded Reload
 ; HYBRID-NEXT:    addi sp, sp, 16
 ; HYBRID-NEXT:    ret
@@ -511,10 +479,10 @@ define { i64, i1 } @test_cmpxchg_weak_i64(ptr addrspace(200) %ptr, i64 %exp, i64
 ; PURECAP-NEXT:    mv a2, a7
 ; PURECAP-NEXT:    mv a3, a6
 ; PURECAP-NEXT:    call __atomic_compare_exchange_8
-; PURECAP-NEXT:    lw a1, 12(csp)
-; PURECAP-NEXT:    lw a2, 8(csp)
-; PURECAP-NEXT:    sw a1, 4(cs0)
-; PURECAP-NEXT:    sw a2, 0(cs0)
+; PURECAP-NEXT:    lw a1, 8(csp)
+; PURECAP-NEXT:    lw a2, 12(csp)
+; PURECAP-NEXT:    sw a2, 4(cs0)
+; PURECAP-NEXT:    sw a1, 0(cs0)
 ; PURECAP-NEXT:    sb a0, 8(cs0)
 ; PURECAP-NEXT:    lc cra, 24(csp) # 8-byte Folded Reload
 ; PURECAP-NEXT:    lc cs0, 16(csp) # 8-byte Folded Reload
@@ -576,10 +544,8 @@ define { ptr addrspace(200), i1 } @test_cmpxchg_weak_cap(ptr addrspace(200) %ptr
 ; PURECAP-LIBCALLS-NEXT:    li a3, 4
 ; PURECAP-LIBCALLS-NEXT:    li a4, 2
 ; PURECAP-LIBCALLS-NEXT:    call __atomic_compare_exchange_cap
-; PURECAP-LIBCALLS-NEXT:    lc ca1, 0(csp)
-; PURECAP-LIBCALLS-NEXT:    mv a2, a0
-; PURECAP-LIBCALLS-NEXT:    cmv ca0, ca1
-; PURECAP-LIBCALLS-NEXT:    mv a1, a2
+; PURECAP-LIBCALLS-NEXT:    mv a1, a0
+; PURECAP-LIBCALLS-NEXT:    lc ca0, 0(csp)
 ; PURECAP-LIBCALLS-NEXT:    lc cra, 8(csp) # 8-byte Folded Reload
 ; PURECAP-LIBCALLS-NEXT:    caddi csp, csp, 16
 ; PURECAP-LIBCALLS-NEXT:    ret
@@ -593,10 +559,8 @@ define { ptr addrspace(200), i1 } @test_cmpxchg_weak_cap(ptr addrspace(200) %ptr
 ; HYBRID-NEXT:    li a3, 4
 ; HYBRID-NEXT:    li a4, 2
 ; HYBRID-NEXT:    call __atomic_compare_exchange_cap_c
-; HYBRID-NEXT:    lc ca1, 0(sp)
-; HYBRID-NEXT:    mv a2, a0
-; HYBRID-NEXT:    cmv ca0, ca1
-; HYBRID-NEXT:    mv a1, a2
+; HYBRID-NEXT:    mv a1, a0
+; HYBRID-NEXT:    lc ca0, 0(sp)
 ; HYBRID-NEXT:    lw ra, 12(sp) # 4-byte Folded Reload
 ; HYBRID-NEXT:    addi sp, sp, 16
 ; HYBRID-NEXT:    ret
@@ -628,10 +592,8 @@ define { ptr addrspace(200), i1 } @test_cmpxchg_weak_cap_i32(ptr addrspace(200) 
 ; PURECAP-LIBCALLS-NEXT:    li a3, 4
 ; PURECAP-LIBCALLS-NEXT:    li a4, 2
 ; PURECAP-LIBCALLS-NEXT:    call __atomic_compare_exchange_cap
-; PURECAP-LIBCALLS-NEXT:    lc ca1, 0(csp)
-; PURECAP-LIBCALLS-NEXT:    mv a2, a0
-; PURECAP-LIBCALLS-NEXT:    cmv ca0, ca1
-; PURECAP-LIBCALLS-NEXT:    mv a1, a2
+; PURECAP-LIBCALLS-NEXT:    mv a1, a0
+; PURECAP-LIBCALLS-NEXT:    lc ca0, 0(csp)
 ; PURECAP-LIBCALLS-NEXT:    lc cra, 8(csp) # 8-byte Folded Reload
 ; PURECAP-LIBCALLS-NEXT:    caddi csp, csp, 16
 ; PURECAP-LIBCALLS-NEXT:    ret
@@ -645,10 +607,8 @@ define { ptr addrspace(200), i1 } @test_cmpxchg_weak_cap_i32(ptr addrspace(200) 
 ; HYBRID-NEXT:    li a3, 4
 ; HYBRID-NEXT:    li a4, 2
 ; HYBRID-NEXT:    call __atomic_compare_exchange_cap_c
-; HYBRID-NEXT:    lc ca1, 0(sp)
-; HYBRID-NEXT:    mv a2, a0
-; HYBRID-NEXT:    cmv ca0, ca1
-; HYBRID-NEXT:    mv a1, a2
+; HYBRID-NEXT:    mv a1, a0
+; HYBRID-NEXT:    lc ca0, 0(sp)
 ; HYBRID-NEXT:    lw ra, 12(sp) # 4-byte Folded Reload
 ; HYBRID-NEXT:    addi sp, sp, 16
 ; HYBRID-NEXT:    ret
