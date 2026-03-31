@@ -26,10 +26,10 @@ define void @memcpy_assume(i8 addrspace(200)* addrspace(200)* %local_cap_ptr, i8
 define void @memmove_assume(i8 addrspace(200)* addrspace(200)* %local_cap_ptr, i8 addrspace(200)* %align1) addrspace(200) nounwind {
 ; CHECK-LABEL: memmove_assume:
 ; CHECK:       # %bb.0:
-; CHECK-NEXT:    lc ca2, 0(ca0)
-; CHECK-NEXT:    lc ca0, 16(ca0)
-; CHECK-NEXT:    sc ca0, 16(ca1)
-; CHECK-NEXT:    sc ca2, 0(ca1)
+; CHECK-NEXT:    lc ca2, 16(ca0)
+; CHECK-NEXT:    lc ca0, 0(ca0)
+; CHECK-NEXT:    sc ca2, 16(ca1)
+; CHECK-NEXT:    sc ca0, 0(ca1)
 ; CHECK-NEXT:    ret
   %ptrint = ptrtoint i8 addrspace(200)* %align1 to i64
   %maskedptr = and i64 %ptrint, 15

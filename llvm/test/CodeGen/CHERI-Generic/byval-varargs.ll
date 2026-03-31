@@ -115,8 +115,8 @@ define signext i32 @test_alloca() local_unnamed_addr addrspace(200) nounwind {
 ; PURECAP-RV64-NEXT:    cmove ca0, cs1
 ; PURECAP-RV64-NEXT:    cmove ca1, cs0
 ; PURECAP-RV64-NEXT:    call memcpy
-; PURECAP-RV64-NEXT:    sc cs1, 0(csp)
 ; PURECAP-RV64-NEXT:    li a0, 1024
+; PURECAP-RV64-NEXT:    sc cs1, 0(csp)
 ; PURECAP-RV64-NEXT:    call varargs
 ; PURECAP-RV64-NEXT:    cincoffset csp, csp, 96
 ; PURECAP-RV64-NEXT:    lc cra, 2016(csp) # 16-byte Folded Reload
@@ -208,6 +208,7 @@ define signext i32 @test_byval() local_unnamed_addr addrspace(200) nounwind {
 ; RV64-NEXT:    addi a0, sp, 8
 ; RV64-NEXT:    addi a1, sp, 1032
 ; RV64-NEXT:    li a2, 1024
+; Call memcpy for local alloca: dst=sp+8, src=sp+1032, size=1024
 ; RV64-NEXT:    call memcpy
 ; RV64-NEXT:    li a0, 1024
 ; RV64-NEXT:    addi a1, sp, 8
@@ -280,13 +281,13 @@ define signext i32 @test_byval() local_unnamed_addr addrspace(200) nounwind {
 ; PURECAP-RV64-NEXT:    call memset
 ; PURECAP-RV64-NEXT:    cmove ca0, cs0
 ; PURECAP-RV64-NEXT:    call byref
-; PURECAP-RV64-NEXT:    cincoffset cs1, csp, 32
 ; PURECAP-RV64-NEXT:    cincoffset ca0, csp, 32
 ; PURECAP-RV64-NEXT:    li a2, 1024
+; PURECAP-RV64-NEXT:    cincoffset cs1, csp, 32
 ; PURECAP-RV64-NEXT:    cmove ca1, cs0
 ; PURECAP-RV64-NEXT:    call memcpy
-; PURECAP-RV64-NEXT:    sc cs1, 0(csp)
 ; PURECAP-RV64-NEXT:    li a0, 1024
+; PURECAP-RV64-NEXT:    sc cs1, 0(csp)
 ; PURECAP-RV64-NEXT:    call varargs
 ; PURECAP-RV64-NEXT:    cincoffset csp, csp, 96
 ; PURECAP-RV64-NEXT:    lc cra, 2016(csp) # 16-byte Folded Reload
@@ -338,7 +339,6 @@ define signext i32 @test_byval() local_unnamed_addr addrspace(200) nounwind {
 ; PURECAP-MIPS-NEXT:    daddiu $1, $zero, 2112
 ; PURECAP-MIPS-NEXT:    cjr $c17
 ; PURECAP-MIPS-NEXT:    cincoffset $c11, $c11, $1
-; Call memcpy for local alloca: dst=sp+8, src=sp+1032, size=1024
 ; Call memcpy for local alloca: dst=sp+8, src=sp+1032, size=1024
 ; Note: MIPS n64 passes up to the first 64 bytes of byval arguments in registers:
 ; Stack frame size should be just under 2048:
