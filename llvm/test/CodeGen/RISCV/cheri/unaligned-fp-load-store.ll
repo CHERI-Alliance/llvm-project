@@ -17,16 +17,16 @@ define i32 @unaligned_float(float addrspace(200)* nocapture readonly %arg, float
 ; RV32IFXCHERI-NEXT:    fsw fs0, 12(csp) # 4-byte Folded Spill
 ; RV32IFXCHERI-NEXT:    fmv.s fs0, fa0
 ; RV32IFXCHERI-NEXT:    cmove cs0, ca0
-; RV32IFXCHERI-NEXT:    lbu a0, 0(ca0)
-; RV32IFXCHERI-NEXT:    lbu a1, 1(cs0)
+; RV32IFXCHERI-NEXT:    lbu a0, 1(ca0)
+; RV32IFXCHERI-NEXT:    lbu a1, 0(cs0)
 ; RV32IFXCHERI-NEXT:    lbu a2, 2(cs0)
-; RV32IFXCHERI-NEXT:    slli a1, a1, 8
-; RV32IFXCHERI-NEXT:    or a0, a1, a0
-; RV32IFXCHERI-NEXT:    lbu a1, 3(cs0)
+; RV32IFXCHERI-NEXT:    lbu a3, 3(cs0)
+; RV32IFXCHERI-NEXT:    slli a0, a0, 8
+; RV32IFXCHERI-NEXT:    or a0, a0, a1
 ; RV32IFXCHERI-NEXT:    slli a2, a2, 16
-; RV32IFXCHERI-NEXT:    slli a1, a1, 24
-; RV32IFXCHERI-NEXT:    or a1, a1, a2
-; RV32IFXCHERI-NEXT:    or a0, a1, a0
+; RV32IFXCHERI-NEXT:    slli a3, a3, 24
+; RV32IFXCHERI-NEXT:    or a2, a3, a2
+; RV32IFXCHERI-NEXT:    or a0, a2, a0
 ; RV32IFXCHERI-NEXT:    fmv.w.x fa0, a0
 ; RV32IFXCHERI-NEXT:    call __extendsfdf2
 ; RV32IFXCHERI-NEXT:    sw a1, 4(csp)
@@ -54,16 +54,16 @@ define i32 @unaligned_float(float addrspace(200)* nocapture readonly %arg, float
 ; RV64IFXCHERI-NEXT:    fsw fs0, 28(csp) # 4-byte Folded Spill
 ; RV64IFXCHERI-NEXT:    fmv.s fs0, fa0
 ; RV64IFXCHERI-NEXT:    cmove cs0, ca0
-; RV64IFXCHERI-NEXT:    lbu a0, 0(ca0)
-; RV64IFXCHERI-NEXT:    lbu a1, 1(cs0)
+; RV64IFXCHERI-NEXT:    lbu a0, 1(ca0)
+; RV64IFXCHERI-NEXT:    lbu a1, 0(cs0)
 ; RV64IFXCHERI-NEXT:    lbu a2, 2(cs0)
-; RV64IFXCHERI-NEXT:    slli a1, a1, 8
-; RV64IFXCHERI-NEXT:    or a0, a1, a0
-; RV64IFXCHERI-NEXT:    lb a1, 3(cs0)
+; RV64IFXCHERI-NEXT:    lb a3, 3(cs0)
+; RV64IFXCHERI-NEXT:    slli a0, a0, 8
+; RV64IFXCHERI-NEXT:    or a0, a0, a1
 ; RV64IFXCHERI-NEXT:    slli a2, a2, 16
-; RV64IFXCHERI-NEXT:    slli a1, a1, 24
-; RV64IFXCHERI-NEXT:    or a1, a1, a2
-; RV64IFXCHERI-NEXT:    or a0, a1, a0
+; RV64IFXCHERI-NEXT:    slli a3, a3, 24
+; RV64IFXCHERI-NEXT:    or a2, a3, a2
+; RV64IFXCHERI-NEXT:    or a0, a2, a0
 ; RV64IFXCHERI-NEXT:    sw a0, 8(csp)
 ; RV64IFXCHERI-NEXT:    flw fa0, 8(csp)
 ; RV64IFXCHERI-NEXT:    call __extendsfdf2
@@ -102,15 +102,15 @@ define i32 @unaligned_double(double addrspace(200)* nocapture readonly %arg, dou
 ; RV32IFXCHERI-NEXT:    mv s0, a2
 ; RV32IFXCHERI-NEXT:    mv s1, a1
 ; RV32IFXCHERI-NEXT:    cmove cs2, ca0
-; RV32IFXCHERI-NEXT:    lhu a0, 0(ca0)
-; RV32IFXCHERI-NEXT:    lhu a1, 2(cs2)
+; RV32IFXCHERI-NEXT:    lhu a0, 2(ca0)
+; RV32IFXCHERI-NEXT:    lhu a1, 0(cs2)
 ; RV32IFXCHERI-NEXT:    lhu a2, 6(cs2)
-; RV32IFXCHERI-NEXT:    slli a1, a1, 16
-; RV32IFXCHERI-NEXT:    or a0, a1, a0
-; RV32IFXCHERI-NEXT:    lhu a1, 4(cs2)
+; RV32IFXCHERI-NEXT:    lhu a3, 4(cs2)
+; RV32IFXCHERI-NEXT:    slli a0, a0, 16
+; RV32IFXCHERI-NEXT:    or a0, a0, a1
 ; RV32IFXCHERI-NEXT:    slli a2, a2, 16
-; RV32IFXCHERI-NEXT:    or a1, a2, a1
-; RV32IFXCHERI-NEXT:    sw a1, 4(csp)
+; RV32IFXCHERI-NEXT:    or a2, a2, a3
+; RV32IFXCHERI-NEXT:    sw a2, 4(csp)
 ; RV32IFXCHERI-NEXT:    sw a0, 0(csp)
 ; RV32IFXCHERI-NEXT:    call printf
 ; RV32IFXCHERI-NEXT:    srli a1, s0, 16
@@ -134,16 +134,16 @@ define i32 @unaligned_double(double addrspace(200)* nocapture readonly %arg, dou
 ; RV64IFXCHERI-NEXT:    sc cs1, 16(csp) # 16-byte Folded Spill
 ; RV64IFXCHERI-NEXT:    mv s0, a1
 ; RV64IFXCHERI-NEXT:    cmove cs1, ca0
-; RV64IFXCHERI-NEXT:    lhu a0, 0(ca0)
-; RV64IFXCHERI-NEXT:    lhu a1, 2(cs1)
+; RV64IFXCHERI-NEXT:    lhu a0, 2(ca0)
+; RV64IFXCHERI-NEXT:    lhu a1, 0(cs1)
 ; RV64IFXCHERI-NEXT:    lhu a2, 4(cs1)
-; RV64IFXCHERI-NEXT:    slli a1, a1, 16
-; RV64IFXCHERI-NEXT:    or a0, a1, a0
-; RV64IFXCHERI-NEXT:    lhu a1, 6(cs1)
+; RV64IFXCHERI-NEXT:    lhu a3, 6(cs1)
+; RV64IFXCHERI-NEXT:    slli a0, a0, 16
+; RV64IFXCHERI-NEXT:    or a0, a0, a1
 ; RV64IFXCHERI-NEXT:    slli a2, a2, 32
-; RV64IFXCHERI-NEXT:    slli a1, a1, 48
-; RV64IFXCHERI-NEXT:    or a1, a1, a2
-; RV64IFXCHERI-NEXT:    or a0, a1, a0
+; RV64IFXCHERI-NEXT:    slli a3, a3, 48
+; RV64IFXCHERI-NEXT:    or a2, a3, a2
+; RV64IFXCHERI-NEXT:    or a0, a2, a0
 ; RV64IFXCHERI-NEXT:    sd a0, 0(csp)
 ; RV64IFXCHERI-NEXT:    call printf
 ; RV64IFXCHERI-NEXT:    srli a1, s0, 48
@@ -180,15 +180,15 @@ define i32 @unaligned_fp128(fp128 addrspace(200)* nocapture readonly %arg, fp128
 ; RV32IFXCHERI-NEXT:    lw s2, 4(ca1)
 ; RV32IFXCHERI-NEXT:    lw s3, 8(ca1)
 ; RV32IFXCHERI-NEXT:    lw s4, 12(ca1)
-; RV32IFXCHERI-NEXT:    lw a0, 0(ca0)
-; RV32IFXCHERI-NEXT:    lw a1, 4(cs0)
+; RV32IFXCHERI-NEXT:    lw a1, 0(ca0)
+; RV32IFXCHERI-NEXT:    lw a0, 4(ca0)
 ; RV32IFXCHERI-NEXT:    lw a2, 8(cs0)
 ; RV32IFXCHERI-NEXT:    lw a3, 12(cs0)
 ; RV32IFXCHERI-NEXT:    sw a3, 28(csp)
 ; RV32IFXCHERI-NEXT:    sw a2, 24(csp)
-; RV32IFXCHERI-NEXT:    sw a1, 20(csp)
-; RV32IFXCHERI-NEXT:    sw a0, 16(csp)
+; RV32IFXCHERI-NEXT:    sw a0, 20(csp)
 ; RV32IFXCHERI-NEXT:    cincoffset ca0, csp, 16
+; RV32IFXCHERI-NEXT:    sw a1, 16(csp)
 ; RV32IFXCHERI-NEXT:    call __trunctfdf2
 ; RV32IFXCHERI-NEXT:    sw a1, 4(csp)
 ; RV32IFXCHERI-NEXT:    sw a0, 0(csp)
@@ -216,14 +216,14 @@ define i32 @unaligned_fp128(fp128 addrspace(200)* nocapture readonly %arg, fp128
 ; RV64IFXCHERI-NEXT:    mv s0, a2
 ; RV64IFXCHERI-NEXT:    mv s1, a1
 ; RV64IFXCHERI-NEXT:    cmove cs2, ca0
-; RV64IFXCHERI-NEXT:    lwu a0, 0(ca0)
-; RV64IFXCHERI-NEXT:    lwu a1, 4(cs2)
+; RV64IFXCHERI-NEXT:    lwu a0, 4(ca0)
+; RV64IFXCHERI-NEXT:    lwu a1, 0(cs2)
 ; RV64IFXCHERI-NEXT:    lwu a2, 12(cs2)
-; RV64IFXCHERI-NEXT:    slli a1, a1, 32
-; RV64IFXCHERI-NEXT:    or a0, a1, a0
-; RV64IFXCHERI-NEXT:    lwu a1, 8(cs2)
-; RV64IFXCHERI-NEXT:    slli a2, a2, 32
-; RV64IFXCHERI-NEXT:    or a1, a2, a1
+; RV64IFXCHERI-NEXT:    lwu a3, 8(cs2)
+; RV64IFXCHERI-NEXT:    slli a0, a0, 32
+; RV64IFXCHERI-NEXT:    or a0, a0, a1
+; RV64IFXCHERI-NEXT:    slli a1, a2, 32
+; RV64IFXCHERI-NEXT:    or a1, a1, a3
 ; RV64IFXCHERI-NEXT:    call __trunctfdf2
 ; RV64IFXCHERI-NEXT:    sd a0, 0(csp)
 ; RV64IFXCHERI-NEXT:    call printf
@@ -254,16 +254,16 @@ define i32 @unaligned_int(i32 addrspace(200)* nocapture readonly %arg) unnamed_a
 ; RV32IFXCHERI-NEXT:    sc cra, 24(csp) # 8-byte Folded Spill
 ; RV32IFXCHERI-NEXT:    sc cs0, 16(csp) # 8-byte Folded Spill
 ; RV32IFXCHERI-NEXT:    cmove cs0, ca0
-; RV32IFXCHERI-NEXT:    lbu a0, 0(ca0)
-; RV32IFXCHERI-NEXT:    lbu a1, 1(cs0)
+; RV32IFXCHERI-NEXT:    lbu a0, 1(ca0)
+; RV32IFXCHERI-NEXT:    lbu a1, 0(cs0)
 ; RV32IFXCHERI-NEXT:    lbu a2, 2(cs0)
-; RV32IFXCHERI-NEXT:    slli a1, a1, 8
-; RV32IFXCHERI-NEXT:    or a0, a1, a0
-; RV32IFXCHERI-NEXT:    lbu a1, 3(cs0)
+; RV32IFXCHERI-NEXT:    lbu a3, 3(cs0)
+; RV32IFXCHERI-NEXT:    slli a0, a0, 8
+; RV32IFXCHERI-NEXT:    or a0, a0, a1
 ; RV32IFXCHERI-NEXT:    slli a2, a2, 16
-; RV32IFXCHERI-NEXT:    slli a1, a1, 24
-; RV32IFXCHERI-NEXT:    or a1, a1, a2
-; RV32IFXCHERI-NEXT:    or a0, a1, a0
+; RV32IFXCHERI-NEXT:    slli a3, a3, 24
+; RV32IFXCHERI-NEXT:    or a2, a3, a2
+; RV32IFXCHERI-NEXT:    or a0, a2, a0
 ; RV32IFXCHERI-NEXT:    sw a0, 0(csp)
 ; RV32IFXCHERI-NEXT:    call printf
 ; RV32IFXCHERI-NEXT:    sb zero, 3(cs0)
@@ -282,16 +282,16 @@ define i32 @unaligned_int(i32 addrspace(200)* nocapture readonly %arg) unnamed_a
 ; RV64IFXCHERI-NEXT:    sc cra, 32(csp) # 16-byte Folded Spill
 ; RV64IFXCHERI-NEXT:    sc cs0, 16(csp) # 16-byte Folded Spill
 ; RV64IFXCHERI-NEXT:    cmove cs0, ca0
-; RV64IFXCHERI-NEXT:    lbu a0, 0(ca0)
-; RV64IFXCHERI-NEXT:    lbu a1, 1(cs0)
+; RV64IFXCHERI-NEXT:    lbu a0, 1(ca0)
+; RV64IFXCHERI-NEXT:    lbu a1, 0(cs0)
 ; RV64IFXCHERI-NEXT:    lbu a2, 2(cs0)
-; RV64IFXCHERI-NEXT:    slli a1, a1, 8
-; RV64IFXCHERI-NEXT:    or a0, a1, a0
-; RV64IFXCHERI-NEXT:    lb a1, 3(cs0)
+; RV64IFXCHERI-NEXT:    lb a3, 3(cs0)
+; RV64IFXCHERI-NEXT:    slli a0, a0, 8
+; RV64IFXCHERI-NEXT:    or a0, a0, a1
 ; RV64IFXCHERI-NEXT:    slli a2, a2, 16
-; RV64IFXCHERI-NEXT:    slli a1, a1, 24
-; RV64IFXCHERI-NEXT:    or a1, a1, a2
-; RV64IFXCHERI-NEXT:    or a0, a1, a0
+; RV64IFXCHERI-NEXT:    slli a3, a3, 24
+; RV64IFXCHERI-NEXT:    or a2, a3, a2
+; RV64IFXCHERI-NEXT:    or a0, a2, a0
 ; RV64IFXCHERI-NEXT:    sd a0, 0(csp)
 ; RV64IFXCHERI-NEXT:    call printf
 ; RV64IFXCHERI-NEXT:    sb zero, 3(cs0)

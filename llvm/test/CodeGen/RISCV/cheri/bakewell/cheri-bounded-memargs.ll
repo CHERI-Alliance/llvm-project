@@ -11,8 +11,8 @@ define dso_local signext i32 @foo(i32 noundef signext %a, i32 noundef signext %b
 ; CHECK-NEXT:    sc cra, 32(csp) # 16-byte Folded Spill
 ; CHECK-NEXT:    sc cs0, 16(csp) # 16-byte Folded Spill
 ; CHECK-NEXT:    sc cs1, 0(csp) # 16-byte Folded Spill
-; CHECK-NEXT:    mv a0, a1
 ; CHECK-NEXT:    lc cs0, 16(ct1)
+; CHECK-NEXT:    mv a0, a1
 ; CHECK-NEXT:    cmv ct1, cnull
 ; CHECK-NEXT:    call bar
 ; CHECK-NEXT:    mv s1, a0
@@ -100,22 +100,22 @@ define i32 @bb([4 x float] %f1.coerce, [4 x float] %f2.coerce, [4 x float] %f3.c
 ; CHECK:       # %bb.0: # %entry
 ; CHECK-NEXT:    caddi csp, csp, -32
 ; CHECK-NEXT:    .cfi_def_cfa_offset 32
+; CHECK-NEXT:    caddi ca2, csp, 16
+; CHECK-NEXT:    li a4, -11
+; CHECK-NEXT:    scbndsi ca2, ca2, 16
+; CHECK-NEXT:    acperm ca4, ct1, a4
+; CHECK-NEXT:    sc ca4, 0(ca2)
 ; CHECK-NEXT:    sc ct1, 0(csp)
-; CHECK-NEXT:    fmv.w.x fa5, a3
-; CHECK-NEXT:    fmv.w.x fa4, a1
-; CHECK-NEXT:    fmv.w.x fa3, a0
-; CHECK-NEXT:    caddi ca0, csp, 16
-; CHECK-NEXT:    li a1, -11
-; CHECK-NEXT:    fadd.s fa4, fa3, fa4
-; CHECK-NEXT:    scbndsi ca0, ca0, 16
-; CHECK-NEXT:    acperm ca1, ct1, a1
-; CHECK-NEXT:    fadd.s fa5, fa5, fa4
-; CHECK-NEXT:    sc ca1, 0(ca0)
+; CHECK-NEXT:    lc ca2, 16(csp)
+; CHECK-NEXT:    fmv.w.x fa5, a1
+; CHECK-NEXT:    fmv.w.x fa4, a0
+; CHECK-NEXT:    fadd.s fa5, fa4, fa5
+; CHECK-NEXT:    caddi ca0, ca2, 16
+; CHECK-NEXT:    sc ca0, 16(csp)
+; CHECK-NEXT:    fld fa4, 0(ca2)
+; CHECK-NEXT:    fmv.w.x fa3, a3
+; CHECK-NEXT:    fadd.s fa5, fa3, fa5
 ; CHECK-NEXT:    fadd.s fa5, fa7, fa5
-; CHECK-NEXT:    lc ca0, 16(csp)
-; CHECK-NEXT:    caddi ca1, ca0, 16
-; CHECK-NEXT:    sc ca1, 16(csp)
-; CHECK-NEXT:    fld fa4, 0(ca0)
 ; CHECK-NEXT:    fcvt.s.d fa4, fa4
 ; CHECK-NEXT:    fadd.s fa5, fa5, fa4
 ; CHECK-NEXT:    fcvt.w.s a0, fa5, rtz
@@ -167,14 +167,13 @@ define i32 @biz() local_unnamed_addr addrspace(200) {
 ; CHECK-NEXT:    li a6, 6
 ; CHECK-NEXT:    sd a0, 48(csp)
 ; CHECK-NEXT:    sd a0, 32(csp)
-; CHECK-NEXT:    sd s1, 0(csp)
 ; CHECK-NEXT:    scbndsr ct1, csp, a7
 ; CHECK-NEXT:    li a7, 7
+; CHECK-NEXT:    sd s1, 0(csp)
 ; CHECK-NEXT:    li a0, 0
 ; CHECK-NEXT:    call fiz
 ; CHECK-NEXT:    mv s0, a0
 ; CHECK-NEXT:    sc cnull, 16(csp)
-; CHECK-NEXT:    sd s1, 0(csp)
 ; CHECK-NEXT:    li a0, 32
 ; CHECK-NEXT:    li a1, 1
 ; CHECK-NEXT:    li a2, 2
@@ -184,6 +183,7 @@ define i32 @biz() local_unnamed_addr addrspace(200) {
 ; CHECK-NEXT:    li a6, 6
 ; CHECK-NEXT:    scbndsr ct1, csp, a0
 ; CHECK-NEXT:    li a7, 7
+; CHECK-NEXT:    sd s1, 0(csp)
 ; CHECK-NEXT:    li a0, 0
 ; CHECK-NEXT:    call fiz
 ; CHECK-NEXT:    addw a0, a0, s0
@@ -251,7 +251,6 @@ define i32 @callargs() {
 ; CHECK-NEXT:    li a4, 103
 ; CHECK-NEXT:    li a5, 102
 ; CHECK-NEXT:    li a6, 101
-; CHECK-NEXT:    sc cnull, 16(csp)
 ; CHECK-NEXT:    li a7, 100
 ; CHECK-NEXT:    li t0, 80
 ; CHECK-NEXT:    li a0, 1
@@ -268,6 +267,7 @@ define i32 @callargs() {
 ; CHECK-NEXT:    sd a7, 0(csp)
 ; CHECK-NEXT:    scbndsr ct1, csp, t0
 ; CHECK-NEXT:    li a7, 8
+; CHECK-NEXT:    sc cnull, 16(csp)
 ; CHECK-NEXT:    call readmemargs
 ; CHECK-NEXT:    lc cra, 80(csp) # 16-byte Folded Reload
 ; CHECK-NEXT:    .cfi_restore ra
@@ -285,14 +285,14 @@ define i32 @readmemargs(i32, i32, i32, i32, i32, i32, i32, i32, i32 %memarg1, pt
 ; CHECK-NEXT:    .cfi_def_cfa_offset 16
 ; CHECK-NEXT:    caddi ca0, ct1, 48
 ; CHECK-NEXT:    sc ca0, 0(csp)
-; CHECK-NEXT:    lw a0, 40(ct1)
+; CHECK-NEXT:    lc ca0, 16(ct1)
 ; CHECK-NEXT:    lw a1, 32(ct1)
 ; CHECK-NEXT:    lw a2, 0(ct1)
-; CHECK-NEXT:    lc ca3, 16(ct1)
-; CHECK-NEXT:    lw a3, 0(ca3)
+; CHECK-NEXT:    lw a0, 0(ca0)
+; CHECK-NEXT:    lw a3, 40(ct1)
 ; CHECK-NEXT:    add a1, a2, a1
-; CHECK-NEXT:    add a1, a3, a1
-; CHECK-NEXT:    addw a0, a1, a0
+; CHECK-NEXT:    add a0, a0, a1
+; CHECK-NEXT:    addw a0, a0, a3
 ; CHECK-NEXT:    caddi csp, csp, 16
 ; CHECK-NEXT:    .cfi_def_cfa_offset 0
 ; CHECK-NEXT:    ret
@@ -311,20 +311,20 @@ define i32 @calltyhitassert() {
 ; CHECK-NEXT:    .cfi_def_cfa_offset 48
 ; CHECK-NEXT:    sc cra, 32(csp) # 16-byte Folded Spill
 ; CHECK-NEXT:    .cfi_offset ra, -16
-; CHECK-NEXT:    li a6, 201
-; CHECK-NEXT:    li a7, 101
-; CHECK-NEXT:    li t0, 32
+; CHECK-NEXT:    li a7, 201
+; CHECK-NEXT:    li t0, 101
+; CHECK-NEXT:    li t1, 32
 ; CHECK-NEXT:    li a0, 1
 ; CHECK-NEXT:    li a1, 2
 ; CHECK-NEXT:    li a2, 3
 ; CHECK-NEXT:    li a3, 4
 ; CHECK-NEXT:    li a4, 5
 ; CHECK-NEXT:    li a5, 6
-; CHECK-NEXT:    sd a6, 16(csp)
 ; CHECK-NEXT:    li a6, 7
-; CHECK-NEXT:    sd a7, 0(csp)
-; CHECK-NEXT:    scbndsr ct1, csp, t0
+; CHECK-NEXT:    sd a7, 16(csp)
+; CHECK-NEXT:    scbndsr ct1, csp, t1
 ; CHECK-NEXT:    li a7, 8
+; CHECK-NEXT:    sd t0, 0(csp)
 ; CHECK-NEXT:    call tryhitassert
 ; CHECK-NEXT:    lc cra, 32(csp) # 16-byte Folded Reload
 ; CHECK-NEXT:    .cfi_restore ra
@@ -378,11 +378,11 @@ define i32 @aggregate(i32, i32, i32, i32, i32, i32, %struct.agg %arg, ...) {
 ; CHECK-NEXT:    .cfi_def_cfa_offset 16
 ; CHECK-NEXT:    caddi ca0, ct1, 32
 ; CHECK-NEXT:    sc ca0, 0(csp)
-; CHECK-NEXT:    lb a0, 8(ct1)
-; CHECK-NEXT:    lb a1, 0(ct1)
+; CHECK-NEXT:    lb a0, 0(ct1)
+; CHECK-NEXT:    lb a1, 8(ct1)
 ; CHECK-NEXT:    add a6, a6, a7
-; CHECK-NEXT:    add a1, a6, a1
-; CHECK-NEXT:    addw a0, a1, a0
+; CHECK-NEXT:    add a0, a6, a0
+; CHECK-NEXT:    addw a0, a0, a1
 ; CHECK-NEXT:    caddi csp, csp, 16
 ; CHECK-NEXT:    .cfi_def_cfa_offset 0
 ; CHECK-NEXT:    ret
@@ -417,22 +417,22 @@ define i32 @callAggr() {
 ; CHECK-NEXT:    sw a4, 48(csp)
 ; CHECK-NEXT:    lw a7, 52(csp)
 ; CHECK-NEXT:    lw a6, 48(csp)
-; CHECK-NEXT:    lb a0, 56(csp)
-; CHECK-NEXT:    lb a1, 57(csp)
-; CHECK-NEXT:    lw a2, 60(csp)
+; CHECK-NEXT:    lb t0, 56(csp)
+; CHECK-NEXT:    lb a0, 57(csp)
+; CHECK-NEXT:    lw a1, 60(csp)
 ; CHECK-NEXT:    li a5, 300
-; CHECK-NEXT:    sd a2, 16(csp)
-; CHECK-NEXT:    sd a1, 8(csp)
-; CHECK-NEXT:    sd a0, 0(csp)
-; CHECK-NEXT:    li t0, 48
+; CHECK-NEXT:    sd a1, 16(csp)
+; CHECK-NEXT:    sd a0, 8(csp)
+; CHECK-NEXT:    li t1, 48
 ; CHECK-NEXT:    li a0, 1
 ; CHECK-NEXT:    li a1, 2
 ; CHECK-NEXT:    li a2, 3
 ; CHECK-NEXT:    li a3, 4
 ; CHECK-NEXT:    li a4, 5
 ; CHECK-NEXT:    sd a5, 32(csp)
-; CHECK-NEXT:    scbndsr ct1, csp, t0
+; CHECK-NEXT:    scbndsr ct1, csp, t1
 ; CHECK-NEXT:    li a5, 6
+; CHECK-NEXT:    sd t0, 0(csp)
 ; CHECK-NEXT:    call aggregate
 ; CHECK-NEXT:    lc cra, 64(csp) # 16-byte Folded Reload
 ; CHECK-NEXT:    .cfi_restore ra

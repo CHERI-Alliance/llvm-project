@@ -15,14 +15,14 @@ define <4 x i32> @vec_load(ptr addrspace(200) %src) addrspace(200) nounwind {
 ;
 ; PURECAP-LABEL: vec_load:
 ; PURECAP:       # %bb.0:
-; PURECAP-NEXT:    lw a2, 0(ca1)
-; PURECAP-NEXT:    lw a3, 4(ca1)
-; PURECAP-NEXT:    lw a4, 8(ca1)
-; PURECAP-NEXT:    lw a1, 12(ca1)
-; PURECAP-NEXT:    sw a1, 12(ca0)
-; PURECAP-NEXT:    sw a4, 8(ca0)
-; PURECAP-NEXT:    sw a3, 4(ca0)
-; PURECAP-NEXT:    sw a2, 0(ca0)
+; PURECAP-NEXT:    lw a2, 12(ca1)
+; PURECAP-NEXT:    lw a3, 8(ca1)
+; PURECAP-NEXT:    lw a4, 4(ca1)
+; PURECAP-NEXT:    lw a1, 0(ca1)
+; PURECAP-NEXT:    sw a2, 12(ca0)
+; PURECAP-NEXT:    sw a3, 8(ca0)
+; PURECAP-NEXT:    sw a4, 4(ca0)
+; PURECAP-NEXT:    sw a1, 0(ca0)
 ; PURECAP-NEXT:    ret
   %ret = load <4 x i32>, ptr addrspace(200) %src, align 16
   ret <4 x i32> %ret

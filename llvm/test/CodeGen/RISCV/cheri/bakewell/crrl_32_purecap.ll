@@ -7,11 +7,12 @@ define dso_local i32 @crrl(i32 noundef %len) addrspace(200) {
 ; RV32PURECAP:       # %bb.0: # %entry
 ; RV32PURECAP-NEXT:    caddi csp, csp, -16
 ; RV32PURECAP-NEXT:    .cfi_def_cfa_offset 16
-; RV32PURECAP-NEXT:    sw a0, 12(csp)
 ; RV32PURECAP-NEXT:    cram a1, a0
 ; RV32PURECAP-NEXT:    not a2, a1
-; RV32PURECAP-NEXT:    add a0, a0, a2
-; RV32PURECAP-NEXT:    and a0, a0, a1
+; RV32PURECAP-NEXT:    add a2, a0, a2
+; RV32PURECAP-NEXT:    and a1, a2, a1
+; RV32PURECAP-NEXT:    sw a0, 12(csp)
+; RV32PURECAP-NEXT:    mv a0, a1
 ; RV32PURECAP-NEXT:    caddi csp, csp, 16
 ; RV32PURECAP-NEXT:    .cfi_def_cfa_offset 0
 ; RV32PURECAP-NEXT:    ret

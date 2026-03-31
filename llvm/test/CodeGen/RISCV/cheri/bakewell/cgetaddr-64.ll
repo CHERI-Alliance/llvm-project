@@ -7,8 +7,9 @@ define i8* @foo(i8 addrspace(200)* %cap ) nounwind {
 ; RV64LEGACY-LABEL: foo:
 ; RV64LEGACY:       # %bb.0: # %entry
 ; RV64LEGACY-NEXT:    addi sp, sp, -16
+; RV64LEGACY-NEXT:    mv a1, a0
 ; RV64LEGACY-NEXT:    sc ca0, 0(sp)
-; RV64LEGACY-NEXT:    mv a0, a0
+; RV64LEGACY-NEXT:    mv a0, a1
 ; RV64LEGACY-NEXT:    addi sp, sp, 16
 ; RV64LEGACY-NEXT:    ret
 entry:

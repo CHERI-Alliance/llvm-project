@@ -7,12 +7,13 @@ define dso_local signext i32 @crrl(i32 noundef signext %len) {
 ; RV64LEGACY:       # %bb.0: # %entry
 ; RV64LEGACY-NEXT:    addi sp, sp, -16
 ; RV64LEGACY-NEXT:    .cfi_def_cfa_offset 16
-; RV64LEGACY-NEXT:    sw a0, 12(sp)
 ; RV64LEGACY-NEXT:    cram a1, a0
 ; RV64LEGACY-NEXT:    not a2, a1
-; RV64LEGACY-NEXT:    add a0, a0, a2
-; RV64LEGACY-NEXT:    and a0, a0, a1
-; RV64LEGACY-NEXT:    sext.w a0, a0
+; RV64LEGACY-NEXT:    add a2, a0, a2
+; RV64LEGACY-NEXT:    and a1, a2, a1
+; RV64LEGACY-NEXT:    sext.w a1, a1
+; RV64LEGACY-NEXT:    sw a0, 12(sp)
+; RV64LEGACY-NEXT:    mv a0, a1
 ; RV64LEGACY-NEXT:    addi sp, sp, 16
 ; RV64LEGACY-NEXT:    .cfi_def_cfa_offset 0
 ; RV64LEGACY-NEXT:    ret

@@ -21,16 +21,17 @@ define i32 @caller_test_scalars(i32 %x, i128 %y, i64 %z, float %f, double %d) lo
 ; CHECK-NEXT:    slli a0, a4, 32
 ; CHECK-NEXT:    srli a0, a0, 32
 ; CHECK-NEXT:    call __extendsfdf2
+; CHECK-NEXT:    mv a1, a0
 ; CHECK-NEXT:    sd s0, 80(csp)
 ; CHECK-NEXT:    sd s1, 48(csp)
 ; CHECK-NEXT:    sd s2, 32(csp)
 ; CHECK-NEXT:    sd s3, 16(csp)
 ; CHECK-NEXT:    sd s4, 0(csp)
-; CHECK-NEXT:    sd a0, 64(csp)
 ; CHECK-NEXT:    csetbounds ca0, csp, 96
-; CHECK-NEXT:    li a1, -11
-; CHECK-NEXT:    candperm ct1, ca0, a1
+; CHECK-NEXT:    li a2, -11
+; CHECK-NEXT:    candperm ct1, ca0, a2
 ; CHECK-NEXT:    li a0, 5
+; CHECK-NEXT:    sd a1, 64(csp)
 ; CHECK-NEXT:    call callee
 ; CHECK-NEXT:    lc cra, 176(csp) # 16-byte Folded Reload
 ; CHECK-NEXT:    lc cs0, 160(csp) # 16-byte Folded Reload
@@ -54,13 +55,13 @@ define dso_local signext i32 @foo() addrspace(200) nounwind {
 ; CHECK:       # %bb.0: # %entry
 ; CHECK-NEXT:    cincoffset csp, csp, -48
 ; CHECK-NEXT:    sc cra, 32(csp) # 16-byte Folded Spill
-; CHECK-NEXT:    li a0, 1
-; CHECK-NEXT:    csetbounds ca1, csp, 32
-; CHECK-NEXT:    sd a0, 16(csp)
-; CHECK-NEXT:    sd a0, 0(csp)
-; CHECK-NEXT:    li a0, -11
-; CHECK-NEXT:    candperm ct1, ca1, a0
+; CHECK-NEXT:    li a1, 1
+; CHECK-NEXT:    csetbounds ca0, csp, 32
+; CHECK-NEXT:    li a2, -11
+; CHECK-NEXT:    sd a1, 16(csp)
+; CHECK-NEXT:    candperm ct1, ca0, a2
 ; CHECK-NEXT:    li a0, 2
+; CHECK-NEXT:    sd a1, 0(csp)
 ; CHECK-NEXT:    call sum
 ; CHECK-NEXT:    lc cra, 32(csp) # 16-byte Folded Reload
 ; CHECK-NEXT:    cincoffset csp, csp, 48
@@ -76,15 +77,16 @@ define i32 @caller_test_struct(i32 %x, [2 x float] %y.coerce, i32 %z, { i8 addrs
 ; CHECK:       # %bb.0: # %entry
 ; CHECK-NEXT:    cincoffset csp, csp, -80
 ; CHECK-NEXT:    sc cra, 64(csp) # 16-byte Folded Spill
+; CHECK-NEXT:    mv a5, a0
 ; CHECK-NEXT:    sc ca4, 48(csp)
 ; CHECK-NEXT:    sd a3, 32(csp)
 ; CHECK-NEXT:    sd a2, 24(csp)
 ; CHECK-NEXT:    sd a1, 16(csp)
-; CHECK-NEXT:    sd a0, 0(csp)
 ; CHECK-NEXT:    csetbounds ca0, csp, 64
 ; CHECK-NEXT:    li a1, -11
 ; CHECK-NEXT:    candperm ct1, ca0, a1
 ; CHECK-NEXT:    li a0, 3
+; CHECK-NEXT:    sd a5, 0(csp)
 ; CHECK-NEXT:    call callee
 ; CHECK-NEXT:    lc cra, 64(csp) # 16-byte Folded Reload
 ; CHECK-NEXT:    cincoffset csp, csp, 80
@@ -106,11 +108,11 @@ define i32 @caller_test_inmem_struct(%struct.inmem addrspace(200)* nocapture rea
 ; CHECK-NEXT:    li a2, 32
 ; CHECK-NEXT:    cmove ca0, cs0
 ; CHECK-NEXT:    call memcpy
-; CHECK-NEXT:    sc cs0, 0(csp)
 ; CHECK-NEXT:    csetbounds ca0, csp, 16
 ; CHECK-NEXT:    li a1, -11
 ; CHECK-NEXT:    candperm ct1, ca0, a1
 ; CHECK-NEXT:    li a0, 1
+; CHECK-NEXT:    sc cs0, 0(csp)
 ; CHECK-NEXT:    call callee
 ; CHECK-NEXT:    lc cra, 64(csp) # 16-byte Folded Reload
 ; CHECK-NEXT:    lc cs0, 48(csp) # 16-byte Folded Reload
@@ -149,17 +151,17 @@ define void @callee_test_scalars(i32 %count, ...) local_unnamed_addr addrspace(2
 ; CHECK:       # %bb.0: # %entry
 ; CHECK-NEXT:    cincoffset csp, csp, -48
 ; CHECK-NEXT:    sc cra, 32(csp) # 16-byte Folded Spill
-; CHECK-NEXT:    sc ct1, 0(csp)
 ; CHECK-NEXT:    cincoffset ca0, csp, 16
 ; CHECK-NEXT:    csetbounds ca0, ca0, 16
 ; CHECK-NEXT:    sc ct1, 0(ca0)
-; CHECK-NEXT:    lc ca1, 16(csp)
-; CHECK-NEXT:    cincoffset ca0, ca1, 16
-; CHECK-NEXT:    cincoffset ca2, ca1, 32
+; CHECK-NEXT:    lc ca2, 16(csp)
+; CHECK-NEXT:    sc ct1, 0(csp)
+; CHECK-NEXT:    cincoffset ca0, ca2, 16
 ; CHECK-NEXT:    sc ca0, 16(csp)
-; CHECK-NEXT:    ld a0, 0(ca1)
+; CHECK-NEXT:    ld a0, 0(ca2)
+; CHECK-NEXT:    lw a1, 16(ca2)
+; CHECK-NEXT:    cincoffset ca2, ca2, 32
 ; CHECK-NEXT:    sc ca2, 16(csp)
-; CHECK-NEXT:    lw a1, 16(ca1)
 ; CHECK-NEXT:    call call1
 ; CHECK-NEXT:    lc cra, 32(csp) # 16-byte Folded Reload
 ; CHECK-NEXT:    cincoffset csp, csp, 48
@@ -188,14 +190,14 @@ define i8 addrspace(200)* @test_vacopy(i32 %count, ...) local_unnamed_addr addrs
 ; CHECK-LABEL: test_vacopy:
 ; CHECK:       # %bb.0: # %entry
 ; CHECK-NEXT:    cincoffset csp, csp, -48
-; CHECK-NEXT:    sc ct1, 0(csp)
-; CHECK-NEXT:    cincoffset ca0, csp, 16
-; CHECK-NEXT:    csetbounds ca0, ca0, 16
-; CHECK-NEXT:    sc ct1, 0(ca0)
 ; CHECK-NEXT:    cincoffset ca0, csp, 32
 ; CHECK-NEXT:    csetbounds ca0, ca0, 16
 ; CHECK-NEXT:    sc ct1, 0(ca0)
 ; CHECK-NEXT:    lc ca0, 32(csp)
+; CHECK-NEXT:    cincoffset ca1, csp, 16
+; CHECK-NEXT:    csetbounds ca1, ca1, 16
+; CHECK-NEXT:    sc ct1, 0(ca1)
+; CHECK-NEXT:    sc ct1, 0(csp)
 ; CHECK-NEXT:    cincoffset csp, csp, 48
 ; CHECK-NEXT:    ret
 entry:
