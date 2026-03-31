@@ -6,12 +6,11 @@ define dso_local i32 @cram(i32 noundef %len) {
 ; RV32LEGACY:       # %bb.0: # %entry
 ; RV32LEGACY-NEXT:    addi sp, sp, -16
 ; RV32LEGACY-NEXT:    .cfi_def_cfa_offset 16
+; RV32LEGACY-NEXT:    sw a0, 12(sp)
 ; RV32LEGACY-NEXT:    cram a1, a0
 ; RV32LEGACY-NEXT:    not a2, a1
-; RV32LEGACY-NEXT:    add a2, a0, a2
-; RV32LEGACY-NEXT:    and a1, a2, a1
-; RV32LEGACY-NEXT:    sw a0, 12(sp)
-; RV32LEGACY-NEXT:    mv a0, a1
+; RV32LEGACY-NEXT:    add a0, a0, a2
+; RV32LEGACY-NEXT:    and a0, a0, a1
 ; RV32LEGACY-NEXT:    addi sp, sp, 16
 ; RV32LEGACY-NEXT:    .cfi_def_cfa_offset 0
 ; RV32LEGACY-NEXT:    ret

@@ -13,8 +13,8 @@ define i32 @get_ith_word(i32 signext %i, ...) addrspace(200) nounwind {
 ; CHECK-NEXT:    addi a0, a0, 1
 ; CHECK-NEXT:  .LBB0_1: # %while.cond
 ; CHECK-NEXT:    # =>This Inner Loop Header: Depth=1
-; CHECK-NEXT:    addiw a0, a0, -1
 ; CHECK-NEXT:    cincoffset ca1, ca1, 4
+; CHECK-NEXT:    addiw a0, a0, -1
 ; CHECK-NEXT:    bgtz a0, .LBB0_1
 ; CHECK-NEXT:  # %bb.2: # %while.end
 ; CHECK-NEXT:    sc ca1, 0(csp)
@@ -59,8 +59,8 @@ define ptr addrspace(200) @get_ith_cap(i32 signext %i, ...) addrspace(200) nounw
 ; CHECK-NEXT:    addi a2, a1, 15
 ; CHECK-NEXT:    andi a2, a2, -16
 ; CHECK-NEXT:    csetaddr ca2, ca1, a2
-; CHECK-NEXT:    addiw a0, a0, -1
 ; CHECK-NEXT:    cincoffset ca1, ca2, 16
+; CHECK-NEXT:    addiw a0, a0, -1
 ; CHECK-NEXT:    bgtz a0, .LBB1_1
 ; CHECK-NEXT:  # %bb.2: # %while.end
 ; CHECK-NEXT:    sc ca1, 0(csp)
@@ -106,8 +106,8 @@ define void @test_varargs_odd_cap_reg() addrspace(200) nounwind {
 ; CHECK:       # %bb.0: # %entry
 ; CHECK-NEXT:    cincoffset csp, csp, -32
 ; CHECK-NEXT:    sc cra, 16(csp) # 16-byte Folded Spill
-; CHECK-NEXT:    li a0, 1
 ; CHECK-NEXT:    sc cnull, 0(csp)
+; CHECK-NEXT:    li a0, 1
 ; CHECK-NEXT:    call varargs
 ; CHECK-NEXT:    lc cra, 16(csp) # 16-byte Folded Reload
 ; CHECK-NEXT:    cincoffset csp, csp, 32

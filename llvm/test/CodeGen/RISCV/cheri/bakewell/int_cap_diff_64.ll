@@ -8,10 +8,10 @@ define dso_local signext i32 @capdiff(i32 addrspace(200)* noundef %a, i32 addrsp
 ; RV64PURECAP-NEXT:    caddi csp, csp, -32
 ; RV64PURECAP-NEXT:    .cfi_def_cfa_offset 32
 ; RV64PURECAP-NEXT:    sc ca0, 16(csp)
+; RV64PURECAP-NEXT:    sc ca1, 0(csp)
 ; RV64PURECAP-NEXT:    sub a0, a0, a1
 ; RV64PURECAP-NEXT:    srli a0, a0, 2
 ; RV64PURECAP-NEXT:    sext.w a0, a0
-; RV64PURECAP-NEXT:    sc ca1, 0(csp)
 ; RV64PURECAP-NEXT:    caddi csp, csp, 32
 ; RV64PURECAP-NEXT:    .cfi_def_cfa_offset 0
 ; RV64PURECAP-NEXT:    ret

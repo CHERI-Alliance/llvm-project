@@ -49,13 +49,13 @@ define i32 @baf(i32 %z, i32 %u, i32 %v, i32 %w, i32 %t1, i32 %t2, i32 %t3, ptr a
 ; CHECK-NEXT:    sc cs1, 32(csp) # 16-byte Folded Spill
 ; CHECK-NEXT:    cmv cs0, ca7
 ; CHECK-NEXT:    mv s1, a6
+; CHECK-NEXT:    sc ct1, 0(csp)
 ; CHECK-NEXT:    caddi ca0, csp, 16
 ; CHECK-NEXT:    li a1, -11
 ; CHECK-NEXT:    scbndsi ca0, ca0, 16
 ; CHECK-NEXT:    acperm ca1, ct1, a1
 ; CHECK-NEXT:    sc ca1, 0(ca0)
 ; CHECK-NEXT:    lc ca0, 16(csp)
-; CHECK-NEXT:    sc ct1, 0(csp)
 ; CHECK-NEXT:    call try
 ; CHECK-NEXT:    mv a0, s1
 ; CHECK-NEXT:    call bar
@@ -92,22 +92,22 @@ define i32 @bb([4 x float] %f1.coerce, [4 x float] %f2.coerce, [4 x float] %f3.c
 ; CHECK-LABEL: bb:
 ; CHECK:       # %bb.0: # %entry
 ; CHECK-NEXT:    caddi csp, csp, -32
-; CHECK-NEXT:    caddi ca2, csp, 16
-; CHECK-NEXT:    li a4, -11
-; CHECK-NEXT:    scbndsi ca2, ca2, 16
-; CHECK-NEXT:    acperm ca4, ct1, a4
-; CHECK-NEXT:    sc ca4, 0(ca2)
 ; CHECK-NEXT:    sc ct1, 0(csp)
-; CHECK-NEXT:    lc ca2, 16(csp)
-; CHECK-NEXT:    fmv.w.x fa5, a1
-; CHECK-NEXT:    fmv.w.x fa4, a0
-; CHECK-NEXT:    fadd.s fa5, fa4, fa5
-; CHECK-NEXT:    caddi ca0, ca2, 16
-; CHECK-NEXT:    sc ca0, 16(csp)
-; CHECK-NEXT:    fld fa4, 0(ca2)
-; CHECK-NEXT:    fmv.w.x fa3, a3
-; CHECK-NEXT:    fadd.s fa5, fa3, fa5
+; CHECK-NEXT:    fmv.w.x fa5, a3
+; CHECK-NEXT:    fmv.w.x fa4, a1
+; CHECK-NEXT:    fmv.w.x fa3, a0
+; CHECK-NEXT:    caddi ca0, csp, 16
+; CHECK-NEXT:    li a1, -11
+; CHECK-NEXT:    fadd.s fa4, fa3, fa4
+; CHECK-NEXT:    scbndsi ca0, ca0, 16
+; CHECK-NEXT:    acperm ca1, ct1, a1
+; CHECK-NEXT:    fadd.s fa5, fa5, fa4
+; CHECK-NEXT:    sc ca1, 0(ca0)
 ; CHECK-NEXT:    fadd.s fa5, fa7, fa5
+; CHECK-NEXT:    lc ca0, 16(csp)
+; CHECK-NEXT:    caddi ca1, ca0, 16
+; CHECK-NEXT:    sc ca1, 16(csp)
+; CHECK-NEXT:    fld fa4, 0(ca0)
 ; CHECK-NEXT:    fcvt.s.d fa4, fa4
 ; CHECK-NEXT:    fadd.s fa5, fa5, fa4
 ; CHECK-NEXT:    fcvt.w.s a0, fa5, rtz
@@ -151,10 +151,10 @@ define i32 @biz() local_unnamed_addr addrspace(200) nounwind {
 ; CHECK-NEXT:    li a4, 4
 ; CHECK-NEXT:    li a5, 5
 ; CHECK-NEXT:    sd a0, 16(csp)
-; CHECK-NEXT:    scbndsr ca6, csp, a6
-; CHECK-NEXT:    acperm ct1, ca6, a7
-; CHECK-NEXT:    li a6, 6
 ; CHECK-NEXT:    sd a0, 0(csp)
+; CHECK-NEXT:    scbndsr ca0, csp, a6
+; CHECK-NEXT:    acperm ct1, ca0, a7
+; CHECK-NEXT:    li a6, 6
 ; CHECK-NEXT:    li a0, 0
 ; CHECK-NEXT:    cmv ca7, cnull
 ; CHECK-NEXT:    call fiz
