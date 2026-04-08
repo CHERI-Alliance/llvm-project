@@ -366,7 +366,8 @@ MipsABIInfo::classifyArgumentType(QualType Ty, bool IsFixed,
     if (getContext().getTypeSizeInChars(Ty) > CharUnits::fromQuantity(Threshold))
       PassIndirect = true;
     if (PassIndirect)
-      return ABIArgInfo::getIndirect(CharUnits::fromQuantity(Align), ByVal,
+      return ABIArgInfo::getIndirect(CharUnits::fromQuantity(Align),
+                                     getDataLayout().getAllocaAddrSpace(), ByVal,
                                      getContext().getTypeAlign(Ty) / 8 > Align);
 
     // If we have reached here, aggregates are passed directly by coercing to
@@ -416,7 +417,8 @@ MipsABIInfo::classifyArgumentType(QualType Ty, bool IsFixed,
     // Capabilities are passed indirectly for hybrid varargs, not just on the
     // stack.
     if (!IsFixed && !getContext().getTargetInfo().areAllPointersCapabilities())
-      return getNaturalAlignIndirect(Ty, /*ByVal=*/false);
+      return getNaturalAlignIndirect(Ty, getDataLayout().getAllocaAddrSpace(),
+                                     /*ByVal=*/false);
     else
       return ABIArgInfo::getDirect(CGT.ConvertType(Ty));
   }

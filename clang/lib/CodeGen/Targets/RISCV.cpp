@@ -442,7 +442,8 @@ ABIArgInfo RISCVABIInfo::classifyArgumentType(QualType Ty, bool IsFixed,
   if (!IsFixed && HasBoundedVarArg &&
       std::max(Size, static_cast<uint64_t>(getContext().getTypeAlign(Ty))) >
           getTarget().getCHERICapabilityWidth()) {
-    return getNaturalAlignIndirect(Ty, /*ByVal=*/false);
+    return getNaturalAlignIndirect(Ty, getDataLayout().getAllocaAddrSpace(),
+                                   /*ByVal=*/false);
   }
 
   // Capabilities (including single-capability records, which are treated the
@@ -453,7 +454,8 @@ ABIArgInfo RISCVABIInfo::classifyArgumentType(QualType Ty, bool IsFixed,
       !getContext().getTargetInfo().areAllPointersCapabilities()) {
     if (ArgGPRsLeft)
       ArgGPRsLeft -= 1;
-    return getNaturalAlignIndirect(Ty, /*ByVal=*/false);
+    return getNaturalAlignIndirect(Ty, getDataLayout().getAllocaAddrSpace(),
+                                   /*ByVal=*/false);
   }
  
   // Pass floating point values via FPRs if possible.
