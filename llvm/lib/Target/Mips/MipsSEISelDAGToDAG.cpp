@@ -116,7 +116,7 @@ bool MipsSEDAGToDAGISel::replaceUsesWithCheriNullReg(
     MachineBasicBlock *MBB = UseMI->getParent();
     auto TargetReg = UseMI->getOperand(0).getReg();
     // FIXME: this assert only works with virtregs so not for $c13
-    if (Register::isVirtualRegister(TargetReg)) {
+    if (Register(TargetReg).isVirtual()) {
 #if 0
       if (!MRI->getRegClass(TargetReg)->hasSuperClassEq(&Mips::CheriGPROrCNullRegClass)) {
         errs() << "Not a CHERI reg?!"; UseMI->dump();
