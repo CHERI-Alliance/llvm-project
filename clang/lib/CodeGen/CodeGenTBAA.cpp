@@ -102,7 +102,8 @@ llvm::MDNode *CodeGenTBAA::getAnyPtr(unsigned PtrDepth) {
   // transitively of all previous depths.
   if (AnyPtrs.size() < PtrDepth) {
     AnyPtrs.reserve(PtrDepth);
-    auto Size = Module.getDataLayout().getPointerSize();
+    auto Size =
+        Module.getDataLayout().getPointerSize(0); // TODO is AS0 correct?
     // Populate first element.
     if (AnyPtrs.empty())
       AnyPtrs.push_back(createScalarTypeNode("any pointer", getChar(), Size));
