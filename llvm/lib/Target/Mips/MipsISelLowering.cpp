@@ -2229,7 +2229,7 @@ MipsTargetLowering::emitAtomicBinary(MachineInstr &MI,
   // If the increment is NULL/ZERO we might not have to make a copy since it
   // will be a constant physical register
   unsigned IncrCopy = Incr;
-  if (Register::isVirtualRegister(Incr)) {
+  if (Register(Incr).isVirtual()) {
     IncrCopy = RegInfo.createVirtualRegister(RegInfo.getRegClass(Incr));
     BuildMI(*BB, II, DL, TII->get(Mips::COPY), IncrCopy).addReg(Incr);
   } else {
@@ -2555,13 +2555,13 @@ MipsTargetLowering::emitAtomicCmpSwap(MachineInstr &MI,
   // need to create a copy in that case.
   unsigned OldValCopy = OldVal;
   unsigned NewValCopy = NewVal;
-  if (Register::isVirtualRegister(OldValCopy)) {
+  if (Register(OldValCopy).isVirtual()) {
     OldValCopy = MRI.createVirtualRegister(MRI.getRegClass(OldVal));
     BuildMI(*BB, II, DL, TII->get(Mips::COPY), OldValCopy).addReg(OldVal);
   } else {
     assert(MRI.isConstantPhysReg(OldValCopy));
   }
-  if (Register::isVirtualRegister(NewValCopy)) {
+  if (Register(NewValCopy).isVirtual()) {
     NewValCopy = MRI.createVirtualRegister(MRI.getRegClass(NewVal));
     BuildMI(*BB, II, DL, TII->get(Mips::COPY), NewValCopy).addReg(NewVal);
   } else {
