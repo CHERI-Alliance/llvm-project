@@ -12647,7 +12647,7 @@ static QualType DecodeTypeFromStr(const char *&Str, const ASTContext &Context,
     case 'R':
       Type = Type.withRestrict();
       break;
-    case 'm': {
+    case 'g': {
       const auto *BT = Type->getAs<BuiltinType>();
       Qualifiers Qs = Type.getQualifiers();
       if (const auto *PT = Type->getAs<PointerType>())
@@ -12656,16 +12656,11 @@ static QualType DecodeTypeFromStr(const char *&Str, const ASTContext &Context,
         Type = Context.getLValueReferenceType(LRT->getPointeeTypeAsWritten(),
                                               LRT->isSpelledAsLValue(),
                                               PIK_Capability);
-      else if (BT->getKind() == BuiltinType::SveMFloat8) {
-        Done = true;
-        --Str;
-        break;
-      } else {
-
+      else {
         assert(BT &&
                (BT->getKind() == BuiltinType::Int ||
                 BT->getKind() == BuiltinType::UInt) &&
-               "Modifier 'm' only applies to pointers, references and integer "
+               "Modifier 'g' only applies to pointers, references and integer "
                "built-in types");
         Type = BT->getKind() == BuiltinType::UInt ? Context.UnsignedIntCapTy
                                                   : Context.IntCapTy;

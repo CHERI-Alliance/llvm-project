@@ -262,7 +262,7 @@ private:
         Type += std::to_string(*AS);
     } else if (T.consume_back("__capability")) {
       ParseType(T);
-      Type += "m";
+      Type += "g";
     } else if (T.consume_back("const")) {
       ParseType(T);
       Type += "C";
@@ -329,8 +329,8 @@ private:
       ParseType(T);
     } else {
       auto ReturnTypeVal = StringSwitch<std::string>(T)
-                               .Case("__intcap_t", "im")
-                               .Case("__capability", "m")
+                               .Case("__intcap_t", "ig")
+                               .Case("__capability", "g")
                                .Case("__builtin_va_list_ref", "A")
                                .Case("__builtin_va_list", "a")
                                .Case("__float128", "LLd")
