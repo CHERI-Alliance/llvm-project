@@ -424,8 +424,6 @@ public:
   TTI::AddressingModeKind
   getPreferredAddressingMode(const Loop *L, ScalarEvolution *SE) const override;
 
-  bool isLegalBaseRegForLSR(const SCEV *S, int64_t scale) const override;
-
   unsigned getRegisterClassForType(bool Vector,
                                    Type *Ty = nullptr) const override {
     if (Vector)
@@ -474,6 +472,8 @@ public:
 
   TTI::MemCmpExpansionOptions
   enableMemCmpExpansion(bool OptSize, bool IsZeroCmp) const override;
+
+  bool shouldDropLSRSolutionIfLessProfitable() const;
 };
 
 } // end namespace llvm
