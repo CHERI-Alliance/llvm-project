@@ -7,11 +7,11 @@
 //===----------------------------------------------------------------------===//
 
 #include "RISCVSelectionDAGInfo.h"
-#include "RISCVISelLowering.h"
 #include "RISCVSubtarget.h"
 #include "MCTargetDesc/RISCVBaseInfo.h"
 
-using namespace llvm;
+#define GET_SDNODE_DESC
+#include "RISCVGenSDNodeInfo.inc"
 
 using namespace llvm;
 
@@ -84,18 +84,6 @@ SDValue EmitTargetCodeForMemOp(SelectionDAG &DAG, const SDLoc &dl,
     (RISCVABI::isCheriPureCapABI(STI.getTargetABI()) ?  "memmove" : "memmove_c");
   return callFunction(DAG, dl, Chain, memFnName, Dst, Src, Size);
 }
-}
-
-RISCVSelectionDAGInfo::~RISCVSelectionDAGInfo() = default;
-
-bool RISCVSelectionDAGInfo::isTargetMemoryOpcode(unsigned Opcode) const {
-  return Opcode >= RISCVISD::FIRST_MEMORY_OPCODE &&
-         Opcode <= RISCVISD::LAST_MEMORY_OPCODE;
-}
-
-bool RISCVSelectionDAGInfo::isTargetStrictFPOpcode(unsigned Opcode) const {
-  return Opcode >= RISCVISD::FIRST_STRICTFP_OPCODE &&
-         Opcode <= RISCVISD::LAST_STRICTFP_OPCODE;
 }
 
 SDValue RISCVSelectionDAGInfo::EmitTargetCodeForMemcpy(
@@ -221,4 +209,42 @@ SDValue RISCVSelectionDAGInfo::EmitTargetCodeForMemset(
   const char *memFnName =
       RISCVABI::isCheriPureCapABI(STI.getTargetABI()) ? "memset" : "memset_c";
   return callFunction(DAG, dl, Chain, memFnName, Dst, Src, Size);
+}
+
+RISCVSelectionDAGInfo::RISCVSelectionDAGInfo()
+    : SelectionDAGGenTargetInfo(RISCVGenSDNodeInfo) {}
+
+RISCVSelectionDAGInfo::~RISCVSelectionDAGInfo() = default;
+
+void RISCVSelectionDAGInfo::verifyTargetNode(const SelectionDAG &DAG,
+                                             const SDNode *N) const {
+#ifndef NDEBUG
+  switch (N->getOpcode()) {
+  default:
+    return SelectionDAGGenTargetInfo::verifyTargetNode(DAG, N);
+  case RISCVISD::VQDOT_VL:
+  case RISCVISD::VQDOTU_VL:
+  case RISCVISD::VQDOTSU_VL: {
+    assert(N->getNumValues() == 1 && "Expected one result!");
+    assert(N->getNumOperands() == 5 && "Expected five operands!");
+    EVT VT = N->getValueType(0);
+    assert(VT.isScalableVector() && VT.getVectorElementType() == MVT::i32 &&
+           "Expected result to be an i32 scalable vector");
+    assert(N->getOperand(0).getValueType() == VT &&
+           N->getOperand(1).getValueType() == VT &&
+           N->getOperand(2).getValueType() == VT &&
+           "Expected result and first 3 operands to have the same type!");
+    EVT MaskVT = N->getOperand(3).getValueType();
+    assert(MaskVT.isScalableVector() &&
+           MaskVT.getVectorElementType() == MVT::i1 &&
+           MaskVT.getVectorElementCount() == VT.getVectorElementCount() &&
+           "Expected mask VT to be an i1 scalable vector with same number of "
+           "elements as the result");
+    assert((N->getOperand(4).getValueType() == MVT::i32 ||
+            N->getOperand(4).getValueType() == MVT::i64) &&
+           "Expect VL operand to be i32 or i64");
+    break;
+  }
+  }
+#endif
 }

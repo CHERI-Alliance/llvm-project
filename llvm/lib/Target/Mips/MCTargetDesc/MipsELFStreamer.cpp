@@ -8,7 +8,6 @@
 
 #include "MipsELFStreamer.h"
 #include "MipsFixupKinds.h"
-#include "MipsMCExpr.h"
 #include "MipsOptionRecord.h"
 #include "MipsTargetStreamer.h"
 #include "llvm/BinaryFormat/ELF.h"
@@ -112,11 +111,11 @@ void MipsELFStreamer::emitCheriCapability(const MCExpr *Value, unsigned CapSize,
   emitValueToAlignment(Align(CapSize), 0, 1, 0);
 
   MCDataFragment *DF = new MCDataFragment();
-  MCFixup cheriFixup = MCFixup::create(
-      0, Value, MCFixup::getKindForSize(CapSize, false, true), Loc);
-  DF->getFixups().push_back(cheriFixup);
-  DF->getContents().resize(DF->getContents().size() + CapSize, '\xca');
   insert(DF);
+  MCFixup cheriFixup = MCFixup::create(
+      0, Value, MCFixup::getDataKindForSize(CapSize, true));
+  DF->addFixup(cheriFixup);
+  DF->appendContents(CapSize, '\xca');
 }
 
 void MipsELFStreamer::emitCheriIntcap(const MCExpr *Expr, unsigned CapSize,

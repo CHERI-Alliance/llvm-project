@@ -192,7 +192,7 @@ void CGObjCRuntime::EmitTryCatchStmt(CodeGenFunction &CGF,
       unsigned AS = CGF.CGM.getTargetCodeGenInfo().getDefaultAS();
       Handler.TypeInfo =
           llvm::ConstantExpr::getPointerBitCastOrAddrSpaceCast(EHType,
-                  llvm::PointerType::get(CGM.Int8Ty, AS));
+                  llvm::PointerType::get(CGM.getLLVMContext(), AS));
     }
 
     EHCatchScope *Catch = CGF.EHStack.pushCatch(Handlers.size());
@@ -233,9 +233,7 @@ void CGObjCRuntime::EmitTryCatchStmt(CodeGenFunction &CGF,
   CGBuilderTy::InsertPoint SavedIP = CGF.Builder.saveAndClearIP();
 
   // Emit the handlers.
-  for (unsigned I = 0, E = Handlers.size(); I != E; ++I) {
-    CatchHandler &Handler = Handlers[I];
-
+  for (CatchHandler &Handler : Handlers) {
     CGF.EmitBlock(Handler.Block);
 
     CodeGenFunction::LexicalScope Cleanups(CGF, Handler.Body->getSourceRange());

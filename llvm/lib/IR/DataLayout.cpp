@@ -97,11 +97,10 @@ unsigned StructLayout::getElementContainingOffset(uint64_t FixedOffset) const {
   TypeSize Offset = TypeSize::getFixed(FixedOffset);
   ArrayRef<TypeSize> MemberOffsets = getMemberOffsets();
 
-  const auto *SI =
-      std::upper_bound(MemberOffsets.begin(), MemberOffsets.end(), Offset,
-                       [](TypeSize LHS, TypeSize RHS) -> bool {
-                         return TypeSize::isKnownLT(LHS, RHS);
-                       });
+  const auto *SI = llvm::upper_bound(MemberOffsets, Offset,
+                                     [](TypeSize LHS, TypeSize RHS) -> bool {
+                                       return TypeSize::isKnownLT(LHS, RHS);
+                                     });
   assert(SI != MemberOffsets.begin() && "Offset not in structure type!");
   --SI;
   assert(TypeSize::isKnownLE(*SI, Offset) && "upper_bound didn't work");
@@ -152,7 +151,8 @@ bool DataLayout::PrimitiveSpec::operator==(const PrimitiveSpec &Other) const {
 bool DataLayout::PointerSpec::operator==(const PointerSpec &Other) const {
   return AddrSpace == Other.AddrSpace && BitWidth == Other.BitWidth &&
          ABIAlign == Other.ABIAlign && PrefAlign == Other.PrefAlign &&
-         IndexBitWidth == Other.IndexBitWidth && IsFatPointer == Other.IsFatPointer;
+         IndexBitWidth == Other.IndexBitWidth &&
+         IsNonIntegral == Other.IsNonIntegral;
 }
 
 namespace {
@@ -178,7 +178,7 @@ const char *DataLayout::getManglingComponent(const Triple &T) {
     return "-m:l";
   if (T.isOSBinFormatMachO())
     return "-m:o";
-  if (T.isOSWindowsOrUEFI() && T.isOSBinFormatCOFF())
+  if ((T.isOSWindows() || T.isUEFI()) && T.isOSBinFormatCOFF())
     return T.getArch() == Triple::x86 ? "-m:x" : "-m:w";
   if (T.isOSBinFormatXCOFF())
     return "-m:a";
@@ -207,7 +207,8 @@ constexpr DataLayout::PrimitiveSpec DefaultVectorSpecs[] = {
 
 // Default pointer type specifications.
 constexpr DataLayout::PointerSpec DefaultPointerSpecs[] = {
-    {0, 64, Align::Constant<8>(), Align::Constant<8>(), 64, false} // p0:64:64:64:64
+    // p0:64:64:64:64
+    {0, 64, Align::Constant<8>(), Align::Constant<8>(), 64, false, false},
 };
 
 DataLayout::DataLayout()
@@ -240,16 +241,13 @@ DataLayout &DataLayout::operator=(const DataLayout &Other) {
   PointerSpecs = Other.PointerSpecs;
   StructABIAlignment = Other.StructABIAlignment;
   StructPrefAlignment = Other.StructPrefAlignment;
-  NonIntegralAddressSpaces = Other.NonIntegralAddressSpaces;
   HasCheriCapabilities = Other.HasCheriCapabilities;
   return *this;
 }
 
 bool DataLayout::operator==(const DataLayout &Other) const {
   // NOTE: StringRepresentation might differ, it is not canonicalized.
-  // FIXME: NonIntegralAddressSpaces isn't compared.
   return BigEndian == Other.BigEndian &&
-         HasCheriCapabilities == Other.HasCheriCapabilities &&
          AllocaAddrSpace == Other.AllocaAddrSpace &&
          ProgramAddrSpace == Other.ProgramAddrSpace &&
          DefaultGlobalsAddrSpace == Other.DefaultGlobalsAddrSpace &&
@@ -261,7 +259,8 @@ bool DataLayout::operator==(const DataLayout &Other) const {
          FloatSpecs == Other.FloatSpecs && VectorSpecs == Other.VectorSpecs &&
          PointerSpecs == Other.PointerSpecs &&
          StructABIAlignment == Other.StructABIAlignment &&
-         StructPrefAlignment == Other.StructPrefAlignment;
+         StructPrefAlignment == Other.StructPrefAlignment &&
+         HasCheriCapabilities == Other.HasCheriCapabilities;
 }
 
 Expected<DataLayout> DataLayout::parse(StringRef LayoutString) {
@@ -415,24 +414,24 @@ Error DataLayout::parsePointerSpec(StringRef Spec) {
   // p[f][<n>]:<size>:<abi>[:<pref>[:<idx>]]
   SmallVector<StringRef, 5> Components;
   assert(Spec.front() == 'p');
+
   Spec.drop_front().split(Components, ':');
 
-  bool IsFat = false;
-  if (!Components[0].empty() && (Components[0].front() == 'f')) {
-    IsFat = true;
+  if (Components.size() < 3 || Components.size() > 5)
+    return createSpecFormatError("p[<n>]:<size>:<abi>[:<pref>[:<idx>]]");
+
+  // 'f' indicates a CHERI fat pointer.
+  bool IsFatPointer = false;
+  if (!Components[0].empty() && Components[0].front() == 'f') {
+    IsFatPointer = true;
     Components[0] = Components[0].drop_front();
   }
-  if (Components.size() < 3 || Components.size() > 5)
-    return createSpecFormatError("p[f][<n>]:<size>:<abi>[:<pref>[:<idx>]]");
 
   // Address space. Optional, defaults to 0.
   unsigned AddrSpace = 0;
   if (!Components[0].empty())
     if (Error Err = parseAddrSpace(Components[0], AddrSpace))
       return Err;
-  if (IsFat)
-    assert(AddrSpace == 200
-        && "CHERI caps must use AS 200 since there are still some hardcoded checks");
 
   // Size. Required, cannot be zero.
   unsigned BitWidth;
@@ -465,11 +464,13 @@ Error DataLayout::parsePointerSpec(StringRef Spec) {
     return createStringError(
         "index size cannot be larger than the pointer size");
 
-  setPointerSpec(AddrSpace, BitWidth, ABIAlign, PrefAlign, IndexBitWidth, IsFat);
+  setPointerSpec(AddrSpace, BitWidth, ABIAlign, PrefAlign, IndexBitWidth,
+                 IsFatPointer, IsFatPointer);
   return Error::success();
 }
 
-Error DataLayout::parseSpecification(StringRef Spec) {
+Error DataLayout::parseSpecification(
+    StringRef Spec, SmallVectorImpl<unsigned> &NonIntegralAddressSpaces) {
   // The "ni" specifier is the only two-character specifier. Handle it first.
   if (Spec.starts_with("ni")) {
     // ni:<address space>[:<address space>]...
@@ -625,11 +626,22 @@ Error DataLayout::parseLayoutString(StringRef LayoutString) {
 
   // Split the data layout string into specifications separated by '-' and
   // parse each specification individually, updating internal data structures.
+  SmallVector<unsigned, 8> NonIntegralAddressSpaces;
   for (StringRef Spec : split(LayoutString, '-')) {
     if (Spec.empty())
       return createStringError("empty specification is not allowed");
-    if (Error Err = parseSpecification(Spec))
+    if (Error Err = parseSpecification(Spec, NonIntegralAddressSpaces))
       return Err;
+  }
+  // Mark all address spaces that were qualified as non-integral now. This has
+  // to be done later since the non-integral property is not part of the data
+  // layout pointer specification.
+  for (unsigned AS : NonIntegralAddressSpaces) {
+    // If there is no special spec for a given AS, getPointerSpec(AS) returns
+    // the spec for AS0, and we then update that to mark it non-integral.
+    const PointerSpec &PS = getPointerSpec(AS);
+    setPointerSpec(AS, PS.BitWidth, PS.ABIAlign, PS.PrefAlign, PS.IndexBitWidth,
+                   true, PS.IsFatPointer);
   }
 
   return Error::success();
@@ -677,23 +689,24 @@ DataLayout::getPointerSpec(uint32_t AddrSpace) const {
 
 void DataLayout::setPointerSpec(uint32_t AddrSpace, uint32_t BitWidth,
                                 Align ABIAlign, Align PrefAlign,
-                                uint32_t IndexBitWidth, bool IsFatPointer) {
+                                uint32_t IndexBitWidth, bool IsNonIntegral,
+                                bool IsFatPointer) {
+  assert((IsNonIntegral || !IsFatPointer) && "IsFat requires IsNonIntegral!");
   auto I = lower_bound(PointerSpecs, AddrSpace, LessPointerAddrSpace());
   if (I == PointerSpecs.end() || I->AddrSpace != AddrSpace) {
     PointerSpecs.insert(I, PointerSpec{AddrSpace, BitWidth, ABIAlign, PrefAlign,
-                                       IndexBitWidth, IsFatPointer});
+                                       IndexBitWidth, IsNonIntegral, IsFatPointer});
     HasCheriCapabilities = HasCheriCapabilities || IsFatPointer;
   } else {
     I->BitWidth = BitWidth;
     I->ABIAlign = ABIAlign;
     I->PrefAlign = PrefAlign;
     I->IndexBitWidth = IndexBitWidth;
+    I->IsNonIntegral = IsNonIntegral;
     I->IsFatPointer = IsFatPointer;
-    if (IsFatPointer && IndexBitWidth == BitWidth)
-      report_fatal_error("Fat pointers must have different type and index size");
     // Value was replaced, re-calculate HasCheriCapabilities
     HasCheriCapabilities = any_of(
-        PointerSpecs, [](const PointerSpec &P) { return P.IsFatPointer; });
+      PointerSpecs, [](const PointerSpec &P) { return P.IsFatPointer; });
   }
 }
 

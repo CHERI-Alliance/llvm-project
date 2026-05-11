@@ -9,7 +9,6 @@
 #include "llvm/ADT/StringRef.h"
 #include "llvm/MC/MCDirectives.h"
 #include "llvm/MC/MCStreamer.h"
-#include "llvm/Support/SMLoc.h"
 namespace llvm {
 class MCContext;
 class MCExpr;
@@ -38,11 +37,6 @@ namespace {
 
     void emitCommonSymbol(MCSymbol *Symbol, uint64_t Size, Align ByteAlignment,
                           TailPaddingAmount TailPadding) override {}
-    void emitZerofill(MCSection *Section, MCSymbol *Symbol = nullptr,
-                      uint64_t Size = 0, Align ByteAlignment = Align(1),
-                      TailPaddingAmount TailPadding = TailPaddingAmount::None,
-                      SMLoc Loc = SMLoc()) override {}
-    void emitGPRel32Value(const MCExpr *Value) override {}
     void emitSubsectionsViaSymbols() override {};
     void beginCOFFSymbolDef(const MCSymbol *Symbol) override {}
     void emitCOFFSymbolStorageClass(int StorageClass) override {}

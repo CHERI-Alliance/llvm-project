@@ -1067,7 +1067,7 @@ def C_CSD : CCheriStore_rri<0b111, "c.sd", GPRC, uimm8_lsb000> {
 let hasSideEffects = 0, mayLoad = 0, mayStore = 0, isCall = 1,
     DecoderNamespace = "RISCV32CapModeOnly_", Defs = [C1],
     Predicates = [HasZCheriPurecapOrCheri, HasCheriRVC, HasStdExtC, IsRV32, IsCapMode]  in
-def C_CJAL : RVInst16CJ<0b001, 0b01, (outs), (ins simm12_lsb0:$offset),
+def C_CJAL : RVInst16CJ<0b001, 0b01, (outs), (ins bare_simm12_lsb0:$offset),
                         "c.jal", "$offset">;
 
 let hasSideEffects = 0, mayLoad = 0, mayStore = 0 in
@@ -1192,7 +1192,7 @@ def : InstAlias<"c.csc $rs2, ${imm}(${rs1})", (C_CSC_64 GPCRC:$rs2, GPCRC:$rs1, 
 def : InstAlias<"c.csccsp $rs2, ${imm}(${rs1})", (C_CSCCSP_64 GPCR:$rs2, CSP:$rs1, uimm9_lsb000:$imm), 0>;
 def : InstAlias<"c.clc $rd, ${imm}(${rs1})", (C_CLC_64 GPCRC:$rd, GPCRC:$rs1, uimm8_lsb000:$imm), 0>;
 def : InstAlias<"c.clccsp $rd, ${imm}(${rs1})", (C_CLCCSP_64 GPCRNoC0:$rd, CSP:$rs1, uimm9_lsb000:$imm), 0>;
-def : InstAlias<"c.cjal $offset", (C_CJAL simm12_lsb0:$offset), 0>;
+def : InstAlias<"c.cjal $offset", (C_CJAL bare_simm12_lsb0:$offset), 0>;
 } // [HasCheri, HasCheriRVC, HasStdExtC, IsRV32, IsCapMode]
 let Predicates = [HasCheri, HasCheriRVC, HasStdExtC, HasStdExtD, IsRV32,
                   IsCapMode] in {
@@ -1200,7 +1200,7 @@ def : InstAlias<"c.cfld $rd, ${imm}(${rs1})", (C_CFLD FPR64C:$rd, GPCRC:$rs1, ui
 def : InstAlias<"c.cfsd $rs2, ${imm}(${rs1})", (C_CFSD FPR64C:$rs2, GPCRC:$rs1, uimm8_lsb000:$imm), 0>;
 def : InstAlias<"c.cfldcsp $rd, ${imm}(${rs1})", (C_CFLDCSP FPR64:$rd, CSP:$rs1, uimm9_lsb000:$imm), 0>;
 def : InstAlias<"c.cfsdcsp $rs2, ${imm}(${rs1})", (C_CFSDCSP FPR64:$rs2, CSP:$rs1, uimm9_lsb000:$imm), 0>;
-def : InstAlias<"c.cj $offset", (C_J simm12_lsb0:$offset), 0>;
+def : InstAlias<"c.cj $offset", (C_J bare_simm12_lsb0:$offset), 0>;
 }
 
 //===----------------------------------------------------------------------===//
@@ -1445,7 +1445,7 @@ class CheriBccPat<PatFrag CondOp, RVInstB Inst>
           (Inst
             (XLenVT (EXTRACT_SUBREG GPCR:$rs1, sub_cap_addr)),
             (XLenVT (EXTRACT_SUBREG GPCR:$rs2, sub_cap_addr)),
-            simm13_lsb0:$imm12)>;
+            bare_simm13_lsb0_bb:$imm12)>;
 
 def : CheriBccPat<seteq, BEQ>;
 def : CheriBccPat<setne, BNE>;
@@ -1459,7 +1459,7 @@ class CheriBccSwapPat<PatFrag CondOp, RVInst InstBcc>
           (InstBcc
             (XLenVT (EXTRACT_SUBREG GPCR:$rs2, sub_cap_addr)),
             (XLenVT (EXTRACT_SUBREG GPCR:$rs1, sub_cap_addr)),
-            simm13_lsb0:$imm12)>;
+            bare_simm13_lsb0_bb:$imm12)>;
 
 def : CheriBccSwapPat<setgt, BLT>;
 def : CheriBccSwapPat<setle, BGE>;
@@ -2219,8 +2219,8 @@ def : CompressPat<(CSD GPRC:$rs2, GPCRC:$rs1, uimm8_lsb000:$imm),
 
 // Quadrant 1
 let Predicates = [HasZCheriPurecapOrCheri, HasCheriRVC, HasStdExtC, IsRV32, IsCapMode] in {
-def : CompressPat<(CJAL C1, simm12_lsb0:$offset),
-                  (C_CJAL simm12_lsb0:$offset)>;
+def : CompressPat<(CJAL C1, bare_simm12_lsb0:$offset),
+                  (C_CJAL bare_simm12_lsb0:$offset)>;
 } // Predicates = [HasZCheriPurecapOrCheri, HasCheriRVC, HasStdExtC, IsRV32, IsCapMode]
 
 let Predicates = [HasCheri, HasCheriRVC, HasStdExtC, IsCapMode] in {
@@ -2229,8 +2229,8 @@ def : CompressPat<(CIncOffsetImm C2, C2, simm10_lsb0000nonzero:$imm),
 } // Predicates = [HasCheri, HasCheriRVC, HasStdExtC, IsCapMode]
 
 let Predicates = [HasZCheriPurecapOrCheri, HasCheriRVC, HasStdExtC, IsCapMode] in {
-def : CompressPat<(CJAL C0, simm12_lsb0:$offset),
-                  (C_J simm12_lsb0:$offset)>;
+def : CompressPat<(CJAL C0, bare_simm12_lsb0:$offset),
+                  (C_J bare_simm12_lsb0:$offset)>;
 } // Predicates = [HasZCheriPurecapOrCheri, HasCheriRVC, HasStdExtC, IsCapMode]
 
 // Quadrant 2

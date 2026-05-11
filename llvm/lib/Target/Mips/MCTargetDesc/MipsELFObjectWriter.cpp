@@ -7,6 +7,7 @@
 //===----------------------------------------------------------------------===//
 
 #include "MCTargetDesc/MipsFixupKinds.h"
+#include "MCTargetDesc/MipsMCAsmInfo.h"
 #include "MCTargetDesc/MipsMCTargetDesc.h"
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/BinaryFormat/ELF.h"
@@ -51,12 +52,10 @@ public:
 
   ~MipsELFObjectWriter() override = default;
 
-  unsigned getRelocType(MCContext &Ctx, const MCValue &Target,
-                        const MCFixup &Fixup, bool IsPCRel) const override;
-  bool needsRelocateWithSymbol(const MCValue &Val, const MCSymbol &Sym,
-                               unsigned Type) const override;
-  void sortRelocs(const MCAssembler &Asm,
-                  std::vector<ELFRelocationEntry> &Relocs) override;
+  unsigned getRelocType(const MCFixup &, const MCValue &,
+                        bool IsPCRel) const override;
+  bool needsRelocateWithSymbol(const MCValue &, unsigned Type) const override;
+  void sortRelocs(std::vector<ELFRelocationEntry> &Relocs) override;
 };
 
 /// The possible results of the Predicate function used by find_best.
@@ -158,21 +157,32 @@ MipsELFObjectWriter::MipsELFObjectWriter(uint8_t OSABI,
     : MCELFObjectTargetWriter(Is64, OSABI, ELF::EM_MIPS, HasRelocationAddend),
       CapSize(CapSize) {}
 
-unsigned MipsELFObjectWriter::getRelocType(MCContext &Ctx,
+unsigned MipsELFObjectWriter::getRelocType(const MCFixup &Fixup,
                                            const MCValue &Target,
-                                           const MCFixup &Fixup,
                                            bool IsPCRel) const {
   // Determine the type of the relocation.
-  unsigned Kind = Fixup.getTargetKind();
-  if (Kind >= FirstLiteralRelocationKind)
-    return Kind - FirstLiteralRelocationKind;
+  auto Kind = Fixup.getKind();
+  switch (Target.getSpecifier()) {
+  case Mips::S_DTPREL:
+  case Mips::S_DTPREL_HI:
+  case Mips::S_DTPREL_LO:
+  case Mips::S_TLSLDM:
+  case Mips::S_TLSGD:
+  case Mips::S_GOTTPREL:
+  case Mips::S_TPREL_HI:
+  case Mips::S_TPREL_LO:
+    if (auto *SA = Target.getAddSym())
+      cast<MCSymbolELF>(SA)->setType(ELF::STT_TLS);
+    break;
+  default:
+    break;
+  }
 
   switch (Kind) {
   case FK_NONE:
     return ELF::R_MIPS_NONE;
   case FK_Data_1:
-    Ctx.reportError(Fixup.getLoc(),
-                    "MIPS does not support one byte relocations");
+    reportError(Fixup.getLoc(), "MIPS does not support one byte relocations");
     return ELF::R_MIPS_NONE;
   case Mips::fixup_Mips_16:
   case FK_Data_2:
@@ -228,15 +238,15 @@ unsigned MipsELFObjectWriter::getRelocType(MCContext &Ctx,
   }
 
   switch (Kind) {
-  case FK_DTPRel_4:
+  case Mips::fixup_Mips_DTPREL32:
     return ELF::R_MIPS_TLS_DTPREL32;
-  case FK_DTPRel_8:
+  case Mips::fixup_Mips_DTPREL64:
     return ELF::R_MIPS_TLS_DTPREL64;
-  case FK_TPRel_4:
+  case Mips::fixup_Mips_TPREL32:
     return ELF::R_MIPS_TLS_TPREL32;
-  case FK_TPRel_8:
+  case Mips::fixup_Mips_TPREL64:
     return ELF::R_MIPS_TLS_TPREL64;
-  case FK_GPRel_4:
+  case Mips::fixup_Mips_GPREL32:
     return setRTypes(ELF::R_MIPS_GPREL32,
                      is64Bit() ? ELF::R_MIPS_64 : ELF::R_MIPS_NONE,
                      ELF::R_MIPS_NONE);
@@ -366,7 +376,7 @@ unsigned MipsELFObjectWriter::getRelocType(MCContext &Ctx,
 
   case FK_Cap_8:
     if (CapSize != 8) {
-      Ctx.reportError(
+      getContext().reportError(
           Fixup.getLoc(),
           "8-byte capability relocations not supported without CHERI64");
       return ELF::R_MIPS_NONE;
@@ -374,7 +384,7 @@ unsigned MipsELFObjectWriter::getRelocType(MCContext &Ctx,
     goto fixup_cap;
   case FK_Cap_16:
     if (CapSize != 16) {
-      Ctx.reportError(
+      getContext().reportError(
           Fixup.getLoc(),
           "16-byte capability relocations not supported without CHERI128");
       return ELF::R_MIPS_NONE;
@@ -382,20 +392,22 @@ unsigned MipsELFObjectWriter::getRelocType(MCContext &Ctx,
     goto fixup_cap;
   case FK_Cap_32:
     if (CapSize != 32) {
-      Ctx.reportError(
+      getContext().reportError(
           Fixup.getLoc(),
           "32-byte capability relocations not supported without CHERI256");
       return ELF::R_MIPS_NONE;
     }
   fixup_cap: {
-    const auto &ElfSym = cast<const MCSymbolELF>(Target.getSymA()->getSymbol());
+    const auto ElfSym = static_cast<const MCSymbolELF *>(Target.getAddSym());
     // Assert that we don't create .chericap relocations against temporary
     // symbols since those will result in wrong relocations (against sec+offset)
-    if (ElfSym.isDefined() && !ElfSym.getSize()) {
-      Ctx.reportWarning(Fixup.getLoc(),
+    if (ElfSym->isDefined() && !ElfSym->getSize()) {
+      getContext().reportWarning(
+          Fixup.getLoc(),
           "creating a R_MIPS_CHERI_CAPABILITY relocation against an unsized "
-          "defined symbol: " + ElfSym.getName() +
-          ". This will probably result in incorrect values at run time.");
+          "defined symbol: " +
+              ElfSym->getName() +
+              ". This will probably result in incorrect values at run time.");
     }
     return ELF::R_MIPS_CHERI_CAPABILITY;
   }
@@ -414,7 +426,8 @@ unsigned MipsELFObjectWriter::getRelocType(MCContext &Ctx,
     return ELF::R_MIPS_CHERI_CAPTAB_TLS_TPREL_LO16;
   }
 
-  llvm_unreachable("invalid fixup kind!");
+  reportError(Fixup.getLoc(), "unsupported relocation type");
+  return ELF::R_MIPS_NONE;
 }
 
 /// Sort relocation table entries by offset except where another order is
@@ -452,8 +465,7 @@ unsigned MipsELFObjectWriter::getRelocType(MCContext &Ctx,
 /// It should also be noted that this function is not affected by whether
 /// the symbol was kept or rewritten into a section-relative equivalent. We
 /// always match using the expressions from the source.
-void MipsELFObjectWriter::sortRelocs(const MCAssembler &Asm,
-                                     std::vector<ELFRelocationEntry> &Relocs) {
+void MipsELFObjectWriter::sortRelocs(std::vector<ELFRelocationEntry> &Relocs) {
   // We do not need to sort the relocation table for RELA relocations which
   // N32/N64 uses as the relocation addend contains the value we require,
   // rather than it being split across a pair of relocations.
@@ -515,15 +527,14 @@ void MipsELFObjectWriter::sortRelocs(const MCAssembler &Asm,
     Relocs[CopyTo++] = R.R;
 }
 
-bool MipsELFObjectWriter::needsRelocateWithSymbol(const MCValue &Val,
-                                                  const MCSymbol &Sym,
+bool MipsELFObjectWriter::needsRelocateWithSymbol(const MCValue &V,
                                                   unsigned Type) const {
   // If it's a compound relocation for N64 then we need the relocation if any
   // sub-relocation needs it.
   if (!isUInt<8>(Type))
-    return needsRelocateWithSymbol(Val, Sym, Type & 0xff) ||
-           needsRelocateWithSymbol(Val, Sym, (Type >> 8) & 0xff) ||
-           needsRelocateWithSymbol(Val, Sym, (Type >> 16) & 0xff);
+    return needsRelocateWithSymbol(V, Type & 0xff) ||
+           needsRelocateWithSymbol(V, (Type >> 8) & 0xff) ||
+           needsRelocateWithSymbol(V, (Type >> 16) & 0xff);
 
   switch (Type) {
   default:
@@ -556,7 +567,7 @@ bool MipsELFObjectWriter::needsRelocateWithSymbol(const MCValue &Val,
     // FIXME: It should be safe to return false for the STO_MIPS_MICROMIPS but
     //        we neglect to handle the adjustment to the LSB of the addend that
     //        it causes in applyFixup() and similar.
-    if (cast<MCSymbolELF>(Sym).getOther() & ELF::STO_MIPS_MICROMIPS)
+    if (cast<MCSymbolELF>(V.getAddSym())->getOther() & ELF::STO_MIPS_MICROMIPS)
       return true;
     return false;
 
@@ -567,7 +578,7 @@ bool MipsELFObjectWriter::needsRelocateWithSymbol(const MCValue &Val,
   case ELF::R_MIPS_16:
   case ELF::R_MIPS_32:
   case ELF::R_MIPS_GPREL32:
-    if (cast<MCSymbolELF>(Sym).getOther() & ELF::STO_MIPS_MICROMIPS)
+    if (cast<MCSymbolELF>(V.getAddSym())->getOther() & ELF::STO_MIPS_MICROMIPS)
       return true;
     [[fallthrough]];
   case ELF::R_MIPS_26:

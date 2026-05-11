@@ -638,7 +638,8 @@ defm : UnsupportedSchedZfa;
 defm : UnsupportedSchedZfh;
 defm : UnsupportedSchedZvk;
 defm : UnsupportedSchedV;
-defm : UnsupportedSchedXsfvcp;
+defm : UnsupportedSchedXsf;
+defm : UnsupportedSchedQ;
 
 // Bypass based on ability to issue to late ALU. This gets a little bit closer
 // to the behaviour we want, but there seems to be no way of indicating that,
