@@ -697,7 +697,7 @@ class CSImm12MulBy8Pat<Instruction sh3add>
           (sh3add (XLenVT (ADDI (XLenVT X0), CSImm12MulBy8:$i)),
                   GPR:$r)>;
 
-let Predicates = [HasStdExtZba] in {
+let Predicates = [HasStdExtZba, NotCapMode] in {
 foreach i = {1,2,3} in {
   defvar shxadd = !cast<Instruction>("SH"#i#"ADD");
   defm : ShxAddPat<i, shxadd>;

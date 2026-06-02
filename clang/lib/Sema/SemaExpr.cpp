@@ -10974,6 +10974,17 @@ QualType Sema::CheckRemainderOperands(
                                                    ->isDoubleType()))
     return InvalidOperands(Loc, LHS, RHS);
 
+  // Remainder in offset mode will not work for alignment checks since it
+  // doesn't take the base into account so we warn then
+  if (getLangOpts().cheriUIntCapUsesOffset() &&
+      (LHS.get()->getType()->isCHERICapabilityType(Context) ||
+       RHS.get()->getType()->isCHERICapabilityType(Context)))
+    DiagRuntimeBehavior(
+        Loc, RHS.get(),
+        PDiag(diag::warn_uintcap_bad_bitwise_op)
+            << 2 /*=modulo*/ << 1 /* used for alignment checks */
+            << LHS.get()->getSourceRange() << RHS.get()->getSourceRange());
+
   if (LHS.get()->getType()->isVectorType() ||
       RHS.get()->getType()->isVectorType()) {
     if ((LHS.get()->getType()->hasIntegerRepresentation() &&

@@ -71,7 +71,8 @@ protected:
   }
 
   LLVM_ABI bool evaluateAsRelocatableImpl(MCValue &Res, const MCAssembler *Asm,
-                                          bool InSet) const;
+                                          bool InSet,
+                                          const MCFixup *Fixup = nullptr) const;
 
   unsigned getSubclassData() const { return SubclassData; }
 
@@ -115,8 +116,8 @@ public:
   /// \param Res - The relocatable value, if evaluation succeeds.
   /// \param Asm - The assembler object to use for evaluating values.
   /// \return - True on success.
-  LLVM_ABI bool evaluateAsRelocatable(MCValue &Res,
-                                      const MCAssembler *Asm) const;
+  LLVM_ABI bool evaluateAsRelocatable(MCValue &Res, const MCAssembler *Asm,
+                                      const MCFixup *Fixup = nullptr) const;
 
   /// Try to evaluate the expression to the form (a - b + constant) where
   /// neither a nor b are variables.
@@ -135,7 +136,8 @@ public:
 
   LLVM_ABI static bool evaluateSymbolicAdd(const MCAssembler *, bool,
                                            const MCValue &, const MCValue &,
-                                           MCValue &);
+                                           MCValue &,
+                                           const MCFixup *Fixup = nullptr);
 };
 
 ////  Represent a constant integer expression.

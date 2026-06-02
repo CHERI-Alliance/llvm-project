@@ -16187,9 +16187,8 @@ AArch64TargetLowering::LowerWindowsDYNAMIC_STACKALLOC(SDValue Op,
 
   Chain = DAG.getCALLSEQ_START(Chain, 0, 0, DL);
 
-  EVT PtrVT = getPointerTy(DAG.getDataLayout());
-  SDValue Callee = DAG.getTargetExternalSymbol(Subtarget->getChkStkName(),
-                                               PtrVT, 0);
+  SDValue Callee =
+      DAG.getTargetExternalFunctionSymbol(Subtarget->getChkStkName(), 0);
 
   const AArch64RegisterInfo *TRI = Subtarget->getRegisterInfo();
   const uint32_t *Mask = TRI->getWindowsStackProbePreservedMask();
@@ -28229,17 +28228,12 @@ Value *AArch64TargetLowering::emitLoadLinked(IRBuilderBase &Builder,
     return Builder.CreateBitCast(Or, ValueTy);
   }
 
-
-  const DataLayout &DL = M->getDataLayout();
-  IntegerType *IntEltTy = Builder.getIntNTy(DL.getTypeSizeInBits(ValueTy));
-  if (ValueTy->isPointerTy())
-    Addr = Builder.CreatePointerCast(
-        Addr,
-        llvm::PointerType::get(IntEltTy, Addr->getType()->getPointerAddressSpace()));
   Type *Tys[] = {Addr->getType()};
   Intrinsic::ID Int =
       IsAcquire ? Intrinsic::aarch64_ldaxr : Intrinsic::aarch64_ldxr;
 
+  const DataLayout &DL = M->getDataLayout();
+  IntegerType *IntEltTy = Builder.getIntNTy(DL.getTypeSizeInBits(ValueTy));
   CallInst *CI = Builder.CreateIntrinsic(Int, Tys, Addr);
   CI->addParamAttr(0, Attribute::get(Builder.getContext(),
                                      Attribute::ElementType, IntEltTy));
@@ -28283,16 +28277,11 @@ Value *AArch64TargetLowering::emitStoreConditional(IRBuilderBase &Builder,
 
   Intrinsic::ID Int =
       IsRelease ? Intrinsic::aarch64_stlxr : Intrinsic::aarch64_stxr;
-  const DataLayout &DL = M->getDataLayout();
-  IntegerType *IntValTy =
-      Builder.getIntNTy(DL.getTypeSizeInBits(Val->getType()));
-  if (Val->getType()->isPointerTy())
-    Addr = Builder.CreatePointerCast(
-        Addr,
-        llvm::PointerType::get(IntValTy, Addr->getType()->getPointerAddressSpace()));
-  Type *Tys[] = { Addr->getType() };
+  Type *Tys[] = {Addr->getType()};
   Function *Stxr = Intrinsic::getOrInsertDeclaration(M, Int, Tys);
 
+  const DataLayout &DL = M->getDataLayout();
+  IntegerType *IntValTy = Builder.getIntNTy(DL.getTypeSizeInBits(Val->getType()));
   // For atomicrmw xchg it's possible that Addr is a pointer not an integer
   assert(!DL.isFatPointer(Val->getType()) && "Should not be handled here!");
   if (Val->getType()->isPointerTy())

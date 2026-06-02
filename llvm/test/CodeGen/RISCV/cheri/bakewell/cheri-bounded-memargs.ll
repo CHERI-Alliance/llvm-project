@@ -406,32 +406,30 @@ define i32 @callAggr() {
 ; CHECK-NEXT:    sc cra, 64(csp) # 16-byte Folded Spill
 ; CHECK-NEXT:    .cfi_offset ra, -16
 ; CHECK-NEXT:    li a0, 200
-; CHECK-NEXT:    li a1, 13
-; CHECK-NEXT:    li a2, 12
-; CHECK-NEXT:    li a3, 101
-; CHECK-NEXT:    li a4, 100
+; CHECK-NEXT:    lui a1, 1
+; CHECK-NEXT:    addi a1, a1, -756
+; CHECK-NEXT:    sh a1, 56(csp)
+; CHECK-NEXT:    li a1, 101
 ; CHECK-NEXT:    sw a0, 60(csp)
-; CHECK-NEXT:    sb a1, 57(csp)
-; CHECK-NEXT:    sb a2, 56(csp)
-; CHECK-NEXT:    sw a3, 52(csp)
-; CHECK-NEXT:    sw a4, 48(csp)
-; CHECK-NEXT:    lw a7, 52(csp)
-; CHECK-NEXT:    lw a6, 48(csp)
-; CHECK-NEXT:    lb t0, 56(csp)
-; CHECK-NEXT:    lb a0, 57(csp)
-; CHECK-NEXT:    lw a1, 60(csp)
-; CHECK-NEXT:    li a5, 300
-; CHECK-NEXT:    sd a1, 16(csp)
-; CHECK-NEXT:    sd a0, 8(csp)
+; CHECK-NEXT:    slli a1, a1, 32
+; CHECK-NEXT:    addi a1, a1, 100
+; CHECK-NEXT:    sd a1, 48(csp)
+; CHECK-NEXT:    li a6, 300
+; CHECK-NEXT:    sd a0, 16(csp)
+; CHECK-NEXT:    li a7, 13
+; CHECK-NEXT:    li t0, 12
 ; CHECK-NEXT:    li t1, 48
 ; CHECK-NEXT:    li a0, 1
 ; CHECK-NEXT:    li a1, 2
 ; CHECK-NEXT:    li a2, 3
 ; CHECK-NEXT:    li a3, 4
 ; CHECK-NEXT:    li a4, 5
-; CHECK-NEXT:    sd a5, 32(csp)
-; CHECK-NEXT:    scbndsr ct1, csp, t1
 ; CHECK-NEXT:    li a5, 6
+; CHECK-NEXT:    sd a6, 32(csp)
+; CHECK-NEXT:    li a6, 100
+; CHECK-NEXT:    sd a7, 8(csp)
+; CHECK-NEXT:    scbndsr ct1, csp, t1
+; CHECK-NEXT:    li a7, 101
 ; CHECK-NEXT:    sd t0, 0(csp)
 ; CHECK-NEXT:    call aggregate
 ; CHECK-NEXT:    lc cra, 64(csp) # 16-byte Folded Reload

@@ -43,18 +43,17 @@ define signext i64 @sh4add_mult(i64 %0, i64 %1){
 define i64 @addmul272(i64 %a, i64 %b) {
 ; ZCHERIPURECAP-LABEL: addmul272:
 ; ZCHERIPURECAP:       # %bb.0:
-; ZCHERIPURECAP-NEXT:    li a2, 272
-; ZCHERIPURECAP-NEXT:    mul a0, a0, a2
+; ZCHERIPURECAP-NEXT:    slli a2, a0, 4
+; ZCHERIPURECAP-NEXT:    slli a0, a0, 8
+; ZCHERIPURECAP-NEXT:    add a0, a0, a2
 ; ZCHERIPURECAP-NEXT:    add a0, a0, a1
 ; ZCHERIPURECAP-NEXT:    ret
 ;
 ; ZISH4A-LABEL: addmul272:
 ; ZISH4A:       # %bb.0:
-; ZISH4A-NEXT:    # kill: def $x11 killed $x11 def $c11
-; ZISH4A-NEXT:    # kill: def $x10 killed $x10 def $c10
-; ZISH4A-NEXT:    sh4add ca0, a0, ca0
-; ZISH4A-NEXT:    sh4add ca0, a0, ca1
-; ZISH4A-NEXT:    # kill: def $x10 killed $x10 killed $c10
+; ZISH4A-NEXT:    slli a2, a0, 8
+; ZISH4A-NEXT:    sh4add ca0, a0, ca2
+; ZISH4A-NEXT:    add a0, a0, a1
 ; ZISH4A-NEXT:    ret
   %c = mul i64 %a, 272
   %d = add i64 %c, %b
@@ -64,17 +63,18 @@ define i64 @addmul272(i64 %a, i64 %b) {
 define i64 @addmul272_ptr(i64 %a, ptr addrspace(200) %b){
 ; ZCHERIPURECAP-LABEL: addmul272_ptr:
 ; ZCHERIPURECAP:       # %bb.0:
-; ZCHERIPURECAP-NEXT:    li a2, 272
-; ZCHERIPURECAP-NEXT:    mul a0, a0, a2
+; ZCHERIPURECAP-NEXT:    slli a2, a0, 4
+; ZCHERIPURECAP-NEXT:    slli a0, a0, 8
+; ZCHERIPURECAP-NEXT:    add a0, a0, a2
 ; ZCHERIPURECAP-NEXT:    cadd ca0, ca1, a0
 ; ZCHERIPURECAP-NEXT:    ld a0, 0(ca0)
 ; ZCHERIPURECAP-NEXT:    ret
 ;
 ; ZISH4A-LABEL: addmul272_ptr:
 ; ZISH4A:       # %bb.0:
-; ZISH4A-NEXT:    # kill: def $x10 killed $x10 def $c10
-; ZISH4A-NEXT:    sh4add ca0, a0, ca0
-; ZISH4A-NEXT:    sh4add ca0, a0, ca1
+; ZISH4A-NEXT:    slli a2, a0, 8
+; ZISH4A-NEXT:    sh4add ca0, a0, ca2
+; ZISH4A-NEXT:    cadd ca0, ca1, a0
 ; ZISH4A-NEXT:    ld a0, 0(ca0)
 ; ZISH4A-NEXT:    ret
   %c = mul i64 %a, 272

@@ -275,6 +275,7 @@ StringRef Vocabulary::getVocabKeyForTypeID(Type::TypeID TypeID) {
   case Type::ArrayTyID:
     return "ArrayTy";
   case Type::PointerTyID:
+  case Type::SizedCapabilityTyID:
   case Type::TypedPointerTyID:
     return "PointerTy";
   case Type::FixedVectorTyID:

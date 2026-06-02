@@ -413,7 +413,7 @@ static void attemptToFoldSymbolOffsetDifference(const MCAssembler *Asm,
 // early.
 bool MCExpr::evaluateSymbolicAdd(const MCAssembler *Asm, bool InSet,
                                  const MCValue &LHS, const MCValue &RHS,
-                                 MCValue &Res) {
+                                 MCValue &Res, const MCFixup *Fixup) {
   const MCSymbol *LHS_A = LHS.getAddSym();
   const MCSymbol *LHS_B = LHS.getSubSym();
   int64_t LHS_Cst = LHS.getConstant();
@@ -431,10 +431,24 @@ bool MCExpr::evaluateSymbolicAdd(const MCAssembler *Asm, bool InSet,
     // folded, reassociating terms in
     //   Result = (LHS_A - LHS_B + LHS_Cst) + (RHS_A - RHS_B + RHS_Cst).
     // might bring more opportunities.
-    if (LHS_A && RHS_B) {
+    //
+    // For provenance-sensitive fixups (CHERI capability fixups), only fold
+    // a cross-term when both sides have the same provenance shape — i.e.
+    // either both are pointer-like (exactly one symbol present, providing
+    // bounds) or both are integer-like (zero or two symbols, the latter
+    // representing a symbol difference). Otherwise the fold would silently
+    // change which symbol carries provenance for the capability, e.g.
+    // turning `.chericap foo + (bar - foo)` into `bar` and discarding the
+    // bar-undefined-in-subtraction diagnostic.
+    bool LHSPointerLike = (LHS_A == nullptr) != (LHS_B == nullptr);
+    bool RHSPointerLike = (RHS_A == nullptr) != (RHS_B == nullptr);
+    bool NeedsProvenance =
+        Fixup && Asm->getBackend().fixupNeedsProvenance(Fixup);
+    bool FoldCrossTerms = !NeedsProvenance || LHSPointerLike == RHSPointerLike;
+    if (FoldCrossTerms && LHS_A && RHS_B) {
       attemptToFoldSymbolOffsetDifference(Asm, InSet, LHS_A, RHS_B, Result_Cst);
     }
-    if (RHS_A && LHS_B) {
+    if (FoldCrossTerms && RHS_A && LHS_B) {
       attemptToFoldSymbolOffsetDifference(Asm, InSet, RHS_A, LHS_B, Result_Cst);
     }
   }
@@ -454,15 +468,17 @@ bool MCExpr::evaluateSymbolicAdd(const MCAssembler *Asm, bool InSet,
   return true;
 }
 
-bool MCExpr::evaluateAsRelocatable(MCValue &Res, const MCAssembler *Asm) const {
-  return evaluateAsRelocatableImpl(Res, Asm, false);
+bool MCExpr::evaluateAsRelocatable(MCValue &Res, const MCAssembler *Asm,
+                                   const MCFixup *Fixup) const {
+  return evaluateAsRelocatableImpl(Res, Asm, false, Fixup);
 }
 bool MCExpr::evaluateAsValue(MCValue &Res, const MCAssembler &Asm) const {
   return evaluateAsRelocatableImpl(Res, &Asm, true);
 }
 
 bool MCExpr::evaluateAsRelocatableImpl(MCValue &Res, const MCAssembler *Asm,
-                                       bool InSet) const {
+                                       bool InSet,
+                                       const MCFixup *Fixup) const {
   ++stats::MCExprEvaluate;
   switch (getKind()) {
   case Target:
@@ -495,8 +511,8 @@ bool MCExpr::evaluateAsRelocatableImpl(MCValue &Res, const MCAssembler *Asm,
       auto _ = make_scope_exit([&] { Sym.setIsResolving(false); });
       bool IsMachO =
           Asm && Asm->getContext().getAsmInfo()->hasSubsectionsViaSymbols();
-      if (!Sym.getVariableValue()->evaluateAsRelocatableImpl(Res, Asm,
-                                                             InSet || IsMachO))
+      if (!Sym.getVariableValue()->evaluateAsRelocatableImpl(
+              Res, Asm, InSet || IsMachO, Fixup))
         return false;
       // When generating relocations, if Sym resolves to a symbol relative to a
       // section, relocations are generated against Sym. Treat label differences
@@ -543,7 +559,8 @@ bool MCExpr::evaluateAsRelocatableImpl(MCValue &Res, const MCAssembler *Asm,
     const MCUnaryExpr *AUE = cast<MCUnaryExpr>(this);
     MCValue Value;
 
-    if (!AUE->getSubExpr()->evaluateAsRelocatableImpl(Value, Asm, InSet))
+    if (!AUE->getSubExpr()->evaluateAsRelocatableImpl(Value, Asm, InSet,
+                                                      Fixup))
       return false;
     switch (AUE->getOpcode()) {
     case MCUnaryExpr::LNot:

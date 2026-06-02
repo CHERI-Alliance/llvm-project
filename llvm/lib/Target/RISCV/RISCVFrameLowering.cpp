@@ -48,21 +48,12 @@ RISCVFrameLowering::RISCVFrameLowering(const RISCVSubtarget &STI)
           /*TransientStackAlignment=*/getABIStackAlignment(STI.getTargetABI())),
       STI(STI) {}
 
-// The register used to hold the frame pointer.
-static constexpr MCPhysReg FPReg = RISCV::X8;
-
-// The register used to hold the stack pointer.
-static constexpr MCPhysReg SPReg = RISCV::X2;
-
-// The register used to hold the return address.
-static constexpr MCPhysReg RAReg = RISCV::X1;
-
 // LIst of CSRs that are given a fixed location by save/restore libcalls or
 // Zcmp/Xqccmp Push/Pop. The order in this table indicates the order the
 // registers are saved on the stack. Zcmp uses the reverse order of save/restore
 // and Xqccmp on the stack, but this is handled when offsets are calculated.
 static const MCPhysReg FixedCSRFIMap[] = {
-    /*ra*/ RAReg,      /*s0*/ FPReg,      /*s1*/ RISCV::X9,
+    /*ra*/ RISCV::X1,  /*s0*/ RISCV::X8,  /*s1*/ RISCV::X9,
     /*s2*/ RISCV::X18, /*s3*/ RISCV::X19, /*s4*/ RISCV::X20,
     /*s5*/ RISCV::X21, /*s6*/ RISCV::X22, /*s7*/ RISCV::X23,
     /*s8*/ RISCV::X24, /*s9*/ RISCV::X25, /*s10*/ RISCV::X26,
@@ -74,9 +65,9 @@ static constexpr uint64_t QCIInterruptPushAmount = 96;
 
 static const std::pair<MCPhysReg, int8_t> FixedCSRFIQCIInterruptMap[] = {
     /* -1 is a gap for mepc/mnepc */
-    {/*fp*/ FPReg, -2},
+    {/*fp*/ RISCV::X8, -2},
     /* -3 is a gap for qc.mcause */
-    {/*ra*/ RAReg, -4},
+    {/*ra*/ RISCV::X1, -4},
     /* -5 is reserved */
     {/*t0*/ RISCV::X5, -6},
     {/*t1*/ RISCV::X6, -7},
@@ -110,6 +101,7 @@ static void emitSCSPrologue(MachineFunction &MF, MachineBasicBlock &MBB,
     return;
 
   const llvm::RISCVRegisterInfo *TRI = STI.getRegisterInfo();
+  MCPhysReg RAReg = TRI->getRARegister();
 
   // Do not save RA to the SCS if it's not saved to the regular stack,
   // i.e. RA is not at risk of being overwritten.
@@ -182,6 +174,8 @@ static void emitSCSEpilogue(MachineFunction &MF, MachineBasicBlock &MBB,
   if (!HasHWShadowStack && !HasSWShadowStack)
     return;
 
+  MCRegister RAReg = STI.getRegisterInfo()->getRARegister();
+
   // See emitSCSPrologue() above.
   std::vector<CalleeSavedInfo> &CSI = MF.getFrameInfo().getCalleeSavedInfo();
   if (llvm::none_of(
@@ -241,9 +235,9 @@ static void emitSiFiveCLICStackSwap(MachineFunction &MF, MachineBasicBlock &MBB,
   assert(STI.hasVendorXSfmclic() && "Stack Swapping Requires XSfmclic");
 
   BuildMI(MBB, MBBI, DL, TII->get(RISCV::CSRRW))
-      .addReg(SPReg, RegState::Define)
+      .addReg(RISCV::X2, RegState::Define)
       .addImm(RISCVSysReg::sf_mscratchcsw)
-      .addReg(SPReg, RegState::Kill)
+      .addReg(RISCV::X2, RegState::Kill)
       .setMIFlag(MachineInstr::FrameSetup);
 
   // FIXME: CFI Information for this swap.
@@ -405,9 +399,8 @@ static int getLibCallID(const MachineFunction &MF,
   case /*s3*/  RISCV::X19: return 4;
   case /*s2*/  RISCV::X18: return 3;
   case /*s1*/  RISCV::X9:  return 2;
-  case /*s0*/  FPReg:  return 1;
-  case /*ra*/  RAReg:  return 0;
-    // clang-format on
+  case /*s0*/  RISCV::X8:  return 1;
+  case /*ra*/  RISCV::X1:  return 0;
   }
 }
 
@@ -730,7 +723,7 @@ static MCCFIInstruction createDefCFAExpression(const TargetRegisterInfo &TRI,
   unsigned DwarfReg = TRI.getDwarfRegNum(Reg, true);
   Expr.push_back((uint8_t)(dwarf::DW_OP_breg0 + DwarfReg));
   Expr.push_back(0);
-  if (Reg == SPReg)
+  if (Reg == RISCV::X2)
     Comment << "sp";
   else
     Comment << printReg(Reg, &TRI);
@@ -1598,8 +1591,8 @@ void RISCVFrameLowering::determineCalleeSaves(MachineFunction &MF,
       SavedRegs.set(RISCV::C1);
       SavedRegs.set(RISCV::C8);
     } else {
-      SavedRegs.set(RAReg);
-      SavedRegs.set(FPReg);
+      SavedRegs.set(RISCV::X1);
+      SavedRegs.set(RISCV::X8);
     }
   }
   // Mark BP as used if function has dedicated base pointer.

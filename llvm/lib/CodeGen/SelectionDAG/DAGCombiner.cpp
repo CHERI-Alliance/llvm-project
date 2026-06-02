@@ -2721,9 +2721,35 @@ SDValue DAGCombiner::visitPTRADD(SDNode *N) {
   if (isNullConstant(N1))
     return N0;
 
+  auto GetPTRADD2 = [this, &DL](SDValue &Base, SDValue &Off1, SDValue &Off2) {
+    SDValue Base2 = DAG.getMemBasePlusOffset(Base, Off1, DL);
+    AddToWorklist(Base2.getNode());
+    return DAG.getMemBasePlusOffset(Base2, Off2, DL);
+  };
+
   // fold (ptradd 0, x) -> x
   if (PtrVT == IntVT && isNullConstant(N0))
     return N1;
+
+  // Transform: (ptradd x, (add y, z)) -> (ptradd (ptradd x, y), z) if:
+  //   * both y and z have the same sign and z is a constant.
+  //
+  // Transform: (ptradd x, (add y, z)) -> (ptradd (ptradd x, z), y) if:
+  //   * both y and z have the same sign and y is a constant (and
+  //     implicitly not z due to the previous transform).
+  //
+  // As above, this allows for immediate addressing modes.
+  if (N1.getOpcode() == ISD::ADD) {
+    SDValue X = N0;
+    SDValue Y = N1.getOperand(0);
+    SDValue Z = N1.getOperand(1);
+    if (DAG.SignBitIsSame(Y, Z)) {
+      if (DAG.isConstantIntBuildVectorOrConstantInt(Z))
+        return GetPTRADD2(X, Y, Z);
+      if (DAG.isConstantIntBuildVectorOrConstantInt(Y))
+        return GetPTRADD2(X, Z, Y);
+    }
+  }
 
   if (N0.getOpcode() != ISD::PTRADD ||
       reassociationCanBreakAddressingModePattern(ISD::PTRADD, DL, N, N0, N1))
@@ -2737,9 +2763,21 @@ SDValue DAGCombiner::visitPTRADD(SDNode *N) {
   bool ZIsConstant = DAG.isConstantIntBuildVectorOrConstantInt(Z);
 
   // (ptradd (ptradd x, y), z) -> (ptradd x, (add y, z)) if:
-  //   * y is a constant and (ptradd x, y) has one use; or
-  //   * y and z are both constants.
-  if ((YIsConstant && N0OneUse) || (YIsConstant && ZIsConstant)) {
+  //   * y is a constant, z is not a constant, and (ptradd x, y) has one
+  //     use; or
+  //   * y and z are both non-opaque constants (so they constant-fold).
+  //
+  // Both branches must avoid the case where one of y/z is an opaque
+  // constant and the other is also a constant: (add opaque, const) does
+  // NOT fold, and the resulting (ptradd x, (add y, z)) would be rewritten
+  // back into (ptradd (ptradd x, y), z) by the transform earlier in this
+  // function, creating an infinite combine loop.
+  bool YIsNonOpaqueConstant =
+      DAG.isConstantIntBuildVectorOrConstantInt(Y, /*AllowOpaques=*/false);
+  bool ZIsNonOpaqueConstant =
+      DAG.isConstantIntBuildVectorOrConstantInt(Z, /*AllowOpaques=*/false);
+  if ((YIsConstant && N0OneUse && !ZIsConstant) ||
+      (YIsNonOpaqueConstant && ZIsNonOpaqueConstant)) {
     // If both additions in the original were NUW, the new ones are as well.
     SDNodeFlags Flags =
         (N->getFlags() & N0->getFlags()) & SDNodeFlags::NoUnsignedWrap;
@@ -2779,19 +2817,31 @@ SDValue DAGCombiner::visitPTRADD(SDNode *N) {
   // For now each architecture that wants this fold must implement it in the
   // target-specific code (see e.g. SITargetLowering::performPtrAddCombine)
 
-
   // Reassociate: (ptradd (ptradd x, y), z) -> (ptradd x, (add y, z)) if:
   //   * x is a null pointer; or
   //   * the add can be constant-folded; or
   //   * the add can be combined and z is not a constant; or
-  //   * y is a constant and z has one use; or
-  //   * y is a constant and (ptradd x, y) has one use; or
+  //   * y is a constant and z has one use and z is not a constant; or
+  //   * y is a constant and (ptradd x, y) has one use and z is not a
+  //     constant; or
   //   * (ptradd x, y) and z have one use and z is not a constant.
   //
   // Some of these overly-restrictive conditions are to not obfuscate CAndAddr
   // patterns. Once we represent that with PTRMASK that will be less of a
   // concern, though we might still want to detect code not using the builtins
   // and canonicalise it to a PTRMASK.
+  //
+  // Commute: (ptradd (ptradd x, y), z) -> (ptradd (ptradd x, z), y) if:
+  //   * y and z have the same sign and only y is a constant.
+  //
+  // This allows immediate addressing modes to be used. Note that we need to be
+  // careful to ensure we don't transiently become unrepresentable if the
+  // original DAG does not already do so, and this is the case if both PTRADDs
+  // have the same sign.
+  //
+  // Note we must be careful to handle the case that both are
+  // constants, as opaque constants will not be constant-folded.
+
   if (N0.getOpcode() == ISD::PTRADD &&
       !reassociationCanBreakAddressingModePattern(ISD::PTRADD, DL, N, N0, N1)) {
     SDValue X = N0.getOperand(0);
@@ -2814,14 +2864,19 @@ SDValue DAGCombiner::visitPTRADD(SDNode *N) {
     }
     LLVM_DEBUG(dbgs() << "visitPTRADD() add operand:"; Add.dump(&DAG));
     assert(Add->getOpcode() != ISD::DELETED_NODE && "Deleted Node used");
-    if (isNullConstant(X) ||
-        DAG.isConstantIntBuildVectorOrConstantInt(Add) ||
-        (VisitedAdd && !DAG.isConstantIntBuildVectorOrConstantInt(Z)) ||
-        (DAG.isConstantIntBuildVectorOrConstantInt(Y) && Z.hasOneUse()) ||
-        (DAG.isConstantIntBuildVectorOrConstantInt(Y) && N0.hasOneUse()) ||
-        (N0.hasOneUse() && Z.hasOneUse() &&
-         !DAG.isConstantIntBuildVectorOrConstantInt(Z)))
+    bool IsZConst = DAG.isConstantIntBuildVectorOrConstantInt(Z);
+    if (isNullConstant(X) || DAG.isConstantIntBuildVectorOrConstantInt(Add) ||
+        (VisitedAdd && !IsZConst) ||
+        (DAG.isConstantIntBuildVectorOrConstantInt(Y) && Z.hasOneUse() &&
+         !IsZConst) ||
+        (DAG.isConstantIntBuildVectorOrConstantInt(Y) && N0.hasOneUse() &&
+         !IsZConst) ||
+        (N0.hasOneUse() && Z.hasOneUse() && !IsZConst))
       return DAG.getMemBasePlusOffset(X, Add, DL);
+    if (DAG.SignBitIsSame(Y, Z) &&
+        DAG.isConstantIntBuildVectorOrConstantInt(Y) &&
+        !DAG.isConstantIntBuildVectorOrConstantInt(Z))
+      return GetPTRADD2(X, Z, Y);
   }
 
   return SDValue();
@@ -28922,7 +28977,7 @@ SDValue DAGCombiner::convertSelectOfFPConstantsToLoadOffset(
   AddToWorklist(Cond.getNode());
   SDValue CstOffset = DAG.getSelect(DL, Zero.getValueType(), Cond, One, Zero);
   AddToWorklist(CstOffset.getNode());
-  CPIdx = DAG.getPointerAdd(DL, CPIdx, CstOffset);
+  CPIdx = DAG.getMemBasePlusOffset(CPIdx, CstOffset, DL);
   AddToWorklist(CPIdx.getNode());
   return DAG.getLoad(TV->getValueType(0), DL, DAG.getEntryNode(), CPIdx,
                      MachinePointerInfo::getConstantPool(

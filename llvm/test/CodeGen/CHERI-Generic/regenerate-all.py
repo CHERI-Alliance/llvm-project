@@ -153,10 +153,43 @@ def update_one_test(test_name: str, input_file: typing.BinaryIO,
     with output_path.open("wb") as output_file:
         output_file.write(b"; DO NOT EDIT -- This file was generated from " + str(
             Path(input_file.name).relative_to(LLVM_SRC_PATH)).encode("utf-8") + b"\n")
-        
-        # Run the clang-preprocessor
-        clang_preprocess = UtcCommand(clang_preproc_cmd, [input_file.name, "-o", "-"])
-        result = subprocess.run(clang_preprocess.command(), stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True)
+
+        # Pre-process @IF-<arch>@ / @IFNOT-<arch>@ directives in Python BEFORE
+        # running clang. Doing this after the clang preprocessor causes
+        # accidental substitution: e.g. for the MIPS run we pass `-DMIPS`, which
+        # makes clang rewrite `@IF-MIPS@` into `@IF-1@` and the script then
+        # rejects it as an "Invalid @IF- directive".
+        preprocessed_input = []
+        for line in input_file.read().splitlines(keepends=True):
+            if line.startswith(b"@IF-"):
+                if line.startswith(current_arch_if):
+                    line = line[len(current_arch_if):]
+                elif line.startswith(current_arch_base_if):
+                    line = line[len(current_arch_base_if):]
+                elif any(line.startswith(prefix) for prefix in ALL_ARCHITECTURE_IF_STRS):
+                    continue
+                else:
+                    sys.exit("Invalid @IF- directive: " + line.decode("utf-8"))
+            elif line.startswith(b"@IFNOT-"):
+                if line.startswith(current_arch_ifnot) or \
+                        line.startswith(current_arch_base_ifnot):
+                    continue
+                matched = False
+                for prefix in ALL_ARCHITECTURE_IFNOT_STRS:
+                    if line.startswith(prefix):
+                        line = line[len(prefix):]
+                        matched = True
+                        break
+                if not matched:
+                    sys.exit("Invalid @IFNOT- directive: " + line.decode("utf-8"))
+            preprocessed_input.append(line)
+
+        # Run the clang preprocessor on the @IF-stripped input via stdin.
+        clang_preprocess = UtcCommand(clang_preproc_cmd, ["-", "-o", "-"])
+        result = subprocess.run(clang_preprocess.command(),
+                                input=b"".join(preprocessed_input),
+                                stdout=subprocess.PIPE,
+                                stderr=subprocess.PIPE, check=True)
         processed_output = result.stdout.decode('utf-8')
 
         for line in [(l+'\n').encode() for l in processed_output.splitlines()]:

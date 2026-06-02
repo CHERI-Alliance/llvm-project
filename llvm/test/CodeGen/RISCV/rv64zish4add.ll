@@ -57,21 +57,24 @@ define signext i64 @sh4add_mult(i64 %0, i64 %1){
 define i64 @addmul272(i64 %a, i64 %b) {
 ; RV64I-LABEL: addmul272:
 ; RV64I:       # %bb.0:
-; RV64I-NEXT:    li a2, 272
-; RV64I-NEXT:    mul a0, a0, a2
+; RV64I-NEXT:    slli a2, a0, 4
+; RV64I-NEXT:    slli a0, a0, 8
+; RV64I-NEXT:    add a0, a0, a2
 ; RV64I-NEXT:    add a0, a0, a1
 ; RV64I-NEXT:    ret
 ;
 ; RV64ZISH4ADD-LABEL: addmul272:
 ; RV64ZISH4ADD:       # %bb.0:
-; RV64ZISH4ADD-NEXT:    sh4add a0, a0, a0
-; RV64ZISH4ADD-NEXT:    sh4add a0, a0, a1
+; RV64ZISH4ADD-NEXT:    slli a2, a0, 8
+; RV64ZISH4ADD-NEXT:    sh4add a0, a0, a2
+; RV64ZISH4ADD-NEXT:    add a0, a0, a1
 ; RV64ZISH4ADD-NEXT:    ret
 ;
 ; RV64ZISH4ADD_ZBA-LABEL: addmul272:
 ; RV64ZISH4ADD_ZBA:       # %bb.0:
-; RV64ZISH4ADD_ZBA-NEXT:    sh4add a0, a0, a0
-; RV64ZISH4ADD_ZBA-NEXT:    sh4add a0, a0, a1
+; RV64ZISH4ADD_ZBA-NEXT:    slli a2, a0, 8
+; RV64ZISH4ADD_ZBA-NEXT:    sh4add a0, a0, a2
+; RV64ZISH4ADD_ZBA-NEXT:    add a0, a0, a1
 ; RV64ZISH4ADD_ZBA-NEXT:    ret
   %c = mul i64 %a, 272
   %d = add i64 %c, %b
@@ -81,15 +84,17 @@ define i64 @addmul272(i64 %a, i64 %b) {
 define i64 @addmul34(i64 %a, i64 %b) {
 ; RV64I-LABEL: addmul34:
 ; RV64I:       # %bb.0:
-; RV64I-NEXT:    li a2, 34
-; RV64I-NEXT:    mul a0, a0, a2
+; RV64I-NEXT:    slli a2, a0, 1
+; RV64I-NEXT:    slli a0, a0, 5
+; RV64I-NEXT:    add a0, a0, a2
 ; RV64I-NEXT:    add a0, a0, a1
 ; RV64I-NEXT:    ret
 ;
 ; RV64ZISH4ADD-LABEL: addmul34:
 ; RV64ZISH4ADD:       # %bb.0:
-; RV64ZISH4ADD-NEXT:    li a2, 34
-; RV64ZISH4ADD-NEXT:    mul a0, a0, a2
+; RV64ZISH4ADD-NEXT:    slli a2, a0, 1
+; RV64ZISH4ADD-NEXT:    slli a0, a0, 5
+; RV64ZISH4ADD-NEXT:    add a0, a0, a2
 ; RV64ZISH4ADD-NEXT:    add a0, a0, a1
 ; RV64ZISH4ADD-NEXT:    ret
 ;
@@ -107,15 +112,17 @@ define i64 @addmul34(i64 %a, i64 %b) {
 define i64 @addmul68(i64 %a, i64 %b) {
 ; RV64I-LABEL: addmul68:
 ; RV64I:       # %bb.0:
-; RV64I-NEXT:    li a2, 68
-; RV64I-NEXT:    mul a0, a0, a2
+; RV64I-NEXT:    slli a2, a0, 2
+; RV64I-NEXT:    slli a0, a0, 6
+; RV64I-NEXT:    add a0, a0, a2
 ; RV64I-NEXT:    add a0, a0, a1
 ; RV64I-NEXT:    ret
 ;
 ; RV64ZISH4ADD-LABEL: addmul68:
 ; RV64ZISH4ADD:       # %bb.0:
-; RV64ZISH4ADD-NEXT:    li a2, 68
-; RV64ZISH4ADD-NEXT:    mul a0, a0, a2
+; RV64ZISH4ADD-NEXT:    slli a2, a0, 2
+; RV64ZISH4ADD-NEXT:    slli a0, a0, 6
+; RV64ZISH4ADD-NEXT:    add a0, a0, a2
 ; RV64ZISH4ADD-NEXT:    add a0, a0, a1
 ; RV64ZISH4ADD-NEXT:    ret
 ;
@@ -133,15 +140,17 @@ define i64 @addmul68(i64 %a, i64 %b) {
 define i64 @addmul136(i64 %a, i64 %b) {
 ; RV64I-LABEL: addmul136:
 ; RV64I:       # %bb.0:
-; RV64I-NEXT:    li a2, 136
-; RV64I-NEXT:    mul a0, a0, a2
+; RV64I-NEXT:    slli a2, a0, 3
+; RV64I-NEXT:    slli a0, a0, 7
+; RV64I-NEXT:    add a0, a0, a2
 ; RV64I-NEXT:    add a0, a0, a1
 ; RV64I-NEXT:    ret
 ;
 ; RV64ZISH4ADD-LABEL: addmul136:
 ; RV64ZISH4ADD:       # %bb.0:
-; RV64ZISH4ADD-NEXT:    li a2, 136
-; RV64ZISH4ADD-NEXT:    mul a0, a0, a2
+; RV64ZISH4ADD-NEXT:    slli a2, a0, 3
+; RV64ZISH4ADD-NEXT:    slli a0, a0, 7
+; RV64ZISH4ADD-NEXT:    add a0, a0, a2
 ; RV64ZISH4ADD-NEXT:    add a0, a0, a1
 ; RV64ZISH4ADD-NEXT:    ret
 ;
@@ -186,15 +195,16 @@ define i64 @addmul48(i64 %a, i64 %b) {
 define i64 @addmul80(i64 %a, i64 %b) {
 ; RV64I-LABEL: addmul80:
 ; RV64I:       # %bb.0:
-; RV64I-NEXT:    li a2, 80
-; RV64I-NEXT:    mul a0, a0, a2
+; RV64I-NEXT:    slli a2, a0, 4
+; RV64I-NEXT:    slli a0, a0, 6
+; RV64I-NEXT:    add a0, a0, a2
 ; RV64I-NEXT:    add a0, a0, a1
 ; RV64I-NEXT:    ret
 ;
 ; RV64ZISH4ADD-LABEL: addmul80:
 ; RV64ZISH4ADD:       # %bb.0:
-; RV64ZISH4ADD-NEXT:    li a2, 80
-; RV64ZISH4ADD-NEXT:    mul a0, a0, a2
+; RV64ZISH4ADD-NEXT:    slli a2, a0, 6
+; RV64ZISH4ADD-NEXT:    sh4add a0, a0, a2
 ; RV64ZISH4ADD-NEXT:    add a0, a0, a1
 ; RV64ZISH4ADD-NEXT:    ret
 ;
@@ -211,15 +221,16 @@ define i64 @addmul80(i64 %a, i64 %b) {
 define i64 @addmul144(i64 %a, i64 %b) {
 ; RV64I-LABEL: addmul144:
 ; RV64I:       # %bb.0:
-; RV64I-NEXT:    li a2, 144
-; RV64I-NEXT:    mul a0, a0, a2
+; RV64I-NEXT:    slli a2, a0, 4
+; RV64I-NEXT:    slli a0, a0, 7
+; RV64I-NEXT:    add a0, a0, a2
 ; RV64I-NEXT:    add a0, a0, a1
 ; RV64I-NEXT:    ret
 ;
 ; RV64ZISH4ADD-LABEL: addmul144:
 ; RV64ZISH4ADD:       # %bb.0:
-; RV64ZISH4ADD-NEXT:    li a2, 144
-; RV64ZISH4ADD-NEXT:    mul a0, a0, a2
+; RV64ZISH4ADD-NEXT:    slli a2, a0, 7
+; RV64ZISH4ADD-NEXT:    sh4add a0, a0, a2
 ; RV64ZISH4ADD-NEXT:    add a0, a0, a1
 ; RV64ZISH4ADD-NEXT:    ret
 ;

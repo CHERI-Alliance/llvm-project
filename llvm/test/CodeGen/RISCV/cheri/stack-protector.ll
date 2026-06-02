@@ -45,9 +45,9 @@ define void @caller() addrspace(200) nounwind sspstrong {
 ; IL32PC64-NEXT:    cincoffset ca0, csp, 11
 ; IL32PC64-NEXT:    csetbounds ca0, ca0, 1
 ; IL32PC64-NEXT:    call callee
-; IL32PC64-NEXT:    lw a0, 0(cs0)
-; IL32PC64-NEXT:    lw a1, 12(csp)
-; IL32PC64-NEXT:    bne a0, a1, .LBB0_2
+; IL32PC64-NEXT:    lc ca0, 12(csp)
+; IL32PC64-NEXT:    lc ca1, 0(cs0)
+; IL32PC64-NEXT:    bne a1, a0, .LBB0_2
 ; IL32PC64-NEXT:  # %bb.1:
 ; IL32PC64-NEXT:    lc cra, 24(csp) # 8-byte Folded Reload
 ; IL32PC64-NEXT:    lc cs0, 16(csp) # 8-byte Folded Reload
@@ -69,9 +69,9 @@ define void @caller() addrspace(200) nounwind sspstrong {
 ; L64PC128-NEXT:    cincoffset ca0, csp, 7
 ; L64PC128-NEXT:    csetbounds ca0, ca0, 1
 ; L64PC128-NEXT:    call callee
-; L64PC128-NEXT:    ld a0, 0(cs0)
-; L64PC128-NEXT:    ld a1, 8(csp)
-; L64PC128-NEXT:    bne a0, a1, .LBB0_2
+; L64PC128-NEXT:    lc ca0, 8(csp)
+; L64PC128-NEXT:    lc ca1, 0(cs0)
+; L64PC128-NEXT:    bne a1, a0, .LBB0_2
 ; L64PC128-NEXT:  # %bb.1:
 ; L64PC128-NEXT:    lc cra, 32(csp) # 16-byte Folded Reload
 ; L64PC128-NEXT:    lc cs0, 16(csp) # 16-byte Folded Reload

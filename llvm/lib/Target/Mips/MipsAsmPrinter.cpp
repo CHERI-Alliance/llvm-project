@@ -860,7 +860,9 @@ void MipsAsmPrinter::emitJumpTableEntry(const MachineJumpTableInfo &MJTI,
         MCSymbolRefExpr::create(MBBSym, OutContext));
     break;
   default:
-    llvm_unreachable("");
+    // CHERI: use the default implementation to handle cases like
+    // EK_LabelDifference32
+    AsmPrinter::emitJumpTableEntry(MJTI, MBB, uid);
   }
 }
 

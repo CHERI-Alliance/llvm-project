@@ -246,11 +246,11 @@ void RISCVELFStreamer::emitCheriCapability(const MCExpr *Value,
   emitValueToAlignment(Align(CapSize), 0, 1, 0);
 
   MCDataFragment *DF = new MCDataFragment();
+  insert(DF);
   MCFixup CapFixup =
       MCFixup::create(0, Value, MCFixup::getDataKindForSize(CapSize, true));
   DF->addFixup(CapFixup);
   DF->appendContents(CapSize, '\xca');
-  insert(DF);
 }
 
 MCStreamer *llvm::createRISCVELFStreamer(const Triple &, MCContext &C,

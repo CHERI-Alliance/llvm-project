@@ -869,6 +869,12 @@ static constexpr DecoderListEntry DecoderList32[]{
      "MIPS mips.pref"},
     {DecoderTableXAndes32, XAndesGroup, "Andes extensions"},
     {DecoderTableCapModeOnly_32, {RISCV::FeatureCapMode}, "CapModeOnly_32"},
+    {DecoderTableZCheriOnly_32,
+     {RISCV::FeatureStdExtZCheriPureCap},
+     "ZCheriOnly_32"},
+    {DecoderTableZCheriCapModeOnly_32,
+     {RISCV::FeatureStdExtZCheriPureCap, RISCV::FeatureCapMode},
+     "ZCheriCapModeOnly_32"},
     // Standard Extensions
     {DecoderTableXCV32, XCVFeatureGroup, "CORE-V extensions"},
     {DecoderTableXqci32, XqciFeatureGroup, "Qualcomm uC Extensions"},
@@ -936,7 +942,7 @@ static constexpr DecoderListEntry DecoderList16[]{
      {RISCV::FeatureVendorXqccmp},
      "Xqccmp (Qualcomm 16-bit Push/Pop & Double Move Instructions)"},
     {DecoderTableXwchc16, {RISCV::FeatureVendorXwchc}, "WCH QingKe XW"},
-    {DecoderTableCapModeOnly_16, {}, "RISCV32Only_16"},
+    {DecoderTableCapModeOnly_16, {RISCV::FeatureCapMode}, "CapModeOnly_16"},
     // Standard Extensions
     // DecoderTableZicfiss16 must be checked before DecoderTable16.
     {DecoderTableZicfiss16, {}, "Zicfiss (Shadow Stack 16-bit)"},

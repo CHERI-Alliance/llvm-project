@@ -8,7 +8,7 @@ define ptr addrspace(200) @wwv_rf(ptr addrspace(200) %arg) addrspace(200) {
 ; CHECK-LABEL: wwv_rf:
 ; CHECK:       # %bb.0: # %entry
 ; CHECK-NEXT:    lui a1, 1
-; CHECK-NEXT:    addiw a1, a1, -656
+; CHECK-NEXT:    addi a1, a1, -656
 ; CHECK-NEXT:    cincoffset ca0, ca0, a1
 ; CHECK-NEXT:    cincoffset ca0, ca0, 112
 ; CHECK-NEXT:    ret

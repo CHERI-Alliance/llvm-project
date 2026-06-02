@@ -6936,10 +6936,12 @@ const MCExpr *MipsAsmParser::parseRelocExpr() {
         .Case("tprel_lo", Mips::S_TPREL_LO)
 
         // CHERI extensions
-        // TODO: captab20 should probably captab in the future        
+        // TODO: captab20 should probably captab in the future
+        .Case("captab", Mips::S_CAPTABLE11)
         .Case("captab20", Mips::S_CAPTABLE20)
         .Case("captab_hi", Mips::S_CAPTABLE_HI16)
         .Case("captab_lo", Mips::S_CAPTABLE_LO16)
+        .Case("captab_rel", Mips::S_CAPTABLEREL)
         .Case("capcall", Mips::S_CAPCALL11)
         .Case("capcall20", Mips::S_CAPCALL20)
         .Case("capcall_hi", Mips::S_CAPCALL_HI16)

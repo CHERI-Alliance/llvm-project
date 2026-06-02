@@ -288,6 +288,11 @@ def main():
         default=None,
         help='The "llc" binary to use to generate the test case',
     )
+    parser.add_argument(
+        "--opt-binary",
+        default="opt",
+        help='The "opt" binary to use to generate the test case (if used for pre-processing)',
+    )
     parser.add_argument("--function", help="The function in the test file to update")
     parser.add_argument(
         "--extra_scrub",

@@ -3,7 +3,6 @@
 ; RUN: sed 's/addrspace(200)/addrspace(0)/g' %s | %riscv64_cheri_llc | FileCheck %s --check-prefix=HYBRID
 ; RUN: %riscv64_cheri_purecap_llc %s -o - | FileCheck %s --check-prefix=PURECAP
 
-; TODO: The purecap code should also use wider loads for the adjacent elements
 define <4 x i32> @vec_load(ptr addrspace(200) %src) addrspace(200) nounwind {
 ; HYBRID-LABEL: vec_load:
 ; HYBRID:       # %bb.0:
@@ -15,20 +14,15 @@ define <4 x i32> @vec_load(ptr addrspace(200) %src) addrspace(200) nounwind {
 ;
 ; PURECAP-LABEL: vec_load:
 ; PURECAP:       # %bb.0:
-; PURECAP-NEXT:    lw a2, 12(ca1)
-; PURECAP-NEXT:    lw a3, 8(ca1)
-; PURECAP-NEXT:    lw a4, 4(ca1)
-; PURECAP-NEXT:    lw a1, 0(ca1)
-; PURECAP-NEXT:    sw a2, 12(ca0)
-; PURECAP-NEXT:    sw a3, 8(ca0)
-; PURECAP-NEXT:    sw a4, 4(ca0)
-; PURECAP-NEXT:    sw a1, 0(ca0)
+; PURECAP-NEXT:    ld a2, 8(ca1)
+; PURECAP-NEXT:    ld a1, 0(ca1)
+; PURECAP-NEXT:    sd a2, 8(ca0)
+; PURECAP-NEXT:    sd a1, 0(ca0)
 ; PURECAP-NEXT:    ret
   %ret = load <4 x i32>, ptr addrspace(200) %src, align 16
   ret <4 x i32> %ret
 }
 
-; TODO: The purecap code should also use wider stores for adjacent elements.
 define void @vec_store(i32 %0, ptr addrspace(200) %dst) addrspace(200) nounwind {
 ; HYBRID-LABEL: vec_store:
 ; HYBRID:       # %bb.0:
@@ -39,10 +33,9 @@ define void @vec_store(i32 %0, ptr addrspace(200) %dst) addrspace(200) nounwind 
 ;
 ; PURECAP-LABEL: vec_store:
 ; PURECAP:       # %bb.0:
-; PURECAP-NEXT:    sw zero, 12(ca1)
-; PURECAP-NEXT:    sw zero, 8(ca1)
 ; PURECAP-NEXT:    sw a0, 4(ca1)
 ; PURECAP-NEXT:    sw zero, 0(ca1)
+; PURECAP-NEXT:    sd zero, 8(ca1)
 ; PURECAP-NEXT:    ret
   %vecins = insertelement <4 x i32> zeroinitializer, i32 %0, i32 1
   store <4 x i32> %vecins, ptr addrspace(200) %dst, align 16

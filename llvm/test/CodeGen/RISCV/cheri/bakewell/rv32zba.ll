@@ -211,8 +211,9 @@ define i32 @addmul6_ptr(i32 %a, ptr addrspace(200) %b){
 define i32 @addmul10(i32 %a, i32 %b) {
 ; ZCHERIPURECAP-LABEL: addmul10:
 ; ZCHERIPURECAP:       # %bb.0:
-; ZCHERIPURECAP-NEXT:    li a2, 10
-; ZCHERIPURECAP-NEXT:    mul a0, a0, a2
+; ZCHERIPURECAP-NEXT:    slli a2, a0, 1
+; ZCHERIPURECAP-NEXT:    slli a0, a0, 3
+; ZCHERIPURECAP-NEXT:    add a0, a0, a2
 ; ZCHERIPURECAP-NEXT:    add a0, a0, a1
 ; ZCHERIPURECAP-NEXT:    ret
 ;
@@ -238,8 +239,9 @@ define i32 @addmul10(i32 %a, i32 %b) {
 define i32 @addmul10_ptr(i32 %a, ptr addrspace(200) %b){
 ; ZCHERIPURECAP-LABEL: addmul10_ptr:
 ; ZCHERIPURECAP:       # %bb.0:
-; ZCHERIPURECAP-NEXT:    li a2, 10
-; ZCHERIPURECAP-NEXT:    mul a0, a0, a2
+; ZCHERIPURECAP-NEXT:    slli a2, a0, 1
+; ZCHERIPURECAP-NEXT:    slli a0, a0, 3
+; ZCHERIPURECAP-NEXT:    add a0, a0, a2
 ; ZCHERIPURECAP-NEXT:    cadd ca0, ca1, a0
 ; ZCHERIPURECAP-NEXT:    lw a0, 0(ca0)
 ; ZCHERIPURECAP-NEXT:    ret
@@ -325,8 +327,9 @@ define i32 @addmul12_ptr(i32 %a, ptr addrspace(200) %b){
 define i32 @addmul18(i32 %a, i32 %b) {
 ; ZCHERIPURECAP-LABEL: addmul18:
 ; ZCHERIPURECAP:       # %bb.0:
-; ZCHERIPURECAP-NEXT:    li a2, 18
-; ZCHERIPURECAP-NEXT:    mul a0, a0, a2
+; ZCHERIPURECAP-NEXT:    slli a2, a0, 1
+; ZCHERIPURECAP-NEXT:    slli a0, a0, 4
+; ZCHERIPURECAP-NEXT:    add a0, a0, a2
 ; ZCHERIPURECAP-NEXT:    add a0, a0, a1
 ; ZCHERIPURECAP-NEXT:    ret
 ;
@@ -352,8 +355,9 @@ define i32 @addmul18(i32 %a, i32 %b) {
 define i32 @addmul18_ptr(i32 %a, ptr addrspace(200) %b){
 ; ZCHERIPURECAP-LABEL: addmul18_ptr:
 ; ZCHERIPURECAP:       # %bb.0:
-; ZCHERIPURECAP-NEXT:    li a2, 18
-; ZCHERIPURECAP-NEXT:    mul a0, a0, a2
+; ZCHERIPURECAP-NEXT:    slli a2, a0, 1
+; ZCHERIPURECAP-NEXT:    slli a0, a0, 4
+; ZCHERIPURECAP-NEXT:    add a0, a0, a2
 ; ZCHERIPURECAP-NEXT:    cadd ca0, ca1, a0
 ; ZCHERIPURECAP-NEXT:    lw a0, 0(ca0)
 ; ZCHERIPURECAP-NEXT:    ret
@@ -381,8 +385,9 @@ define i32 @addmul18_ptr(i32 %a, ptr addrspace(200) %b){
 define i32 @addmul20(i32 %a, i32 %b) {
 ; ZCHERIPURECAP-LABEL: addmul20:
 ; ZCHERIPURECAP:       # %bb.0:
-; ZCHERIPURECAP-NEXT:    li a2, 20
-; ZCHERIPURECAP-NEXT:    mul a0, a0, a2
+; ZCHERIPURECAP-NEXT:    slli a2, a0, 2
+; ZCHERIPURECAP-NEXT:    slli a0, a0, 4
+; ZCHERIPURECAP-NEXT:    add a0, a0, a2
 ; ZCHERIPURECAP-NEXT:    add a0, a0, a1
 ; ZCHERIPURECAP-NEXT:    ret
 ;
@@ -408,8 +413,9 @@ define i32 @addmul20(i32 %a, i32 %b) {
 define i32 @addmul20_ptr(i32 %a, ptr addrspace(200) %b){
 ; ZCHERIPURECAP-LABEL: addmul20_ptr:
 ; ZCHERIPURECAP:       # %bb.0:
-; ZCHERIPURECAP-NEXT:    li a2, 20
-; ZCHERIPURECAP-NEXT:    mul a0, a0, a2
+; ZCHERIPURECAP-NEXT:    slli a2, a0, 2
+; ZCHERIPURECAP-NEXT:    slli a0, a0, 4
+; ZCHERIPURECAP-NEXT:    add a0, a0, a2
 ; ZCHERIPURECAP-NEXT:    cadd ca0, ca1, a0
 ; ZCHERIPURECAP-NEXT:    lw a0, 0(ca0)
 ; ZCHERIPURECAP-NEXT:    ret
@@ -495,8 +501,9 @@ define i32 @addmul24_ptr(i32 %a, ptr addrspace(200) %b){
 define i32 @addmul36(i32 %a, i32 %b) {
 ; ZCHERIPURECAP-LABEL: addmul36:
 ; ZCHERIPURECAP:       # %bb.0:
-; ZCHERIPURECAP-NEXT:    li a2, 36
-; ZCHERIPURECAP-NEXT:    mul a0, a0, a2
+; ZCHERIPURECAP-NEXT:    slli a2, a0, 2
+; ZCHERIPURECAP-NEXT:    slli a0, a0, 5
+; ZCHERIPURECAP-NEXT:    add a0, a0, a2
 ; ZCHERIPURECAP-NEXT:    add a0, a0, a1
 ; ZCHERIPURECAP-NEXT:    ret
 ;
@@ -522,8 +529,9 @@ define i32 @addmul36(i32 %a, i32 %b) {
 define i32 @addmul36_ptr(i32 %a, ptr addrspace(200) %b){
 ; ZCHERIPURECAP-LABEL: addmul36_ptr:
 ; ZCHERIPURECAP:       # %bb.0:
-; ZCHERIPURECAP-NEXT:    li a2, 36
-; ZCHERIPURECAP-NEXT:    mul a0, a0, a2
+; ZCHERIPURECAP-NEXT:    slli a2, a0, 2
+; ZCHERIPURECAP-NEXT:    slli a0, a0, 5
+; ZCHERIPURECAP-NEXT:    add a0, a0, a2
 ; ZCHERIPURECAP-NEXT:    cadd ca0, ca1, a0
 ; ZCHERIPURECAP-NEXT:    lw a0, 0(ca0)
 ; ZCHERIPURECAP-NEXT:    ret
@@ -551,8 +559,9 @@ define i32 @addmul36_ptr(i32 %a, ptr addrspace(200) %b){
 define i32 @addmul40(i32 %a, i32 %b) {
 ; ZCHERIPURECAP-LABEL: addmul40:
 ; ZCHERIPURECAP:       # %bb.0:
-; ZCHERIPURECAP-NEXT:    li a2, 40
-; ZCHERIPURECAP-NEXT:    mul a0, a0, a2
+; ZCHERIPURECAP-NEXT:    slli a2, a0, 3
+; ZCHERIPURECAP-NEXT:    slli a0, a0, 5
+; ZCHERIPURECAP-NEXT:    add a0, a0, a2
 ; ZCHERIPURECAP-NEXT:    add a0, a0, a1
 ; ZCHERIPURECAP-NEXT:    ret
 ;
@@ -578,8 +587,9 @@ define i32 @addmul40(i32 %a, i32 %b) {
 define i32 @addmul40_ptr(i32 %a, ptr addrspace(200) %b){
 ; ZCHERIPURECAP-LABEL: addmul40_ptr:
 ; ZCHERIPURECAP:       # %bb.0:
-; ZCHERIPURECAP-NEXT:    li a2, 40
-; ZCHERIPURECAP-NEXT:    mul a0, a0, a2
+; ZCHERIPURECAP-NEXT:    slli a2, a0, 3
+; ZCHERIPURECAP-NEXT:    slli a0, a0, 5
+; ZCHERIPURECAP-NEXT:    add a0, a0, a2
 ; ZCHERIPURECAP-NEXT:    cadd ca0, ca1, a0
 ; ZCHERIPURECAP-NEXT:    lw a0, 0(ca0)
 ; ZCHERIPURECAP-NEXT:    ret
@@ -607,8 +617,9 @@ define i32 @addmul40_ptr(i32 %a, ptr addrspace(200) %b){
 define i32 @addmul72(i32 %a, i32 %b) {
 ; ZCHERIPURECAP-LABEL: addmul72:
 ; ZCHERIPURECAP:       # %bb.0:
-; ZCHERIPURECAP-NEXT:    li a2, 72
-; ZCHERIPURECAP-NEXT:    mul a0, a0, a2
+; ZCHERIPURECAP-NEXT:    slli a2, a0, 3
+; ZCHERIPURECAP-NEXT:    slli a0, a0, 6
+; ZCHERIPURECAP-NEXT:    add a0, a0, a2
 ; ZCHERIPURECAP-NEXT:    add a0, a0, a1
 ; ZCHERIPURECAP-NEXT:    ret
 ;
@@ -634,8 +645,9 @@ define i32 @addmul72(i32 %a, i32 %b) {
 define i32 @addmul72_ptr(i32 %a, ptr addrspace(200) %b){
 ; ZCHERIPURECAP-LABEL: addmul72_ptr:
 ; ZCHERIPURECAP:       # %bb.0:
-; ZCHERIPURECAP-NEXT:    li a2, 72
-; ZCHERIPURECAP-NEXT:    mul a0, a0, a2
+; ZCHERIPURECAP-NEXT:    slli a2, a0, 3
+; ZCHERIPURECAP-NEXT:    slli a0, a0, 6
+; ZCHERIPURECAP-NEXT:    add a0, a0, a2
 ; ZCHERIPURECAP-NEXT:    cadd ca0, ca1, a0
 ; ZCHERIPURECAP-NEXT:    lw a0, 0(ca0)
 ; ZCHERIPURECAP-NEXT:    ret

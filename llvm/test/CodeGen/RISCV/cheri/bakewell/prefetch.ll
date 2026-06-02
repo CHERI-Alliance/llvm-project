@@ -609,7 +609,7 @@ define void @test_prefetch_offsetable_9(ptr addrspace(200) %a) nounwind {
 ; RV64ZICBOP-LABEL: test_prefetch_offsetable_9:
 ; RV64ZICBOP:       # %bb.0:
 ; RV64ZICBOP-NEXT:    lui a1, 1
-; RV64ZICBOP-NEXT:    addiw a1, a1, 64
+; RV64ZICBOP-NEXT:    addi a1, a1, 64
 ; RV64ZICBOP-NEXT:    cadd ca0, ca0, a1
 ; RV64ZICBOP-NEXT:    prefetch.r 0(ca0)
 ; RV64ZICBOP-NEXT:    ret
@@ -617,7 +617,7 @@ define void @test_prefetch_offsetable_9(ptr addrspace(200) %a) nounwind {
 ; RV64ZICBOPZIHINTNTL-LABEL: test_prefetch_offsetable_9:
 ; RV64ZICBOPZIHINTNTL:       # %bb.0:
 ; RV64ZICBOPZIHINTNTL-NEXT:    lui a1, 1
-; RV64ZICBOPZIHINTNTL-NEXT:    addiw a1, a1, 64
+; RV64ZICBOPZIHINTNTL-NEXT:    addi a1, a1, 64
 ; RV64ZICBOPZIHINTNTL-NEXT:    cadd ca0, ca0, a1
 ; RV64ZICBOPZIHINTNTL-NEXT:    ntl.all
 ; RV64ZICBOPZIHINTNTL-NEXT:    prefetch.r 0(ca0)
@@ -647,7 +647,7 @@ define void @test_prefetch_offsetable_8(ptr addrspace(200) %a) nounwind {
 ; RV64ZICBOP-LABEL: test_prefetch_offsetable_8:
 ; RV64ZICBOP:       # %bb.0:
 ; RV64ZICBOP-NEXT:    lui a1, 1048575
-; RV64ZICBOP-NEXT:    addiw a1, a1, -64
+; RV64ZICBOP-NEXT:    addi a1, a1, -64
 ; RV64ZICBOP-NEXT:    cadd ca0, ca0, a1
 ; RV64ZICBOP-NEXT:    prefetch.r 0(ca0)
 ; RV64ZICBOP-NEXT:    ret
@@ -655,7 +655,7 @@ define void @test_prefetch_offsetable_8(ptr addrspace(200) %a) nounwind {
 ; RV64ZICBOPZIHINTNTL-LABEL: test_prefetch_offsetable_8:
 ; RV64ZICBOPZIHINTNTL:       # %bb.0:
 ; RV64ZICBOPZIHINTNTL-NEXT:    lui a1, 1048575
-; RV64ZICBOPZIHINTNTL-NEXT:    addiw a1, a1, -64
+; RV64ZICBOPZIHINTNTL-NEXT:    addi a1, a1, -64
 ; RV64ZICBOPZIHINTNTL-NEXT:    cadd ca0, ca0, a1
 ; RV64ZICBOPZIHINTNTL-NEXT:    ntl.all
 ; RV64ZICBOPZIHINTNTL-NEXT:    prefetch.r 0(ca0)
@@ -734,10 +734,10 @@ define void @test_prefetch_frameindex_1() nounwind {
 ; RV64I-LABEL: test_prefetch_frameindex_1:
 ; RV64I:       # %bb.0:
 ; RV64I-NEXT:    lui a0, 1048575
-; RV64I-NEXT:    addiw a0, a0, -16
+; RV64I-NEXT:    addi a0, a0, -16
 ; RV64I-NEXT:    cadd csp, csp, a0
 ; RV64I-NEXT:    lui a0, 1
-; RV64I-NEXT:    addiw a0, a0, 16
+; RV64I-NEXT:    addi a0, a0, 16
 ; RV64I-NEXT:    cadd csp, csp, a0
 ; RV64I-NEXT:    ret
 ;
@@ -764,21 +764,21 @@ define void @test_prefetch_frameindex_1() nounwind {
 ; RV64ZICBOP-LABEL: test_prefetch_frameindex_1:
 ; RV64ZICBOP:       # %bb.0:
 ; RV64ZICBOP-NEXT:    lui a0, 1048575
-; RV64ZICBOP-NEXT:    addiw a0, a0, -16
+; RV64ZICBOP-NEXT:    addi a0, a0, -16
 ; RV64ZICBOP-NEXT:    cadd csp, csp, a0
 ; RV64ZICBOP-NEXT:    lui a0, 1
 ; RV64ZICBOP-NEXT:    caddi ca1, csp, 16
 ; RV64ZICBOP-NEXT:    scbndsr ca0, ca1, a0
 ; RV64ZICBOP-NEXT:    prefetch.r 0(ca0)
 ; RV64ZICBOP-NEXT:    lui a0, 1
-; RV64ZICBOP-NEXT:    addiw a0, a0, 16
+; RV64ZICBOP-NEXT:    addi a0, a0, 16
 ; RV64ZICBOP-NEXT:    cadd csp, csp, a0
 ; RV64ZICBOP-NEXT:    ret
 ;
 ; RV64ZICBOPZIHINTNTL-LABEL: test_prefetch_frameindex_1:
 ; RV64ZICBOPZIHINTNTL:       # %bb.0:
 ; RV64ZICBOPZIHINTNTL-NEXT:    lui a0, 1048575
-; RV64ZICBOPZIHINTNTL-NEXT:    addiw a0, a0, -16
+; RV64ZICBOPZIHINTNTL-NEXT:    addi a0, a0, -16
 ; RV64ZICBOPZIHINTNTL-NEXT:    cadd csp, csp, a0
 ; RV64ZICBOPZIHINTNTL-NEXT:    lui a0, 1
 ; RV64ZICBOPZIHINTNTL-NEXT:    caddi ca1, csp, 16
@@ -786,7 +786,7 @@ define void @test_prefetch_frameindex_1() nounwind {
 ; RV64ZICBOPZIHINTNTL-NEXT:    ntl.all
 ; RV64ZICBOPZIHINTNTL-NEXT:    prefetch.r 0(ca0)
 ; RV64ZICBOPZIHINTNTL-NEXT:    lui a0, 1
-; RV64ZICBOPZIHINTNTL-NEXT:    addiw a0, a0, 16
+; RV64ZICBOPZIHINTNTL-NEXT:    addi a0, a0, 16
 ; RV64ZICBOPZIHINTNTL-NEXT:    cadd csp, csp, a0
 ; RV64ZICBOPZIHINTNTL-NEXT:    ret
   %data = alloca [1024 x i32], align 4, addrspace(200)

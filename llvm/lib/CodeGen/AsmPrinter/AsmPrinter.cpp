@@ -3041,7 +3041,13 @@ void AsmPrinter::emitConstantPool() {
       else
         emitGlobalConstant(getDataLayout(), CPE.Val.ConstVal, 0);
 
-      if (MAI->hasDotTypeDotSizeDirective())
+      // For CHERI targets, emit a .size directive so that capability
+      // relocations referencing the constant pool entry can derive the
+      // bounds from the symbol size (cf. cc5bdc1e9f6a). For non-CHERI
+      // targets the directive is unneeded and produces unwanted diffs
+      // against upstream tests, so keep it gated.
+      if (MAI->hasDotTypeDotSizeDirective() &&
+          getDataLayout().hasCheriCapabilities())
         OutStreamer->emitELFSize(Sym, MCConstantExpr::create(Size, OutContext));
     }
   }

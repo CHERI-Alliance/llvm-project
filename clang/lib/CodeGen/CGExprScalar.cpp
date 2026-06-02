@@ -1054,6 +1054,7 @@ public:
     return GetBinOpResult(BOP, LHS, RHS, V);
   }
   Value *VisitBinAddAssign(const CompoundAssignOperator *E) {
+    ApplyAtomGroup Grp(CGF.getDebugInfo()); 
     return EmitCompoundAssign(E, &ScalarExprEmitter::EmitAdd);
   }
   Value *VisitBinSub(const BinaryOperator *E) {
@@ -1077,6 +1078,7 @@ public:
     return GetBinOpResult(BOP, LHS, RHS, V);
   }
   Value *VisitBinSubAssign(const CompoundAssignOperator *E) {
+    ApplyAtomGroup Grp(CGF.getDebugInfo()); 
     return EmitCompoundAssign(E, &ScalarExprEmitter::EmitSub);
   }
   HANDLEBINOP(Shl)
@@ -2616,6 +2618,8 @@ llvm::Value* CodeGenFunction::EmitPointerCast(llvm::Value *From,
   if (Target.getTriple().isMIPS()) {
     if (ToAddrSpace != (unsigned)CGM.getTargetCodeGenInfo().getCHERICapabilityAS()) return result;
     unsigned flags = 0xffff;
+    if (auto* AtomicTy = dyn_cast<AtomicType>(ToTy))
+      ToTy = AtomicTy->getValueType();
     // Clear the store and store-capability flags
     if (ToTy->getPointeeType().getQualifiers().hasInput() &&
         !FromTy->getPointeeType().getQualifiers().hasInput())

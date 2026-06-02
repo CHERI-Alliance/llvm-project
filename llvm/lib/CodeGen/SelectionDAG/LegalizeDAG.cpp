@@ -608,7 +608,8 @@ void SelectionDAGLegalize::LegalizeStoreOps(SDNode *Node) {
 
       // Store the remaining ExtraWidth bits.
       IncrementSize = RoundWidth / 8;
-      Ptr = DAG.getPointerAdd(dl, Ptr, IncrementSize);
+      Ptr =
+          DAG.getMemBasePlusOffset(Ptr, TypeSize::getFixed(IncrementSize), dl);
       Lo = DAG.getTruncStore(Chain, dl, Value, Ptr,
                              ST->getPointerInfo().getWithOffset(IncrementSize),
                              ExtraVT, ST->getBaseAlign(), MMOFlags, AAInfo);
@@ -4235,7 +4236,14 @@ bool SelectionDAGLegalize::ExpandNode(SDNode *Node) {
     else
       Index = DAG.getNode(ISD::MUL, dl, Index.getValueType(), Index,
                           DAG.getConstant(EntrySize, dl, Index.getValueType()));
-    SDValue Addr = DAG.getMemBasePlusOffset(Table, Index, dl);
+
+    // NB: Operands commuted for capabilities as PTRADD always takes the
+    // pointer on the left, but not for integers (would perturb tests).
+    SDValue Addr;
+    if (Table.getValueType().isFatPointer())
+      Addr = DAG.getNode(ISD::PTRADD, dl, Table.getValueType(), Table, Index);
+    else
+      Addr = DAG.getMemBasePlusOffset(Table, Index, dl);
 
     EVT MemVT = EVT::getIntegerVT(*DAG.getContext(), EntrySize * 8);
     SDValue LD = DAG.getExtLoad(
@@ -4246,8 +4254,12 @@ bool SelectionDAGLegalize::ExpandNode(SDNode *Node) {
       // For PIC, the sequence is:
       // BRIND(RelocBase + load(Jumptable + index))
       // RelocBase can be JumpTable, GOT or some sort of global base.
-      Addr = DAG.getMemBasePlusOffset(TLI.getPICJumpTableRelocBase(Table, DAG),
-                                      Addr, dl);
+      SDValue Base = TLI.getPICJumpTableRelocBase(Table, DAG);
+      // NB: See table indexing comment
+      if (Base.getValueType().isFatPointer())
+        Addr = DAG.getNode(ISD::PTRADD, dl, Base.getValueType(), Base, Addr);
+      else
+        Addr = DAG.getMemBasePlusOffset(Base, Addr, dl);
     }
 
     Tmp1 = TLI.expandIndirectJTBranch(dl, LD.getValue(1), Addr, JTI, DAG);

@@ -1982,7 +1982,8 @@ SDValue SelectionDAG::getJumpTable(int JTI, EVT VT, bool isTarget,
 
 SDValue SelectionDAG::getJumpTableDebugInfo(int JTI, SDValue Chain,
                                             const SDLoc &DL) {
-  EVT PTy = getTargetLoweringInfo().getPointerTy(getDataLayout(), getDataLayout().getDefaultGlobalsAddressSpace());
+  EVT PTy = getTargetLoweringInfo().getPointerTy(
+      getDataLayout(), getDataLayout().getDefaultGlobalsAddressSpace());
   return getNode(ISD::JUMP_TABLE_DEBUG_INFO, DL, MVT::Glue, Chain,
                  getTargetConstant(static_cast<uint64_t>(JTI), DL, PTy, true));
 }
@@ -2656,8 +2657,10 @@ bool SelectionDAG::expandMultipleResultFPLibCall(
                       ? Node->getValueType(*CallRetResNo).getTypeForEVT(Ctx)
                       : Type::getVoidTy(Ctx);
   SDValue InChain = StoresInChain ? StoresInChain : getEntryNode();
-  SDValue Callee = getExternalSymbol(VD ? VD->getVectorFnName().data() : LCName,
-                                     TLI->getPointerTy(getDataLayout(), getDataLayout().getDefaultGlobalsAddressSpace()));
+  const DataLayout &Layout = getDataLayout();
+  SDValue Callee = getExternalSymbol(
+      VD ? VD->getVectorFnName().data() : LCName,
+      TLI->getPointerTy(Layout, Layout.getProgramAddressSpace()));
   TargetLowering::CallLoweringInfo CLI(*this);
   CLI.setDebugLoc(DL).setChain(InChain).setLibCallee(
       TLI->getLibcallCallingConv(LC), RetType, Callee, std::move(Args));
@@ -8397,7 +8400,8 @@ SDValue SelectionDAG::getMemBasePlusOffset(SDValue Ptr, SDValue Offset,
       return Ptr;
   }
   EVT BasePtrVT = Ptr.getValueType();
-  if (TLI->shouldPreservePtrArith(this->getMachineFunction().getFunction(),
+  if (BasePtrVT.isFatPointer() ||
+      TLI->shouldPreservePtrArith(this->getMachineFunction().getFunction(),
                                   BasePtrVT))
     return getNode(ISD::PTRADD, DL, BasePtrVT, Ptr, Offset, Flags);
   return getNode(ISD::ADD, DL, BasePtrVT, Ptr, Offset, Flags);
@@ -9201,7 +9205,7 @@ SDValue SelectionDAG::getMemmove(SDValue Chain, const SDLoc &dl, SDValue Dst,
   // Emit a library call.
   TargetLowering::ArgListTy Args;
   TargetLowering::ArgListEntry Entry;
-  Entry.Ty = PointerType::getUnqual(*getContext());
+  Entry.Ty = Dst.getValueType().getTypeForEVT(*getContext());
   Entry.Node = Dst; Args.push_back(Entry);
   Entry.Ty = Src.getValueType().getTypeForEVT(*getContext());
   Entry.Node = Src; Args.push_back(Entry);

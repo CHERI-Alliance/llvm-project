@@ -131,7 +131,6 @@ body:             |
 # CHECK-NEXT:     renamable $x14 = SRLW killed renamable $x15, killed renamable $x14
 # FIXME: This should not be a JALR:
 # CHECK-NEXT:     $c0 = CJALR $c5, 0
-# CHECK-EMPTY:
 # CHECK-NEXT: ...
 
 # ASM-LABEL: pcre2_match_16:

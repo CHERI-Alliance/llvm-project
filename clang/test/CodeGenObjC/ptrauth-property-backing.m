@@ -30,8 +30,9 @@ __attribute__((objc_root_class))
 // CHECK: [[CAST_ADDR:%.*]] = ptrtoint ptr [[ADDR:%.*]] to i64
 // CHECK: [[BLEND:%.*]] = call i64 @llvm.ptrauth.blend(i64 [[CAST_ADDR]], i64 1)
 // CHECK: [[RESULT:%.*]] = call i64 @llvm.ptrauth.sign(i64 [[VALUE:%.*]], i32 1, i64 [[BLEND]])
-// CHECK: [[PHI:%.*]] = phi i64 [ 0, {{%.*}} ], [ [[RESULT]], {{%.*}} ]
-// CHECK: store atomic i64 [[PHI]], ptr [[ADDR]] unordered
+// CHECK: [[CAST:%.*]] = inttoptr i64 [[RESULT]] to ptr
+// CHECK: [[PHI:%.*]] = phi ptr [ null, {{%.*}} ], [ [[CAST]], {{%.*}} ]
+// CHECK: store atomic ptr [[PHI]], ptr [[ADDR]] unordered
 
 // CHECK-LABEL: define internal ptr @"\01-[Root field2]"
 // CHECK: load ptr, ptr
@@ -57,11 +58,12 @@ __attribute__((objc_root_class))
 // CHECK: {{%.*}} = call i64 @llvm.ptrauth.resign(i64 [[VALUE]], i32 1, i64 [[BLENDED]], i32 0, i64 0
 
 // CHECK-LABEL: define internal void @"\01-[Root setField3:]"
-// CHECK: [[VALUE:%.*]] = load i64, ptr {{%.*}}, align 8
+// CHECK: [[VALUE:%.*]] = load ptr, ptr %field3.addr, align 8
 // CHECK: [[CASTED_ADDR:%.*]] = ptrtoint ptr {{%.*}} to i64
 // CHECK: [[BLENDED:%.*]] = call i64 @llvm.ptrauth.blend(i64 [[CASTED_ADDR]], i64 1)
-// CHECK: {{%.*}} = call i64 @llvm.ptrauth.resign(i64 [[VALUE]], i32 0, i64 0, i32 1, i64 [[BLENDED]])
-// CHECK: store atomic i64
+// CHECK: [[CAST_VALUE:%.*]] = ptrtoint ptr [[VALUE]] to i64
+// CHECK: {{%.*}} = call i64 @llvm.ptrauth.resign(i64 [[CAST_VALUE]], i32 0, i64 0, i32 1, i64 [[BLENDED]])
+// CHECK: store atomic ptr
 
 // CHECK-LABEL: define internal ptr @"\01-[Root field4]"
 // CHECK: load ptr, ptr

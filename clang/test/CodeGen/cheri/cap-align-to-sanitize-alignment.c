@@ -30,11 +30,11 @@
 // PURECAP-ALIGN-NEXT:    [[PTRINT:%.*]] = ptrtoint ptr addrspace(200) [[ALIGNED_CAP]] to i64
 // PURECAP-ALIGN-NEXT:    [[MASKEDPTR:%.*]] = and i64 [[PTRINT]], 15
 // PURECAP-ALIGN-NEXT:    [[MASKCOND:%.*]] = icmp eq i64 [[MASKEDPTR]], 0
-// PURECAP-ALIGN-NEXT:    [[TMP1:%.*]] = ptrtoint ptr addrspace(200) [[ALIGNED_CAP]] to i64, !nosanitize [[META2:![0-9]+]]
-// PURECAP-ALIGN-NEXT:    br i1 [[MASKCOND]], label [[CONT:%.*]], label [[HANDLER_ALIGNMENT_ASSUMPTION:%.*]], !prof [[PROF3:![0-9]+]], !nosanitize [[META2]]
+// PURECAP-ALIGN-NEXT:    br i1 [[MASKCOND]], label [[CONT:%.*]], label [[HANDLER_ALIGNMENT_ASSUMPTION:%.*]], !prof [[PROF2:![0-9]+]], !nosanitize [[META3:![0-9]+]]
 // PURECAP-ALIGN:       handler.alignment_assumption:
-// PURECAP-ALIGN-NEXT:    call void @__ubsan_handle_alignment_assumption_abort(ptr addrspace(200) @[[GLOB1:[0-9]+]], i64 [[TMP1]], i64 16, i64 0) #[[ATTR5:[0-9]+]], !nosanitize [[META2]]
-// PURECAP-ALIGN-NEXT:    unreachable, !nosanitize [[META2]]
+// PURECAP-ALIGN-NEXT:    [[TMP1:%.*]] = ptrtoint ptr addrspace(200) [[ALIGNED_CAP]] to i64, !nosanitize [[META3]]
+// PURECAP-ALIGN-NEXT:    call void @__ubsan_handle_alignment_assumption_abort(ptr addrspace(200) @[[GLOB1:[0-9]+]], i64 [[TMP1]], i64 16, i64 0) #[[ATTR5:[0-9]+]], !nosanitize [[META3]]
+// PURECAP-ALIGN-NEXT:    unreachable, !nosanitize [[META3]]
 // PURECAP-ALIGN:       cont:
 // PURECAP-ALIGN-NEXT:    call void @llvm.assume(i1 true) [ "align"(ptr addrspace(200) [[ALIGNED_CAP]], i64 16) ]
 // PURECAP-ALIGN-NEXT:    ret ptr addrspace(200) [[ALIGNED_CAP]]
