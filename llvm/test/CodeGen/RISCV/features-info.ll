@@ -5,53 +5,79 @@
 ; CHECK:   32bit                            - Implements RV32.
 ; CHECK:   64bit                            - Implements RV64.
 ; CHECK:   a                                - 'A' (Atomic Instructions).
+; CHECK:   andes45                          - Andes 45-Series processors.
 ; CHECK:   auipc-addi-fusion                - Enable AUIPC+ADDI macrofusion.
 ; CHECK:   b                                - 'B' (the collection of the Zba, Zbb, Zbs extensions).
 ; CHECK:   c                                - 'C' (Compressed Instructions).
+; CHECK:   cap-mode                         - Capability Pointer mode.
+; CHECK:   cheri-bounded-memarg-callee      - Bound memargs for cheri purecap calls on the caller.
+; CHECK:   cheri-bounded-memarg-caller      - Bound memargs for cheri purecap calls on the caller.
+; CHECK:   cheri-bounded-vararg             - Bound varargs for cheri purecap calls.
 ; CHECK:   conditional-cmv-fusion           - Enable branch+c.mv fusion.
 ; CHECK:   d                                - 'D' (Double-Precision Floating-Point).
 ; CHECK:   disable-latency-sched-heuristic  - Disable latency scheduling heuristic.
 ; CHECK:   dlen-factor-2                    - Vector unit DLEN(data path width) is half of VLEN.
 ; CHECK:   e                                - 'E' (Embedded Instruction Set with 16 GPRs).
+; CHECK:   exact-asm                        - Enable Exact Assembly (Disables Compression and Relaxation).
 ; CHECK:   experimental                     - Experimental intrinsics.
+; CHECK:   experimental-p                   - 'P' ('Base P' (Packed SIMD)).
 ; CHECK:   experimental-rvm23u32            - RISC-V experimental-rvm23u32 profile.
-; CHECK:   experimental-sdext               - 'Sdext' (External debugger).
-; CHECK:   experimental-sdtrig              - 'Sdtrig' (Debugger triggers).
 ; CHECK:   experimental-smctr               - 'Smctr' (Control Transfer Records Machine Level).
 ; CHECK:   experimental-ssctr               - 'Ssctr' (Control Transfer Records Supervisor Level).
 ; CHECK:   experimental-svukte              - 'Svukte' (Address-Independent Latency of User-Mode Faults to Supervisor Addresses).
+; CHECK:   experimental-xqccmp              - 'Xqccmp' (Qualcomm 16-bit Push/Pop and Double Moves).
 ; CHECK:   experimental-xqcia               - 'Xqcia' (Qualcomm uC Arithmetic Extension).
+; CHECK:   experimental-xqciac              - 'Xqciac' (Qualcomm uC Load-Store Address Calculation Extension).
+; CHECK:   experimental-xqcibi              - 'Xqcibi' (Qualcomm uC Branch Immediate Extension).
+; CHECK:   experimental-xqcibm              - 'Xqcibm' (Qualcomm uC Bit Manipulation Extension).
+; CHECK:   experimental-xqcicli             - 'Xqcicli' (Qualcomm uC Conditional Load Immediate Extension).
+; CHECK:   experimental-xqcicm              - 'Xqcicm' (Qualcomm uC Conditional Move Extension).
 ; CHECK:   experimental-xqcics              - 'Xqcics' (Qualcomm uC Conditional Select Extension).
 ; CHECK:   experimental-xqcicsr             - 'Xqcicsr' (Qualcomm uC CSR Extension).
+; CHECK:   experimental-xqciint             - 'Xqciint' (Qualcomm uC Interrupts Extension).
+; CHECK:   experimental-xqciio              - 'Xqciio' (Qualcomm uC External Input Output Extension).
+; CHECK:   experimental-xqcilb              - 'Xqcilb' (Qualcomm uC Long Branch Extension).
+; CHECK:   experimental-xqcili              - 'Xqcili' (Qualcomm uC Load Large Immediate Extension).
+; CHECK:   experimental-xqcilia             - 'Xqcilia' (Qualcomm uC Large Immediate Arithmetic Extension).
+; CHECK:   experimental-xqcilo              - 'Xqcilo' (Qualcomm uC Large Offset Load Store Extension).
 ; CHECK:   experimental-xqcilsm             - 'Xqcilsm' (Qualcomm uC Load Store Multiple Extension).
+; CHECK:   experimental-xqcisim             - 'Xqcisim' (Qualcomm uC Simulation Hint Extension).
 ; CHECK:   experimental-xqcisls             - 'Xqcisls' (Qualcomm uC Scaled Load Store Extension).
+; CHECK:   experimental-xqcisync            - 'Xqcisync' (Qualcomm uC Sync Delay Extension).
+; CHECK:   experimental-xrivosvisni         - 'XRivosVisni' (Rivos Vector Integer Small New).
+; CHECK:   experimental-xrivosvizip         - 'XRivosVizip' (Rivos Vector Register Zips).
+; CHECK:   experimental-xsfmclic            - 'XSfmclic' (SiFive CLIC Machine-mode CSRs).
+; CHECK:   experimental-xsfsclic            - 'XSfsclic' (SiFive CLIC Supervisor-mode CSRs).
 ; CHECK:   experimental-zalasr              - 'Zalasr' (Load-Acquire and Store-Release Instructions).
 ; CHECK:   experimental-zicfilp             - 'Zicfilp' (Landing pad).
 ; CHECK:   experimental-zicfiss             - 'Zicfiss' (Shadow stack).
 ; CHECK:   experimental-zvbc32e             - 'Zvbc32e' (Vector Carryless Multiplication with 32-bits elements).
 ; CHECK:   experimental-zvkgs               - 'Zvkgs' (Vector-Scalar GCM instructions for Cryptography).
+; CHECK:   experimental-zvqdotq             - 'Zvqdotq' (Vector quad widening 4D Dot Product).
 ; CHECK:   f                                - 'F' (Single-Precision Floating-Point).
 ; CHECK:   forced-atomics                   - Assume that lock-free native-width atomics are available.
 ; CHECK:   h                                - 'H' (Hypervisor).
 ; CHECK:   i                                - 'I' (Base Integer Instruction Set).
 ; CHECK:   ld-add-fusion                    - Enable LD+ADD macrofusion.
+; CHECK:   log-vrgather                     - Has vrgather.vv with LMUL*log2(LMUL) latency.
 ; CHECK:   lui-addi-fusion                  - Enable LUI+ADDI macro fusion.
 ; CHECK:   m                                - 'M' (Integer Multiplication and Division).
 ; CHECK:   mips-p8700                       - MIPS p8700 processor.
 ; CHECK:   no-default-unroll                - Disable default unroll preference..
-; CHECK:   no-rvc-hints                     - Disable RVC Hint Instructions..
 ; CHECK:   no-sink-splat-operands           - Disable sink splat operands to enable .vx, .vf,.wx, and .wf instructions.
 ; CHECK:   no-trailing-seq-cst-fence        - Disable trailing fence for seq-cst store..
-; CHECK:   optimized-nf2-segment-load-store - vlseg2eN.v and vsseg2eN.v areimplemented as a wide memory op and shuffle.
-; CHECK:   optimized-nf3-segment-load-store - vlseg3eN.v and vsseg3eN.v areimplemented as a wide memory op and shuffle.
-; CHECK:   optimized-nf4-segment-load-store - vlseg4eN.v and vsseg4eN.v areimplemented as a wide memory op and shuffle.
-; CHECK:   optimized-nf5-segment-load-store - vlseg5eN.v and vsseg5eN.v areimplemented as a wide memory op and shuffle.
-; CHECK:   optimized-nf6-segment-load-store - vlseg6eN.v and vsseg6eN.v areimplemented as a wide memory op and shuffle.
-; CHECK:   optimized-nf7-segment-load-store - vlseg7eN.v and vsseg7eN.v areimplemented as a wide memory op and shuffle.
-; CHECK:   optimized-nf8-segment-load-store - vlseg8eN.v and vsseg8eN.v areimplemented as a wide memory op and shuffle.
+; CHECK:   optimized-nf2-segment-load-store - vlseg2eN.v and vsseg2eN.v are implemented as a wide memory op and shuffle.
+; CHECK:   optimized-nf3-segment-load-store - vlseg3eN.v and vsseg3eN.v are implemented as a wide memory op and shuffle.
+; CHECK:   optimized-nf4-segment-load-store - vlseg4eN.v and vsseg4eN.v are implemented as a wide memory op and shuffle.
+; CHECK:   optimized-nf5-segment-load-store - vlseg5eN.v and vsseg5eN.v are implemented as a wide memory op and shuffle.
+; CHECK:   optimized-nf6-segment-load-store - vlseg6eN.v and vsseg6eN.v are implemented as a wide memory op and shuffle.
+; CHECK:   optimized-nf7-segment-load-store - vlseg7eN.v and vsseg7eN.v are implemented as a wide memory op and shuffle.
+; CHECK:   optimized-nf8-segment-load-store - vlseg8eN.v and vsseg8eN.v are implemented as a wide memory op and shuffle.
 ; CHECK:   optimized-zero-stride-load       - Optimized (perform fewer memory operations)zero-stride vector load.
 ; CHECK:   predictable-select-expensive     - Prefer likely predicted branches over selects.
+; CHECK:   prefer-vsetvli-over-read-vlenb   - Prefer vsetvli over read vlenb CSR to calculate VLEN.
 ; CHECK:   prefer-w-inst                    - Prefer instructions with W suffix.
+; CHECK:   q                                - 'Q' (Quad-Precision Floating-Point).
 ; CHECK:   relax                            - Enable Linker relaxation..
 ; CHECK:   reserve-x1                       - Reserve X1.
 ; CHECK:   reserve-x10                      - Reserve X10.
@@ -95,10 +121,13 @@
 ; CHECK:   rvi20u32                         - RISC-V rvi20u32 profile.
 ; CHECK:   rvi20u64                         - RISC-V rvi20u64 profile.
 ; CHECK:   save-restore                     - Enable save/restore..
+; CHECK:   sdext                            - 'Sdext' (External debugger).
+; CHECK:   sdtrig                           - 'Sdtrig' (Debugger triggers).
 ; CHECK:   sha                              - 'Sha' (Augmented Hypervisor).
 ; CHECK:   shcounterenw                     - 'Shcounterenw' (Support writeable hcounteren enable bit for any hpmcounter that is not read-only zero).
 ; CHECK:   shgatpa                          - 'Shgatpa' (SvNNx4 mode supported for all modes supported by satp, as well as Bare).
 ; CHECK:   shifted-zextw-fusion             - Enable SLLI+SRLI to be fused when computing (shifted) word zero extension.
+; CHECK:   shlcofideleg                     - 'Shlcofideleg' (Delegating LCOFI Interrupts to VS-mode).
 ; CHECK:   short-forward-branch-opt         - Enable short forward branch optimization.
 ; CHECK:   shtvala                          - 'Shtvala' (htval provides all needed values).
 ; CHECK:   shvsatpa                         - 'Shvsatpa' (vsatp supports all modes supported by satp).
@@ -107,6 +136,7 @@
 ; CHECK:   sifive7                          - SiFive 7-Series processors.
 ; CHECK:   smaia                            - 'Smaia' (Advanced Interrupt Architecture Machine Level).
 ; CHECK:   smcdeleg                         - 'Smcdeleg' (Counter Delegation Machine Level).
+; CHECK:   smcntrpmf                        - 'Smcntrpmf' (Cycle and Instret Privilege Mode Filtering).
 ; CHECK:   smcsrind                         - 'Smcsrind' (Indirect CSR Access Machine Level).
 ; CHECK:   smdbltrp                         - 'Smdbltrp' (Double Trap Machine Level).
 ; CHECK:   smepmp                           - 'Smepmp' (Enhanced Physical Memory Protection).
@@ -144,7 +174,16 @@
 ; CHECK:   use-postra-scheduler             - Schedule again after register allocation.
 ; CHECK:   v                                - 'V' (Vector Extension for Application Processors).
 ; CHECK:   ventana-veyron                   - Ventana Veyron-Series processors.
+; CHECK:   vl-dependent-latency             - Latency of vector instructions is dependent on the dynamic value of vl.
 ; CHECK:   vxrm-pipeline-flush              - VXRM writes causes pipeline flush.
+; CHECK:   xandesbfhcvt                     - 'XAndesBFHCvt' (Andes Scalar BFLOAT16 Conversion Extension).
+; CHECK:   xandesperf                       - 'XAndesPerf' (Andes Performance Extension).
+; CHECK:   xandesvbfhcvt                    - 'XAndesVBFHCvt' (Andes Vector BFLOAT16 Conversion Extension).
+; CHECK:   xandesvdot                       - 'XAndesVDot' (Andes Vector Dot Product Extension).
+; CHECK:   xandesvpackfph                   - 'XAndesVPackFPH' (Andes Vector Packed FP16 Extension).
+; CHECK:   xandesvsintload                  - 'XAndesVSIntLoad' (Andes Vector INT4 Load Extension).
+; CHECK:   xcheri                           - 'XCheri' (Implements CHERI extension).
+; CHECK:   xcheri-norvc                     - Disable CHERI RVC Instructions..
 ; CHECK:   xcvalu                           - 'XCValu' (CORE-V ALU Operations).
 ; CHECK:   xcvbi                            - 'XCVbi' (CORE-V Immediate Branching).
 ; CHECK:   xcvbitmanip                      - 'XCVbitmanip' (CORE-V Bit Manipulation).
@@ -152,10 +191,23 @@
 ; CHECK:   xcvmac                           - 'XCVmac' (CORE-V Multiply-Accumulate).
 ; CHECK:   xcvmem                           - 'XCVmem' (CORE-V Post-incrementing Load & Store).
 ; CHECK:   xcvsimd                          - 'XCVsimd' (CORE-V SIMD ALU).
+; CHECK:   xmipscbop                        - 'XMIPSCBOP' (MIPS Software Prefetch).
+; CHECK:   xmipscmov                        - 'XMIPSCMov' (MIPS conditional move instruction (mips.ccmov)).
+; CHECK:   xmipslsp                         - 'XMIPSLSP' (MIPS optimization for hardware load-store bonding).
 ; CHECK:   xsfcease                         - 'XSfcease' (SiFive sf.cease Instruction).
+; CHECK:   xsfmm128t                        - 'XSfmm128t' (TE=128 configuration).
+; CHECK:   xsfmm16t                         - 'XSfmm16t' (TE=16 configuration).
+; CHECK:   xsfmm32a16f                      - 'XSfmm32a16f' (TEW=32-bit accumulation, operands - float: 16b, widen=2 (IEEE, BF)).
+; CHECK:   xsfmm32a32f                      - 'XSfmm32a32f' (TEW=32-bit accumulation, operands - float: 32b).
+; CHECK:   xsfmm32a8f                       - 'XSfmm32a8f' (TEW=32-bit accumulation, operands - float: fp8).
+; CHECK:   xsfmm32a8i                       - 'XSfmm32a8i' (TEW=32-bit accumulation, operands - int: 8b).
+; CHECK:   xsfmm32t                         - 'XSfmm32t' (TE=32 configuration).
+; CHECK:   xsfmm64a64f                      - 'XSfmm64a64f' (TEW=64-bit accumulation, operands - float: fp64).
+; CHECK:   xsfmm64t                         - 'XSfmm64t' (TE=64 configuration).
+; CHECK:   xsfmmbase                        - 'XSfmmbase' (All non arithmetic instructions for all TEWs and sf.vtzero).
 ; CHECK:   xsfvcp                           - 'XSfvcp' (SiFive Custom Vector Coprocessor Interface Instructions).
 ; CHECK:   xsfvfnrclipxfqf                  - 'XSfvfnrclipxfqf' (SiFive FP32-to-int8 Ranged Clip Instructions).
-; CHECK:   xsfvfwmaccqqq                    - 'XSfvfwmaccqqq' (SiFive Matrix Multiply Accumulate Instruction and 4-by-4)).
+; CHECK:   xsfvfwmaccqqq                    - 'XSfvfwmaccqqq' (SiFive Matrix Multiply Accumulate Instruction (4-by-4)).
 ; CHECK:   xsfvqmaccdod                     - 'XSfvqmaccdod' (SiFive Int8 Matrix Multiplication Instructions (2-by-8 and 8-by-2)).
 ; CHECK:   xsfvqmaccqoq                     - 'XSfvqmaccqoq' (SiFive Int8 Matrix Multiplication Instructions (4-by-8 and 8-by-4)).
 ; CHECK:   xsifivecdiscarddlone             - 'XSiFivecdiscarddlone' (SiFive sf.cdiscard.d.l1 Instruction).
@@ -193,6 +245,11 @@
 ; CHECK:   zcd                              - 'Zcd' (Compressed Double-Precision Floating-Point Instructions).
 ; CHECK:   zce                              - 'Zce' (Compressed extensions for microcontrollers).
 ; CHECK:   zcf                              - 'Zcf' (Compressed Single-Precision Floating-Point Instructions).
+; CHECK:   zcherihybrid                     - 'ZCheriHybrid' (Backwards compatibility for 'zcheripurecap' with RISCV).
+; CHECK:   zcherilevels                     - 'ZCheriLevels' (Extension for Capability Levels).
+; CHECK:   zcheripte                        - 'ZCheriPTE' (CHERI Page-Based Virtual-Memory).
+; CHECK:   zcheripurecap                    - 'ZCheriPureCap' (CHERI aware Instructions).
+; CHECK:   zclsd                            - 'Zclsd' (Compressed Load/Store Pair Instructions).
 ; CHECK:   zcmop                            - 'Zcmop' (Compressed May-Be-Operations).
 ; CHECK:   zcmp                             - 'Zcmp' (sequenced instructions for code-size reduction).
 ; CHECK:   zcmt                             - 'Zcmt' (table jump instructions for code-size reduction).
@@ -211,6 +268,7 @@
 ; CHECK:   zicbop                           - 'Zicbop' (Cache-Block Prefetch Instructions).
 ; CHECK:   zicboz                           - 'Zicboz' (Cache-Block Zero Instructions).
 ; CHECK:   ziccamoa                         - 'Ziccamoa' (Main Memory Supports All Atomics in A).
+; CHECK:   ziccamoc                         - 'Ziccamoc' (Main Memory Supports Atomics in Zacas).
 ; CHECK:   ziccif                           - 'Ziccif' (Main Memory Supports Instruction Fetch with Atomicity Requirement).
 ; CHECK:   zicclsm                          - 'Zicclsm' (Main Memory Supports Misaligned Loads/Stores).
 ; CHECK:   ziccrse                          - 'Ziccrse' (Main Memory Supports Forward Progress on LR/SC Sequences).
@@ -221,7 +279,9 @@
 ; CHECK:   zihintntl                        - 'Zihintntl' (Non-Temporal Locality Hints).
 ; CHECK:   zihintpause                      - 'Zihintpause' (Pause Hint).
 ; CHECK:   zihpm                            - 'Zihpm' (Hardware Performance Counters).
+; CHECK:   zilsd                            - 'Zilsd' (Load/Store Pair Instructions).
 ; CHECK:   zimop                            - 'Zimop' (May-Be-Operations).
+; CHECK:   zish4add                         - 'Zish4add' (Address Generation Instructions for wide-pointers.).
 ; CHECK:   zk                               - 'Zk' (Standard scalar cryptography extension).
 ; CHECK:   zkn                              - 'Zkn' (NIST Algorithm Suite).
 ; CHECK:   zknd                             - 'Zknd' (NIST Suite: AES Decryption).

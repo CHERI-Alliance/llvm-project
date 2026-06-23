@@ -85,11 +85,11 @@ target:
 # CHECK-OBJ: jal ca0, 0x0 <target>
 .insn j  JAL, ca0, target
 
-# CHECK-ASM: .insn i 3, 5, t1, -2048(ct2)
-# CHECK-ASM: encoding: [0x03,0xd3,0x03,0x80]
+# CHECK-ASM: .insn i 3, 5, t1, %lo(2048)(ct2)
+# CHECK-ASM: encoding: [0x03,0xd3,0bAAAA0011,A]
 # CHECK-OBJ: lhu t1, -2048(ct2)
 .insn i 0x3, 0x5, x6, %lo(2048)(c7)
-# CHECK-ASM: .insn i 3, 5, t1, -2048(ct2)
-# CHECK-ASM: encoding: [0x03,0xd3,0x03,0x80]
+# CHECK-ASM: .insn i 3, 5, t1, %lo(2048)(ct2)
+# CHECK-ASM: encoding: [0x03,0xd3,0bAAAA0011,A]
 # CHECK-OBJ: lhu t1, -2048(ct2)
 .insn i LOAD, 0x5, x6, %lo(2048)(c7)

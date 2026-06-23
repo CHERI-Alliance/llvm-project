@@ -729,6 +729,15 @@ uint64_t RISCVMCCodeEmitter::getImmOpValue(const MCInst &MI, unsigned OpNo,
       FixupKind = RISCV::fixup_riscv_qc_abs20_u;
       RelaxCandidate = true;
       break;
+    case RISCV::S_CAPTAB_PCREL_HI:
+      FixupKind = RISCV::fixup_riscv_captab_pcrel_hi20;
+      break;
+    case RISCV::S_TLS_IE_CAPTAB_PCREL_HI:
+      FixupKind = RISCV::fixup_riscv_tls_ie_captab_pcrel_hi20;
+      break;
+    case RISCV::S_TLS_GD_CAPTAB_PCREL_HI:
+      FixupKind = RISCV::fixup_riscv_tls_gd_captab_pcrel_hi20;
+      break;
     }
   } else if (Kind == MCExpr::SymbolRef || Kind == MCExpr::Binary) {
     // FIXME: Sub kind binary exprs have chance of underflow.

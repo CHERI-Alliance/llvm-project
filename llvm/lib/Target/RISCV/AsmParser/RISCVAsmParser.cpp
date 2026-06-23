@@ -240,7 +240,9 @@ class RISCVAsmParser : public MCTargetAsmParser {
   ParseStatus parseZeroOffsetMemOp(OperandVector &Operands);
   ParseStatus parseOperandWithSpecifier(OperandVector &Operands);
   ParseStatus parseBareSymbol(OperandVector &Operands);
+  template <bool IsCap = false>
   ParseStatus parseCallSymbol(OperandVector &Operands);
+  template <bool IsCap = false>
   ParseStatus parsePseudoJumpSymbol(OperandVector &Operands);
   ParseStatus parseJALOffset(OperandVector &Operands);
   ParseStatus parseVTypeI(OperandVector &Operands);
@@ -2465,6 +2467,7 @@ ParseStatus RISCVAsmParser::parseBareSymbol(OperandVector &Operands) {
   return ParseStatus::Success;
 }
 
+template <bool IsCap>
 ParseStatus RISCVAsmParser::parseCallSymbol(OperandVector &Operands) {
   SMLoc S = getLoc();
   const MCExpr *Res;
@@ -2488,11 +2491,12 @@ ParseStatus RISCVAsmParser::parseCallSymbol(OperandVector &Operands) {
   }
 
   SMLoc E = SMLoc::getFromPointer(S.getPointer() + Identifier.size());
-  RISCV::Specifier Kind = ELF::R_RISCV_CALL_PLT;
-  // CHERI-RISC-V always uses the fixed relocation but never prints the suffix.
-  // However, we allow the redundant suffix to be provided anyway.
-  if (getSTI().hasFeature(RISCV::FeatureCapMode))
-    Kind = ELF::R_RISCV_CALL;
+  RISCV::Specifier Kind;
+  if (IsCap) {
+    Kind = RISCV::S_CCALL;
+  } else {
+    Kind = ELF::R_RISCV_CALL_PLT;
+  }
 
   MCSymbol *Sym = getContext().getOrCreateSymbol(Identifier);
   Res = MCSymbolRefExpr::create(Sym, getContext());
@@ -2501,6 +2505,7 @@ ParseStatus RISCVAsmParser::parseCallSymbol(OperandVector &Operands) {
   return ParseStatus::Success;
 }
 
+template <bool IsCap>
 ParseStatus RISCVAsmParser::parsePseudoJumpSymbol(OperandVector &Operands) {
   SMLoc S = getLoc();
   SMLoc E;
@@ -2512,7 +2517,9 @@ ParseStatus RISCVAsmParser::parsePseudoJumpSymbol(OperandVector &Operands) {
   if (Res->getKind() != MCExpr::ExprKind::SymbolRef)
     return Error(S, "operand must be a valid jump target");
 
-  Res = MCSpecifierExpr::create(Res, ELF::R_RISCV_CALL_PLT, getContext());
+  RISCV::Specifier Kind =
+      IsCap ? RISCV::S_CCALL : ELF::R_RISCV_CALL_PLT;
+  Res = MCSpecifierExpr::create(Res, Kind, getContext());
   Operands.push_back(RISCVOperand::createImm(Res, S, E, isRV64()));
   return ParseStatus::Success;
 }

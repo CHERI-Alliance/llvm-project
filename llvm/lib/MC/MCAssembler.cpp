@@ -155,7 +155,7 @@ bool MCAssembler::evaluateFixup(const MCFragment &F, MCFixup &Fixup,
   // further processing from being done.
   const MCExpr *Expr = Fixup.getValue();
   Value = 0;
-  if (!Expr->evaluateAsRelocatable(Target, this)) {
+  if (!Expr->evaluateAsRelocatable(Target, this, &Fixup)) {
     reportError(Fixup.getLoc(), "expected relocatable expression");
     return true;
   }
