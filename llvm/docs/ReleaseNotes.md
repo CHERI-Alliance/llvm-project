@@ -127,6 +127,10 @@ optional, and there are no plans to deprecate `amdgcn.global.load.lds`.
 Changes to the ARM Backend
 --------------------------
 
+* Module-level inline assembly now accepts optional `target_features` and
+  `target_cpu` properties. This resolves errors during LTO on some
+  architectures.
+
 Changes to the AVR Backend
 --------------------------
 
