@@ -840,18 +840,22 @@ bool RISCVAsmBackend::addReloc(const MCFragment &F, const MCFixup &Fixup,
       break;
     case llvm::FK_Cap_8:
     case llvm::FK_Cap_16:
-      return false;
+      // Don't have the relocs available for this. If it's resolved, good,
+      // otherwise let recordRelocation handle an error message.
+      break;
     default:
       llvm_unreachable("unsupported fixup size");
     }
-    MCValue A = MCValue::get(Target.getAddSym(), nullptr, Target.getConstant());
-    MCValue B = MCValue::get(Target.getSubSym());
-    auto FA = MCFixup::create(Fixup.getOffset(), nullptr, TA);
-    auto FB = MCFixup::create(Fixup.getOffset(), nullptr, TB);
-    Asm->getWriter().recordRelocation(F, FA, A, FixedValueA);
-    Asm->getWriter().recordRelocation(F, FB, B, FixedValueB);
-    FixedValue = FixedValueA - FixedValueB;
-    return false;
+    if (TA && TB) {
+      MCValue A = MCValue::get(Target.getAddSym(), nullptr, Target.getConstant());
+      MCValue B = MCValue::get(Target.getSubSym());
+      auto FA = MCFixup::create(Fixup.getOffset(), nullptr, TA);
+      auto FB = MCFixup::create(Fixup.getOffset(), nullptr, TB);
+      Asm->getWriter().recordRelocation(F, FA, A, FixedValueA);
+      Asm->getWriter().recordRelocation(F, FB, B, FixedValueB);
+      FixedValue = FixedValueA - FixedValueB;
+      return false;
+    }
   }
 
   // If linker relaxation is enabled and supported by the current relocation,
