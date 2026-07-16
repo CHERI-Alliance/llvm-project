@@ -146,6 +146,9 @@ static void addFixup(SmallVectorImpl<MCFixup> &Fixups, uint32_t Offset,
   case RISCV::fixup_riscv_qc_e_branch:
   case RISCV::fixup_riscv_qc_e_call_plt:
   case RISCV::fixup_riscv_nds_branch_10:
+  case RISCV::fixup_riscv_captab_pcrel_hi20:
+  case RISCV::fixup_riscv_tls_ie_captab_pcrel_hi20:
+  case RISCV::fixup_riscv_tls_gd_captab_pcrel_hi20:
     PCRel = true;
   }
   Fixups.push_back(MCFixup::create(Offset, Value, Kind, PCRel));

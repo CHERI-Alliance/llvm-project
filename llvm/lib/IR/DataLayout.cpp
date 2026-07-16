@@ -464,8 +464,8 @@ Error DataLayout::parsePointerSpec(StringRef Spec) {
     return createStringError(
         "index size cannot be larger than the pointer size");
 
-  setPointerSpec(AddrSpace, BitWidth, ABIAlign, PrefAlign, IndexBitWidth,
-                 IsFatPointer, IsFatPointer);
+  setPointerSpec(AddrSpace, BitWidth, ABIAlign, PrefAlign, IndexBitWidth, false,
+                 IsFatPointer);
   return Error::success();
 }
 
@@ -691,19 +691,18 @@ void DataLayout::setPointerSpec(uint32_t AddrSpace, uint32_t BitWidth,
                                 Align ABIAlign, Align PrefAlign,
                                 uint32_t IndexBitWidth, bool IsNonIntegral,
                                 bool IsFatPointer) {
-  assert((IsNonIntegral || !IsFatPointer) && "IsFat requires IsNonIntegral!");
   auto I = lower_bound(PointerSpecs, AddrSpace, LessPointerAddrSpace());
   if (I == PointerSpecs.end() || I->AddrSpace != AddrSpace) {
     PointerSpecs.insert(I, PointerSpec{AddrSpace, BitWidth, ABIAlign, PrefAlign,
-                                       IndexBitWidth, IsNonIntegral, IsFatPointer});
+                                       IndexBitWidth, IsFatPointer, IsNonIntegral});
     HasCheriCapabilities = HasCheriCapabilities || IsFatPointer;
   } else {
     I->BitWidth = BitWidth;
     I->ABIAlign = ABIAlign;
     I->PrefAlign = PrefAlign;
     I->IndexBitWidth = IndexBitWidth;
-    I->IsNonIntegral = IsNonIntegral;
     I->IsFatPointer = IsFatPointer;
+    I->IsNonIntegral = IsNonIntegral;
     // Value was replaced, re-calculate HasCheriCapabilities
     HasCheriCapabilities = any_of(
       PointerSpecs, [](const PointerSpec &P) { return P.IsFatPointer; });

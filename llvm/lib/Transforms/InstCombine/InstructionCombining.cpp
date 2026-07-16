@@ -61,6 +61,7 @@
 #include "llvm/Analysis/VectorUtils.h"
 #include "llvm/IR/BasicBlock.h"
 #include "llvm/IR/CFG.h"
+#include "llvm/IR/Cheri.h"
 #include "llvm/IR/Constant.h"
 #include "llvm/IR/Constants.h"
 #include "llvm/IR/DIBuilder.h"
@@ -3316,6 +3317,14 @@ Instruction *InstCombinerImpl::visitGetElementPtrInst(GetElementPtrInst &GEP) {
   // These rewrites are trying to preserve inbounds/nuw attributes. So we want
   // to do this after having tried to derive "nuw" above.
   if (GEP.getNumIndices() == 1) {
+    // We can only preserve inbounds if the original gep is inbounds, the add
+    // is nsw, and the add operands are non-negative.
+    auto CanPreserveInBounds = [&](bool AddIsNSW, Value *Idx1, Value *Idx2) {
+      SimplifyQuery Q = SQ.getWithInstruction(&GEP);
+      return GEP.isInBounds() && AddIsNSW && isKnownNonNegative(Idx1, Q) &&
+             isKnownNonNegative(Idx2, Q);
+    };
+
     // Given (gep p, x+y) we want to determine the common nowrap flags for both
     // geps if transforming into (gep (gep p, x), y).
     auto GetPreservedNoWrapFlags = [&](bool AddIsNUW) {
@@ -3328,6 +3337,10 @@ Instruction *InstCombinerImpl::visitGetElementPtrInst(GetElementPtrInst &GEP) {
 
     // Try to replace ADD + GEP with GEP + GEP.
     Value *Idx1, *Idx2;
+
+    const bool IsCapability =
+        DL.isFatPointer(GEP.getPointerOperand()->getType());
+
     if (match(GEP.getOperand(1),
               m_OneUse(m_AddLike(m_Value(Idx1), m_Value(Idx2))))) {
       //   %idx = add i64 %idx1, %idx2
@@ -3337,6 +3350,15 @@ Instruction *InstCombinerImpl::visitGetElementPtrInst(GetElementPtrInst &GEP) {
       //   %newgep = getelementptr i32, ptr %newptr, i64 %idx2
       bool NUW = match(GEP.getOperand(1), m_NUWAddLike(m_Value(), m_Value()));
       GEPNoWrapFlags NWFlags = GetPreservedNoWrapFlags(NUW);
+
+      bool NSW = match(GEP.getOperand(1), m_NSWAddLike(m_Value(), m_Value()));
+      bool IsInBounds = CanPreserveInBounds(NSW, Idx1, Idx2);
+
+      // CHERI - we cannot create out-of-bounds geps
+      if (IsCapability && !IsInBounds &&
+          !cheri::isKnownUntaggedCapability(GEP.getPointerOperand(), &DL))
+        return nullptr;
+
       auto *NewPtr =
           Builder.CreateGEP(GEP.getSourceElementType(), GEP.getPointerOperand(),
                             Idx1, "", NWFlags);
@@ -3353,6 +3375,13 @@ Instruction *InstCombinerImpl::visitGetElementPtrInst(GetElementPtrInst &GEP) {
       // as:
       // %newptr = getelementptr i32, ptr %ptr, i32 %idx1
       // %newgep = getelementptr i32, ptr %newptr, i32 idx2
+      bool IsInBounds = CanPreserveInBounds(/*AddIsNSW=*/true, Idx1, C);
+
+      // CHERI - we cannot create out-of-bounds geps
+      if (IsCapability && !IsInBounds &&
+          !cheri::isKnownUntaggedCapability(GEP.getPointerOperand(), &DL))
+        return nullptr;
+
       bool NUW = match(GEP.getOperand(1),
                        m_NNegZExt(m_NUWAddLike(m_Value(), m_Value())));
       GEPNoWrapFlags NWFlags = GetPreservedNoWrapFlags(NUW);
