@@ -8,7 +8,7 @@
 ; CHECK-LABEL: @foo()
 ; CHECK-NEXT:   %1 = alloca %struct.A
 ; CHECK-NEXT:   %2 = alloca %struct.B
-; CHECK-NEXT:   call void @llvm.instrprof.increment(ptr @__profn_foo
+; CHECK-NEXT:   call void @llvm.instrprof.increment.p0(ptr @__profn_foo
 
 ; SAMPLE: @foo()
 ; SAMPLE-NEXT:  %1 = alloca %struct.A

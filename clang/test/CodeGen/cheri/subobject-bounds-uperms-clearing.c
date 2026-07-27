@@ -54,9 +54,9 @@ extern int printf(const char*, ...);
 // CLEAR-PERM2-NEXT:    [[NEW_LEN1:%.*]] = call ptr addrspace(200) @llvm.cheri.cap.perms.and.i64(ptr addrspace(200) [[TMP0]], i64 -131073)
 // CLEAR-PERM2-NEXT:    [[NEW_BOUNDS_LESS:%.*]] = icmp ult i64 [[NEW_LEN]], [[CUR_LEN]]
 // CLEAR-PERM2-NEXT:    [[RESULT:%.*]] = select i1 [[NEW_BOUNDS_LESS]], ptr addrspace(200) [[NEW_LEN1]], ptr addrspace(200) [[TMP0]]
-// CLEAR-PERM2-NEXT:    [[TMP1:%.*]] = sext i32 [[ARGC]] to i64
-// CLEAR-PERM2-NEXT:    [[TMP2:%.*]] = getelementptr i8, ptr addrspace(200) [[RESULT]], i64 [[TMP1]]
-// CLEAR-PERM2-NEXT:    [[ADD_PTR:%.*]] = getelementptr i8, ptr addrspace(200) [[TMP2]], i64 -1
+// CLEAR-PERM2-NEXT:    [[SUB:%.*]] = add nsw i32 [[ARGC]], -1
+// CLEAR-PERM2-NEXT:    [[IDX_EXT:%.*]] = sext i32 [[SUB]] to i64
+// CLEAR-PERM2-NEXT:    [[ADD_PTR:%.*]] = getelementptr inbounds i8, ptr addrspace(200) [[RESULT]], i64 [[IDX_EXT]]
 // CLEAR-PERM2-NEXT:    [[TMP3:%.*]] = call ptr addrspace(200) @llvm.cheri.cap.bounds.set.i64(ptr addrspace(200) nonnull [[F]], i64 2)
 // CLEAR-PERM2-NEXT:    [[NEW_LEN3:%.*]] = call i64 @llvm.cheri.cap.length.get.i64(ptr addrspace(200) [[TMP3]])
 // CLEAR-PERM2-NEXT:    [[NEW_LEN4:%.*]] = call ptr addrspace(200) @llvm.cheri.cap.perms.and.i64(ptr addrspace(200) [[TMP3]], i64 -131073)

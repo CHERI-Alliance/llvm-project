@@ -289,7 +289,7 @@ define void @inlineasm() {
 
 define void @has_musttail_calls() {
 ; INSTRUMENT-LABEL: define void @has_musttail_calls() {
-; INSTRUMENT-NEXT:    call void @llvm.instrprof.increment(ptr @has_musttail_calls, i64 742261418966908927, i32 1, i32 0)
+; INSTRUMENT-NEXT:    call void @llvm.instrprof.increment.p0(ptr @has_musttail_calls, i64 742261418966908927, i32 1, i32 0)
 ; INSTRUMENT-NEXT:    call void @llvm.instrprof.callsite(ptr @has_musttail_calls, i64 742261418966908927, i32 1, i32 0, ptr @bar)
 ; INSTRUMENT-NEXT:    musttail call void @bar()
 ; INSTRUMENT-NEXT:    ret void
@@ -318,7 +318,7 @@ define void @has_musttail_calls() {
 define void @does_not_return() noreturn {
 ; INSTRUMENT-LABEL: define void @does_not_return(
 ; INSTRUMENT-SAME: ) #[[ATTR0:[0-9]+]] {
-; INSTRUMENT-NEXT:    call void @llvm.instrprof.increment(ptr @does_not_return, i64 742261418966908927, i32 1, i32 0)
+; INSTRUMENT-NEXT:    call void @llvm.instrprof.increment.p0(ptr @does_not_return, i64 742261418966908927, i32 1, i32 0)
 ; INSTRUMENT-NEXT:    unreachable
 ;
 ; LOWERING-LABEL: define void @does_not_return(
@@ -330,7 +330,7 @@ define void @does_not_return() noreturn {
 
 define void @unreachable() {
 ; INSTRUMENT-LABEL: define void @unreachable() {
-; INSTRUMENT-NEXT:    call void @llvm.instrprof.increment(ptr @unreachable, i64 742261418966908927, i32 1, i32 0)
+; INSTRUMENT-NEXT:    call void @llvm.instrprof.increment.p0(ptr @unreachable, i64 742261418966908927, i32 1, i32 0)
 ; INSTRUMENT-NEXT:    unreachable
 ;
 ; LOWERING-LABEL: define void @unreachable(
@@ -346,7 +346,7 @@ define void @call_alias(ptr %a) {
 ; INSTRUMENT-LABEL: define void @call_alias(
 ; INSTRUMENT-SAME: ptr [[A:%.*]]) {
 ; INSTRUMENT-NEXT:  entry:
-; INSTRUMENT-NEXT:    call void @llvm.instrprof.increment(ptr @call_alias, i64 742261418966908927, i32 1, i32 0)
+; INSTRUMENT-NEXT:    call void @llvm.instrprof.increment.p0(ptr @call_alias, i64 742261418966908927, i32 1, i32 0)
 ; INSTRUMENT-NEXT:    call void @llvm.instrprof.callsite(ptr @call_alias, i64 742261418966908927, i32 1, i32 0, ptr @foo_alias)
 ; INSTRUMENT-NEXT:    call void @foo_alias(i32 0, ptr [[A]])
 ; INSTRUMENT-NEXT:    ret void

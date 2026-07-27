@@ -662,9 +662,8 @@ define hidden void @multidim() {
 ; CHECK-CPA-O0-NEXT:    mov w9, w9
 ; CHECK-CPA-O0-NEXT:    // kill: def $x9 killed $w9
 ; CHECK-CPA-O0-NEXT:    add x9, x9, w10, uxtw #1
-; CHECK-CPA-O0-NEXT:    add x9, x9, #2
 ; CHECK-CPA-O0-NEXT:    addpt x8, x8, x9
-; CHECK-CPA-O0-NEXT:    ldrb w8, [x8]
+; CHECK-CPA-O0-NEXT:    ldrb w8, [x8, #2]
 ; CHECK-CPA-O0-NEXT:    cbz w8, .LBB14_2
 ; CHECK-CPA-O0-NEXT:    b .LBB14_1
 ; CHECK-CPA-O0-NEXT:  .LBB14_1:
@@ -679,15 +678,12 @@ define hidden void @multidim() {
 ; CHECK-CPA-O3-LABEL: multidim:
 ; CHECK-CPA-O3:       // %bb.0: // %entry
 ; CHECK-CPA-O3-NEXT:    adrp x8, b
-; CHECK-CPA-O3-NEXT:    adrp x10, a
-; CHECK-CPA-O3-NEXT:    add x10, x10, :lo12:a
+; CHECK-CPA-O3-NEXT:    adrp x9, a
+; CHECK-CPA-O3-NEXT:    add x9, x9, :lo12:a
 ; CHECK-CPA-O3-NEXT:    ldrh w8, [x8, :lo12:b]
-; CHECK-CPA-O3-NEXT:    lsl x9, x8, #1
-; CHECK-CPA-O3-NEXT:    add x8, x8, #1
-; CHECK-CPA-O3-NEXT:    add x9, x9, #2
-; CHECK-CPA-O3-NEXT:    addpt x9, x10, x9
+; CHECK-CPA-O3-NEXT:    addpt x9, x9, x8, lsl #1
 ; CHECK-CPA-O3-NEXT:    addpt x8, x9, x8
-; CHECK-CPA-O3-NEXT:    ldrb w8, [x8]
+; CHECK-CPA-O3-NEXT:    ldrb w8, [x8, #3]
 ; CHECK-CPA-O3-NEXT:    cbz w8, .LBB14_2
 ; CHECK-CPA-O3-NEXT:  // %bb.1:
 ; CHECK-CPA-O3-NEXT:    str x30, [sp, #-16]! // 8-byte Folded Spill

@@ -1,5 +1,5 @@
 # RUN: %cheri_purecap_llvm-mc -filetype=obj %s -o %t.o
-# RUN: ld.lld --fatal-warnings -pie %t.o -o %t.exe
+# RUN: ld.lld --fatal-warnings -z dynamic-undefined-weak -pie %t.o -o %t.exe
 # RUN: llvm-readobj --dyn-relocations %t.exe | FileCheck %s --check-prefix=INTERPOSABLE
 # RUN: ld.lld --fatal-warnings -shared %t.o -o %t.so
 # RUN: llvm-readobj --dyn-relocations %t.so | FileCheck %s --check-prefix=INTERPOSABLE
