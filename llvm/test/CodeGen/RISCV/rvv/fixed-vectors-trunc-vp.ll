@@ -276,18 +276,18 @@ define <128 x i32> @vtrunc_v128i32_v128i64(<128 x i64> %a, <128 x i1> %m, i32 ze
 ; RV32-NEXT:    vsetivli zero, 2, e8, mf4, ta, ma
 ; RV32-NEXT:    vslidedown.vi v6, v4, 2
 ; RV32-NEXT:    addi t6, a1, 512
-; RV32-NEXT:    addi t4, a1, 640
+; RV32-NEXT:    addi t5, a1, 640
 ; RV32-NEXT:    vslidedown.vi v0, v3, 2
 ; RV32-NEXT:    addi t1, t1, -1
 ; RV32-NEXT:    addi t3, a1, 384
 ; RV32-NEXT:    vslidedown.vi v2, v5, 2
 ; RV32-NEXT:    li a3, 32
-; RV32-NEXT:    addi t5, a6, -32
-; RV32-NEXT:    sltu a6, a6, t5
+; RV32-NEXT:    addi t4, a6, -32
+; RV32-NEXT:    sltu a6, a6, t4
 ; RV32-NEXT:    addi a6, a6, -1
-; RV32-NEXT:    and a6, a6, t5
-; RV32-NEXT:    addi t5, a6, -16
-; RV32-NEXT:    sltu s0, a6, t5
+; RV32-NEXT:    and a6, a6, t4
+; RV32-NEXT:    addi t4, a6, -16
+; RV32-NEXT:    sltu s0, a6, t4
 ; RV32-NEXT:    addi s0, s0, -1
 ; RV32-NEXT:    bltu a6, a2, .LBB16_6
 ; RV32-NEXT:  # %bb.5:
@@ -303,12 +303,12 @@ define <128 x i32> @vtrunc_v128i32_v128i64(<128 x i64> %a, <128 x i1> %m, i32 ze
 ; RV32-NEXT:    add t6, sp, t6
 ; RV32-NEXT:    addi t6, t6, 16
 ; RV32-NEXT:    vs8r.v v8, (t6) # vscale x 64-byte Folded Spill
-; RV32-NEXT:    vle64.v v8, (t4)
+; RV32-NEXT:    vle64.v v8, (t5)
 ; RV32-NEXT:    vle64.v v16, (t2)
 ; RV32-NEXT:    vle64.v v24, (a1)
 ; RV32-NEXT:    csrr t2, vlenb
-; RV32-NEXT:    li t4, 48
-; RV32-NEXT:    mul t2, t2, t4
+; RV32-NEXT:    li t5, 48
+; RV32-NEXT:    mul t2, t2, t5
 ; RV32-NEXT:    add t2, sp, t2
 ; RV32-NEXT:    addi t2, t2, 16
 ; RV32-NEXT:    vs8r.v v24, (t2) # vscale x 64-byte Folded Spill
@@ -319,7 +319,7 @@ define <128 x i32> @vtrunc_v128i32_v128i64(<128 x i64> %a, <128 x i1> %m, i32 ze
 ; RV32-NEXT:    addi t2, t2, 16
 ; RV32-NEXT:    vs8r.v v24, (t2) # vscale x 64-byte Folded Spill
 ; RV32-NEXT:    and t2, t1, t0
-; RV32-NEXT:    and t1, s0, t5
+; RV32-NEXT:    and t1, s0, t4
 ; RV32-NEXT:    addi a1, a1, 256
 ; RV32-NEXT:    mv t0, a4
 ; RV32-NEXT:    bltu a4, a3, .LBB16_8
@@ -587,18 +587,18 @@ define <128 x i32> @vtrunc_v128i32_v128i64(<128 x i64> %a, <128 x i1> %m, i32 ze
 ; RV64-NEXT:    vsetivli zero, 2, e8, mf4, ta, ma
 ; RV64-NEXT:    vslidedown.vi v6, v4, 2
 ; RV64-NEXT:    addi t6, a1, 512
-; RV64-NEXT:    addi t4, a1, 640
+; RV64-NEXT:    addi t5, a1, 640
 ; RV64-NEXT:    vslidedown.vi v0, v3, 2
 ; RV64-NEXT:    addi t1, t1, -1
 ; RV64-NEXT:    addi t3, a1, 384
 ; RV64-NEXT:    vslidedown.vi v2, v5, 2
 ; RV64-NEXT:    li a3, 32
-; RV64-NEXT:    addi t5, a6, -32
-; RV64-NEXT:    sltu a6, a6, t5
+; RV64-NEXT:    addi t4, a6, -32
+; RV64-NEXT:    sltu a6, a6, t4
 ; RV64-NEXT:    addi a6, a6, -1
-; RV64-NEXT:    and a6, a6, t5
-; RV64-NEXT:    addi t5, a6, -16
-; RV64-NEXT:    sltu s0, a6, t5
+; RV64-NEXT:    and a6, a6, t4
+; RV64-NEXT:    addi t4, a6, -16
+; RV64-NEXT:    sltu s0, a6, t4
 ; RV64-NEXT:    addi s0, s0, -1
 ; RV64-NEXT:    bltu a6, a2, .LBB16_6
 ; RV64-NEXT:  # %bb.5:
@@ -614,12 +614,12 @@ define <128 x i32> @vtrunc_v128i32_v128i64(<128 x i64> %a, <128 x i1> %m, i32 ze
 ; RV64-NEXT:    add t6, sp, t6
 ; RV64-NEXT:    addi t6, t6, 32
 ; RV64-NEXT:    vs8r.v v8, (t6) # vscale x 64-byte Folded Spill
-; RV64-NEXT:    vle64.v v8, (t4)
+; RV64-NEXT:    vle64.v v8, (t5)
 ; RV64-NEXT:    vle64.v v16, (t2)
 ; RV64-NEXT:    vle64.v v24, (a1)
 ; RV64-NEXT:    csrr t2, vlenb
-; RV64-NEXT:    li t4, 48
-; RV64-NEXT:    mul t2, t2, t4
+; RV64-NEXT:    li t5, 48
+; RV64-NEXT:    mul t2, t2, t5
 ; RV64-NEXT:    add t2, sp, t2
 ; RV64-NEXT:    addi t2, t2, 32
 ; RV64-NEXT:    vs8r.v v24, (t2) # vscale x 64-byte Folded Spill
@@ -630,7 +630,7 @@ define <128 x i32> @vtrunc_v128i32_v128i64(<128 x i64> %a, <128 x i1> %m, i32 ze
 ; RV64-NEXT:    addi t2, t2, 32
 ; RV64-NEXT:    vs8r.v v24, (t2) # vscale x 64-byte Folded Spill
 ; RV64-NEXT:    and t2, t1, t0
-; RV64-NEXT:    and t1, s0, t5
+; RV64-NEXT:    and t1, s0, t4
 ; RV64-NEXT:    addi a1, a1, 256
 ; RV64-NEXT:    mv t0, a4
 ; RV64-NEXT:    bltu a4, a3, .LBB16_8
