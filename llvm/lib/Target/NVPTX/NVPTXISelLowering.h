@@ -231,6 +231,10 @@ public:
   // The default is the same as pointer type, but brx.idx only accepts i32
   MVT getJumpTableRegTy(const DataLayout &) const override { return MVT::i32; }
 
+  // The default is the same as pointer type, but brx.idx only accepts i32
+  MVT getJumpTableIndexTy(const DataLayout &) const override { return MVT::i32; }
+
+
   unsigned getJumpTableEncoding() const override;
 
   bool enableAggressiveFMAFusion(EVT VT) const override { return true; }

@@ -4096,8 +4096,12 @@ public:
   /// returned value is a member of the MachineJumpTableInfo::JTEntryKind enum.
   virtual unsigned getJumpTableEncoding() const;
 
-  virtual MVT getJumpTableRegTy(const DataLayout& DL) const {
+  virtual MVT getJumpTableRegTy(const DataLayout &DL) const {
     return getPointerTy(DL, DL.getDefaultGlobalsAddressSpace());
+  }
+
+  virtual MVT getJumpTableIndexTy(const DataLayout &DL) const {
+    return getPointerRangeTy(DL, DL.getDefaultGlobalsAddressSpace());
   }
 
   virtual const MCExpr *

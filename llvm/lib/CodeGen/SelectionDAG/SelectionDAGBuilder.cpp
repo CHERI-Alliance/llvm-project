@@ -2957,8 +2957,8 @@ void SelectionDAGBuilder::visitJumpTable(SwitchCG::JumpTable &JT) {
   assert(JT.Reg != -1U && "Should lower JT Header first!");
   const DataLayout &TD = DAG.getDataLayout();
   const auto &TLI = DAG.getTargetLoweringInfo();
-  EVT PTy = TLI.getPointerTy(TD, TD.getDefaultGlobalsAddressSpace());
-  EVT IndexTy = TLI.getPointerRangeTy(TD, TD.getProgramAddressSpace());
+  EVT PTy = TLI.getJumpTableRegTy(TD);
+  EVT IndexTy = TLI.getJumpTableIndexTy(TD);
   SDValue Index =
       DAG.getCopyFromReg(getControlRoot(), *JT.SL, JT.Reg, IndexTy);
   SDValue Table = DAG.getJumpTable(JT.JTI, PTy);
@@ -2989,10 +2989,11 @@ void SelectionDAGBuilder::visitJumpTableHeader(SwitchCG::JumpTable &JT,
   // therefore require extension or truncating.
   const TargetLowering &TLI = DAG.getTargetLoweringInfo();
   SwitchOp =
-      DAG.getZExtOrTrunc(Sub, dl, TLI.getPointerRangeTy(DAG.getDataLayout()));
+      DAG.getZExtOrTrunc(Sub, dl, TLI.getJumpTableIndexTy(DAG.getDataLayout()));
 
+  // Should this actually be getJumpTableRegTy?
   Register JumpTableReg =
-      FuncInfo.CreateReg(TLI.getPointerRangeTy(DAG.getDataLayout()));
+      FuncInfo.CreateReg(TLI.getJumpTableIndexTy(DAG.getDataLayout()));
   SDValue CopyTo =
       DAG.getCopyToReg(getControlRoot(), dl, JumpTableReg, SwitchOp);
   JT.Reg = JumpTableReg;
@@ -8077,7 +8078,7 @@ void SelectionDAGBuilder::visitIntrinsicCall(const CallInst &I,
                         DAG.getZExtOrTrunc(Mask, sdl, PtrVT), HighOnes);
     } else if (!IsCapability && MemVT != PtrVT)
       Mask = DAG.getPtrExtOrTrunc(Mask, sdl, PtrVT);
-    
+
     assert(IsCapability || Mask.getValueType() == PtrVT);
 
     SDValue Result = Ptr;
