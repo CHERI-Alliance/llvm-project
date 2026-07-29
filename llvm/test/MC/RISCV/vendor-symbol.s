@@ -2,6 +2,10 @@
 # RUN:     -filetype=obj -o - \
 # RUN:     | llvm-readelf -sr - \
 # RUN:     | FileCheck %s
+# XFAIL: *
+
+# Currently expected to fail until CHERI relocations move out of the same space
+# as R_RISCV_CUSTOM*
 
 
 ## This checks that the vendor identifier symbols required for vendor

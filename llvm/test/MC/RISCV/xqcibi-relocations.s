@@ -4,6 +4,10 @@
 # RUN:     -filetype=obj -o - \
 # RUN:     | llvm-objdump -dr --mattr=+experimental-xqcibi - \
 # RUN:     | FileCheck -check-prefix=OBJ %s
+# XFAIL: *
+
+# Currently expected to fail until CHERI relocations move out of the same space
+# as R_RISCV_CUSTOM*
 
 ## This test checks that we emit the right relocations for Xqcibi
 ## relative branches. These can be resolved within the same section

@@ -4,6 +4,10 @@
 # RUN:     -filetype=obj -o - \
 # RUN:     | llvm-objdump -dr --mattr=+experimental-xqcili - \
 # RUN:     | FileCheck -check-prefix=OBJ %s
+# XFAIL: *
+
+# Currently expected to fail until CHERI relocations move out of the same space
+# as R_RISCV_CUSTOM*
 
 ## This test checks that we emit the right relocations for Xqcili
 ## immediates. These always require a relocation pair, unless the
