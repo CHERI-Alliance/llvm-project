@@ -418,7 +418,7 @@ Error DataLayout::parsePointerSpec(StringRef Spec) {
   Spec.drop_front().split(Components, ':');
 
   if (Components.size() < 3 || Components.size() > 5)
-    return createSpecFormatError("p[<n>]:<size>:<abi>[:<pref>[:<idx>]]");
+    return createSpecFormatError("p[f][<n>]:<size>:<abi>[:<pref>[:<idx>]]");
 
   // 'f' indicates a CHERI fat pointer.
   bool IsFatPointer = false;
