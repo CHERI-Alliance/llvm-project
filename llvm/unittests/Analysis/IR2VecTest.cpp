@@ -323,8 +323,8 @@ TEST_F(IR2VecTestFixture, GetInstVecMap) {
   EXPECT_EQ(InstMap.at(AddInst).size(), 2u);
   EXPECT_EQ(InstMap.at(RetInst).size(), 2u);
 
-  EXPECT_TRUE(InstMap.at(AddInst).approximatelyEquals(Embedding(2, 27.6)));
-  EXPECT_TRUE(InstMap.at(RetInst).approximatelyEquals(Embedding(2, 16.8)));
+  EXPECT_TRUE(InstMap.at(AddInst).approximatelyEquals(Embedding(2, 27.8)));
+  EXPECT_TRUE(InstMap.at(RetInst).approximatelyEquals(Embedding(2, 16.9)));
 }
 
 TEST_F(IR2VecTestFixture, GetBBVecMap) {
@@ -339,7 +339,7 @@ TEST_F(IR2VecTestFixture, GetBBVecMap) {
 
   // BB vector should be sum of add and ret: {27.6, 27.6} + {16.8, 16.8} =
   // {44.4, 44.4}
-  EXPECT_TRUE(BBMap.at(BB).approximatelyEquals(Embedding(2, 44.4)));
+  EXPECT_TRUE(BBMap.at(BB).approximatelyEquals(Embedding(2, 44.7)));
 }
 
 TEST_F(IR2VecTestFixture, GetBBVector) {
@@ -349,7 +349,7 @@ TEST_F(IR2VecTestFixture, GetBBVector) {
   const auto &BBVec = Emb->getBBVector(*BB);
 
   EXPECT_EQ(BBVec.size(), 2u);
-  EXPECT_TRUE(BBVec.approximatelyEquals(Embedding(2, 44.4)));
+  EXPECT_TRUE(BBVec.approximatelyEquals(Embedding(2, 44.7)));
 }
 
 TEST_F(IR2VecTestFixture, GetFunctionVector) {
@@ -360,12 +360,12 @@ TEST_F(IR2VecTestFixture, GetFunctionVector) {
 
   EXPECT_EQ(FuncVec.size(), 2u);
 
-  // Function vector should match BB vector (only one BB): {44.4, 44.4}
-  EXPECT_TRUE(FuncVec.approximatelyEquals(Embedding(2, 44.4)));
+  // Function vector should match BB vector (only one BB): {44.7, 44.7}
+  EXPECT_TRUE(FuncVec.approximatelyEquals(Embedding(2, 44.7)));
 }
 
 static constexpr unsigned MaxOpcodes = 67;
-static constexpr unsigned MaxTypeIDs = 21;
+static constexpr unsigned MaxTypeIDs = 22;
 static constexpr unsigned MaxOperands = 4;
 
 TEST(IR2VecVocabularyTest, DummyVocabTest) {

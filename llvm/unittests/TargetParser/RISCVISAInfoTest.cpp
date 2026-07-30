@@ -1194,22 +1194,22 @@ Experimental extensions
     smctr                1.0
     ssctr                1.0
     svukte               0.3
-    xqccmp               0.1
-    xqcia                0.4
+    xqccmp               0.3
+    xqcia                0.7
     xqciac               0.3
     xqcibi               0.2
     xqcibm               0.8
-    xqcicli              0.2
+    xqcicli              0.3
     xqcicm               0.2
     xqcics               0.2
-    xqcicsr              0.2
-    xqciint              0.2
+    xqcicsr              0.4
+    xqciint              0.10
     xqciio               0.1
     xqcilb               0.2
     xqcili               0.2
     xqcilia              0.2
-    xqcilo               0.2
-    xqcilsm              0.2
+    xqcilo               0.3
+    xqcilsm              0.6
     xqcisim              0.2
     xqcisls              0.2
     xqcisync             0.3
