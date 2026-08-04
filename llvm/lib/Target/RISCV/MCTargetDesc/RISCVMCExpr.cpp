@@ -46,10 +46,7 @@ RISCV::Specifier RISCV::parseSpecifierName(StringRef name) {
       // Used in data directives
       .Case("pltpcrel", ELF::R_RISCV_PLT32)
       .Case("gotpcrel", ELF::R_RISCV_GOT32_PCREL)
-      .Case("captab_pcrel_hi", RISCV::S_CAPTAB_PCREL_HI)
       .Case("tprel_cincoffset", RISCV::S_TPREL_CINCOFFSET)
-      .Case("tls_ie_captab_pcrel_hi", RISCV::S_TLS_IE_CAPTAB_PCREL_HI)
-      .Case("tls_gd_captab_pcrel_hi", RISCV::S_TLS_GD_CAPTAB_PCREL_HI)
       .Case("code", ELF::R_RISCV_CHERI_CAPABILITY_CODE)
       .Default(0);
 }
@@ -86,14 +83,8 @@ StringRef RISCV::getSpecifierName(Specifier S) {
     return "tlsdesc_call";
   case ELF::R_RISCV_TLS_GD_HI20:
     return "tls_gd_pcrel_hi";
-  case RISCV::S_CAPTAB_PCREL_HI:
-    return "captab_pcrel_hi";
   case RISCV::S_TPREL_CINCOFFSET:
     return "tprel_cincoffset";
-  case RISCV::S_TLS_IE_CAPTAB_PCREL_HI:
-    return "tls_ie_captab_pcrel_hi";
-  case RISCV::S_TLS_GD_CAPTAB_PCREL_HI:
-    return "tls_gd_captab_pcrel_hi";
   case ELF::R_RISCV_CALL_PLT:
     return "call_plt";
   case ELF::R_RISCV_32_PCREL:

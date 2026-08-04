@@ -64,17 +64,6 @@ enum Fixups {
   // 10-bit fixup for symbol references in the xandesperf branch instruction
   fixup_riscv_nds_branch_10,
 
-  // CHERI-specific fixups.
-  // 20-bit fixup for symbol references in the auipcc instruction for
-  // captab_pcrel_hi(foo).
-  fixup_riscv_captab_pcrel_hi20,
-  // 20-bit fixup for symbol references in the auipcc instruction for
-  // tls_ie_captab_pcrel_hi(foo).
-  fixup_riscv_tls_ie_captab_pcrel_hi20,
-  // 20-bit fixup for symbol references in the auipcc instruction for
-  // tls_gd_captab_pcrel_hi(foo).
-  fixup_riscv_tls_gd_captab_pcrel_hi20,
-
   // Used as a sentinel, must be the last
   fixup_riscv_invalid,
   NumTargetFixupKinds = fixup_riscv_invalid - FirstTargetFixupKind

@@ -87,11 +87,6 @@ MCFixupKindInfo RISCVAsmBackend::getFixupKindInfo(MCFixupKind Kind) const {
 
       // Andes fixups
       {"fixup_riscv_nds_branch_10", 0, 32, 0},
-
-      // CHERI fixups (auipcc-style 20-bit immediates).
-      {"fixup_riscv_captab_pcrel_hi20", 12, 20, 0},
-      {"fixup_riscv_tls_ie_captab_pcrel_hi20", 12, 20, 0},
-      {"fixup_riscv_tls_gd_captab_pcrel_hi20", 12, 20, 0},
   };
   static_assert((std::size(Infos)) == RISCV::NumTargetFixupKinds,
                 "Not all fixup kinds added to Infos array");
@@ -487,9 +482,6 @@ static uint64_t adjustFixupValue(const MCFixup &Fixup, uint64_t Value,
     llvm_unreachable("Unknown fixup kind!");
   case FK_Cap_8:
   case FK_Cap_16:
-  case RISCV::fixup_riscv_captab_pcrel_hi20:
-  case RISCV::fixup_riscv_tls_ie_captab_pcrel_hi20:
-  case RISCV::fixup_riscv_tls_gd_captab_pcrel_hi20:
     llvm_unreachable("Relocation should be unconditionally forced\n");
   case FK_Data_1:
   case FK_Data_2:
@@ -694,10 +686,7 @@ static const MCFixup *getPCRelHiFixup(const MCSpecifierExpr &Expr,
       continue;
     auto Kind = F.getKind();
     if (!mc::isRelocation(F.getKind())) {
-      if (Kind == RISCV::fixup_riscv_pcrel_hi20 ||
-          Kind == RISCV::fixup_riscv_captab_pcrel_hi20 ||
-          Kind == RISCV::fixup_riscv_tls_ie_captab_pcrel_hi20 ||
-          Kind == RISCV::fixup_riscv_tls_gd_captab_pcrel_hi20) {
+      if (Kind == RISCV::fixup_riscv_pcrel_hi20) {
         *DFOut = DF;
         return &F;
       }

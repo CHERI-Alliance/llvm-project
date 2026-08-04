@@ -4242,7 +4242,7 @@ void RISCVAsmParser::emitCapLoadGlobalCap(MCInst &Inst, SMLoc IDLoc,
   unsigned SecondOpcode = HasZCheriPurecap
                               ? RISCV::CLC
                               : (isRV64() ? RISCV::CLC_128 : RISCV::CLC_64);
-  emitAuipccInstPair(DestReg, DestReg, Symbol, RISCV::S_CAPTAB_PCREL_HI,
+  emitAuipccInstPair(DestReg, DestReg, Symbol, ELF::R_RISCV_GOT_HI20,
                      SecondOpcode, IDLoc, Out);
 }
 
@@ -4258,7 +4258,7 @@ void RISCVAsmParser::emitCapLoadTLSIEAddress(MCInst &Inst, SMLoc IDLoc,
   MCOperand TmpReg = MCOperand::createReg(convertGPRToGPCR(DestReg.getReg()));
   const MCExpr *Symbol = Inst.getOperand(1).getExpr();
   unsigned SecondOpcode = isRV64() ? RISCV::CLD : RISCV::CLW;
-  emitAuipccInstPair(DestReg, TmpReg, Symbol, RISCV::S_TLS_IE_CAPTAB_PCREL_HI,
+  emitAuipccInstPair(DestReg, TmpReg, Symbol, ELF::R_RISCV_TLS_GOT_HI20,
                      SecondOpcode, IDLoc, Out);
 }
 
@@ -4275,7 +4275,7 @@ void RISCVAsmParser::emitCapLoadTLSGDCap(MCInst &Inst, SMLoc IDLoc,
   const bool HasZCheriPurecap =
       STI->hasFeature(RISCV::FeatureStdExtZCheriPureCap);
   const unsigned IncOpc = HasZCheriPurecap ? RISCV::CADDI : RISCV::CIncOffsetImm;
-  emitAuipccInstPair(DestReg, DestReg, Symbol, RISCV::S_TLS_GD_CAPTAB_PCREL_HI,
+  emitAuipccInstPair(DestReg, DestReg, Symbol, ELF::R_RISCV_TLS_GD_HI20,
                      IncOpc, IDLoc, Out);
 }
 

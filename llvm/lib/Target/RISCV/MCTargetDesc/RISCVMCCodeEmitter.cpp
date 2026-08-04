@@ -146,9 +146,6 @@ static void addFixup(SmallVectorImpl<MCFixup> &Fixups, uint32_t Offset,
   case RISCV::fixup_riscv_qc_e_branch:
   case RISCV::fixup_riscv_qc_e_call_plt:
   case RISCV::fixup_riscv_nds_branch_10:
-  case RISCV::fixup_riscv_captab_pcrel_hi20:
-  case RISCV::fixup_riscv_tls_ie_captab_pcrel_hi20:
-  case RISCV::fixup_riscv_tls_gd_captab_pcrel_hi20:
     PCRel = true;
   }
   Fixups.push_back(MCFixup::create(Offset, Value, Kind, PCRel));
@@ -728,15 +725,6 @@ uint64_t RISCVMCCodeEmitter::getImmOpValue(const MCInst &MI, unsigned OpNo,
     case RISCV::S_QC_ABS20:
       FixupKind = RISCV::fixup_riscv_qc_abs20_u;
       RelaxCandidate = true;
-      break;
-    case RISCV::S_CAPTAB_PCREL_HI:
-      FixupKind = RISCV::fixup_riscv_captab_pcrel_hi20;
-      break;
-    case RISCV::S_TLS_IE_CAPTAB_PCREL_HI:
-      FixupKind = RISCV::fixup_riscv_tls_ie_captab_pcrel_hi20;
-      break;
-    case RISCV::S_TLS_GD_CAPTAB_PCREL_HI:
-      FixupKind = RISCV::fixup_riscv_tls_gd_captab_pcrel_hi20;
       break;
     }
   } else if (Kind == MCExpr::SymbolRef || Kind == MCExpr::Binary) {
