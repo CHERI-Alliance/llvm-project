@@ -21,6 +21,12 @@ c.csd a5, 124(ca3)
 # CHECK-RV64-NO-C: <stdin>:[[#@LINE-4]]:11: error: invalid operand for instruction
 
 c.sd a5, 124(ca3)
+# CHECK-RV32: <stdin>:[[#@LINE-1]]:6: error: register must be even
+# CHECK-RV64-C: <stdin>:[[#@LINE-2]]:10: error: immediate must be a multiple of 8 bytes in the range [0, 248]
+# TODO-RV64-NO-C: <stdin>:[[#@LINE-3]]:10: error: instruction requires the following: 'C' (Compressed Instructions){{$}}
+# CHECK-RV64-NO-C: <stdin>:[[#@LINE-4]]:10: error: invalid operand for instruction
+
+c.sd a4, 124(ca3)
 # CHECK-RV32: <stdin>:[[#@LINE-1]]:10: error: invalid operand for instruction
 # CHECK-RV64-C: <stdin>:[[#@LINE-2]]:10: error: immediate must be a multiple of 8 bytes in the range [0, 248]
 # TODO-RV64-NO-C: <stdin>:[[#@LINE-3]]:10: error: instruction requires the following: 'C' (Compressed Instructions){{$}}
