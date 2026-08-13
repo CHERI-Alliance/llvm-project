@@ -196,15 +196,9 @@
 #  ifdef __CHERI_PURE_CAPABILITY__
 #   define _LIBUNWIND_CONTEXT_SIZE ((33 * (__SIZEOF_CHERI_CAPABILITY__ * 8) + 32 * RISCV_FLEN) / 64)
 #   if __riscv_xlen == 32
-#    if RISCV_FLEN == 32
-#     define _LIBUNWIND_CURSOR_SIZE 62
-#    elif RISCV_FLEN == 64
-#     define _LIBUNWIND_CURSOR_SIZE 78
-#    else
-#     error "Unsupported RISC-V ABI"
-#    endif
+#    define _LIBUNWIND_CURSOR_SIZE (_LIBUNWIND_CONTEXT_SIZE + 12)
 #   elif __riscv_xlen == 64
-#    define _LIBUNWIND_CURSOR_SIZE 122
+#    define _LIBUNWIND_CURSOR_SIZE (_LIBUNWIND_CONTEXT_SIZE + 24)
 #   else
 #    error "Unsupported RISC-V ABI"
 #   endif
