@@ -2000,8 +2000,8 @@ static bool handleNonPreemptibleIfunc(Ctx &ctx, Symbol &sym, uint16_t flags) {
     irelativeSym.isInIplt = true;
     irelativeSym.allocateAux(ctx);
     auto &dyn = getIRelativeSection(ctx);
-    addPltEntry(ctx, *ctx.in.iplt, *ctx.in.igotPlt, dyn, ctx.target->iRelativeRel,
-                irelativeSym);
+    addPltEntry(ctx, *ctx.in.iplt, *ctx.in.igotPlt, dyn,
+                ctx.target->iRelativeRel, irelativeSym);
   };
 
   if (flags & HAS_DIRECT_RELOC) {
