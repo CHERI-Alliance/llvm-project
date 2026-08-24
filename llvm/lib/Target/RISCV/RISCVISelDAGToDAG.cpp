@@ -2943,12 +2943,17 @@ bool RISCVDAGToDAGISel::SelectRegImmCommon(SDValue Addr, SDValue &Base,
     // This mirrors the AddiPair PatFrag in RISCVInstrInfo.td.
     if (CVal >= -4096 && CVal <= 4094) {
       int64_t Adj = CVal < 0 ? -2048 : 2047;
-      Base =
-          SDValue(CurDAG->getMachineNode(
-                      PtrVT.isFatPointer() ? RISCV::CIncOffsetImm : RISCV::ADDI,
-                      DL, PtrVT, Addr.getOperand(0),
-                      CurDAG->getSignedTargetConstant(Adj, DL, XLenVT)),
-                  0);
+      const bool HasZCheriPureCap =
+          Subtarget->hasFeature(RISCV::FeatureStdExtZCheriPureCap);
+      unsigned Opc;
+      if (PtrVT.isFatPointer())
+        Opc = HasZCheriPureCap ? RISCV::CADDI : RISCV::CIncOffsetImm;
+      else
+        Opc = RISCV::ADDI;
+      Base = SDValue(
+          CurDAG->getMachineNode(Opc, DL, PtrVT, Addr.getOperand(0),
+                                 CurDAG->getSignedTargetConstant(Adj, DL, XLenVT)),
+                                 0);
       Offset = CurDAG->getSignedTargetConstant(CVal - Adj, DL, XLenVT);
       return true;
     }
