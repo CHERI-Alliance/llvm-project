@@ -771,7 +771,8 @@ SDValue DAGTypeLegalizer::SoftenFloatRes_FFREXP(SDNode *N) {
 
   SDValue StackSlot = DAG.CreateStackTemporary(VT1);
 
-  auto PointerTy = PointerType::getUnqual(*DAG.getContext());
+  auto PointerTy = PointerType::get(*DAG.getContext(),
+                                    DAG.getDataLayout().getAllocaAddrSpace());
   TargetLowering::MakeLibCallOptions CallOptions;
   SDValue Ops[2] = {GetSoftenedFloat(N->getOperand(0)), StackSlot};
   EVT OpsVT[2] = {VT0, StackSlot.getValueType()};
@@ -814,7 +815,8 @@ bool DAGTypeLegalizer::SoftenFloatRes_UnaryWithTwoFPResults(
 
   std::array<SDValue, 2> StackSlots;
   SmallVector<Type *, 3> CallOpsTypeOverrides = {nullptr};
-  auto PointerTy = PointerType::getUnqual(*DAG.getContext());
+  auto PointerTy = PointerType::get(*DAG.getContext(),
+                                    DAG.getDataLayout().getAllocaAddrSpace());
   for (unsigned ResNum = 0; ResNum < N->getNumValues(); ++ResNum) {
     if (ResNum == CallRetResNo)
       continue;
