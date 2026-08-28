@@ -1876,7 +1876,7 @@ defm : CheriExplicitLdPat<load, LC_CAP_128, GPCR, CLenVT, CLenVT>;
 let Predicates = [HasZCheriPurecapOrCheri, NotCapMode, HasStdExtF] in
 def : Pat<(load GPCR:$rs1), (FMV_W_X (LW_CAP GPCR:$rs1))>;
 
-let Predicates = [HasZCheriPurecapOrCheri, NotCapMode, HasStdExtD, IsRV32] in
+let Predicates = [HasCheri, NotCapMode, HasStdExtD, IsRV32] in
 def : Pat<(load GPCR:$rs1),
           (BuildPairF64Pseudo (LW_CAP GPCR:$rs1),
                               (LW_CAP (CIncOffsetImm GPCR:$rs1, 4)))>;
