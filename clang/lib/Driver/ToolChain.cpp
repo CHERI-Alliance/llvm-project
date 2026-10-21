@@ -110,6 +110,18 @@ ToolChain::ToolChain(const Driver &D, const llvm::Triple &T,
   if (Triple.isRISCV() && tools::riscv::isCheriPurecap(Args, Triple))
     IsCheriPurecap = true;
 
+  // gnu_purecap names the CHERI RISC-V pure-capability ABI; neither -mabi nor
+  // the default ABI of -march (e.g. lp64e for rv64e) can select another one.
+  // Check it here rather than in computeTargetTriple(), which the driver runs
+  // more than once, so that the error is reported once.
+  if (Triple.getEnvironment() == llvm::Triple::GNUPurecap) {
+    if (!Triple.isRISCV())
+      D.Diag(diag::err_target_unknown_triple) << Triple.str();
+    else if (!IsCheriPurecap)
+      D.Diag(diag::err_drv_abi_incompatible_with_triple)
+          << tools::riscv::getRISCVABI(Args, Triple) << Triple.str();
+  }
+
   // FIXME: Should we update triple enviroment to purecap? Or will that break RISCV?
 }
 
