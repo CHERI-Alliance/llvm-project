@@ -797,6 +797,12 @@ static llvm::Triple computeTargetTriple(const Driver &D,
           Target.setArch(llvm::Triple::riscv64);
       }
     }
+
+    // A pure-capability -mabi selects gnu_purecap, as -mabi=n32 selects
+    // gnuabin32 on MIPS.
+    if (Target.getEnvironment() == llvm::Triple::GNU &&
+        tools::riscv::isCheriPurecap(Args, Target))
+      Target.setEnvironment(llvm::Triple::GNUPurecap);
   }
 
   return Target;

@@ -122,7 +122,8 @@ ToolChain::ToolChain(const Driver &D, const llvm::Triple &T,
           << tools::riscv::getRISCVABI(Args, Triple) << Triple.str();
   }
 
-  // FIXME: Should we update triple enviroment to purecap? Or will that break RISCV?
+  // For RISC-V, computeTargetTriple() switches gnu to gnu_purecap for a
+  // pure-capability -mabi. FIXME: Other environments, e.g. musl, keep theirs.
 }
 
 llvm::Expected<std::unique_ptr<llvm::MemoryBuffer>>
