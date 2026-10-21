@@ -6,6 +6,10 @@
 // RUN:   | FileCheck --check-prefix=DEFAULT %s
 // RUN: %clang --target=riscv64-linux-gnu_purecap -mabi=l64pc128d -### -c %s 2>&1 \
 // RUN:   | FileCheck --check-prefix=DEFAULT %s
+// With riscv64-linux-gnu, a pure-capability -mabi selects gnu_purecap and so
+// the default -march, too.
+// RUN: %clang --target=riscv64-linux-gnu -mabi=l64pc128d -### -c %s 2>&1 \
+// RUN:   | FileCheck --check-prefix=DEFAULT %s
 // DEFAULT: "-cc1" "-triple" "riscv64-unknown-linux-gnu_purecap"
 // DEFAULT-SAME: "-target-feature" "+zcheripurecap"
 // DEFAULT-SAME: "-target-feature" "+cap-mode"
@@ -32,6 +36,12 @@
 // RUN:   | FileCheck --check-prefix=AARCH64 %s
 // AARCH64: error: unknown target triple 'aarch64-unknown-linux-gnu_purecap'
 
+// musl keeps its environment.
+// RUN: %clang --target=riscv64-linux-musl -march=rv64imafdc_zcheripurecap \
+// RUN:   -mabi=l64pc128d -### -c %s 2>&1 | FileCheck --check-prefix=MUSL %s
+// MUSL: "-cc1" "-triple" "riscv64-unknown-linux-musl"
+// MUSL-SAME: "-target-abi" "l64pc128d"
+
 // RUN: not %clang --target=riscv64-linux-gnu_purecap -march=rv64gc -### -c %s 2>&1 \
 // RUN:   | FileCheck --check-prefix=NO-CHERI %s
 // NO-CHERI: error: invalid ABI 'l64pc128d', pure capability ABI requires CHERI extension to be specified
@@ -39,6 +49,13 @@
 // Headers, libraries and the loader are those of riscv64-linux-gnu_purecap,
 // never those of riscv64-linux-gnu (lp64d).
 // RUN: %clang -### %s 2>&1 --target=riscv64-linux-gnu_purecap \
+// RUN:     -rtlib=platform --unwindlib=platform \
+// RUN:     --sysroot=%S/Inputs/debian_riscv64_multiarch_tree \
+// RUN:   | FileCheck --check-prefix=PURECAP \
+// RUN:     --implicit-check-not='{{riscv64-linux-gnu[/"]}}' %s
+// With riscv64-linux-gnu, a pure-capability -mabi selects gnu_purecap.
+// RUN: %clang -### %s 2>&1 --target=riscv64-linux-gnu \
+// RUN:     -march=rv64imafdc_zcheripurecap -mabi=l64pc128d \
 // RUN:     -rtlib=platform --unwindlib=platform \
 // RUN:     --sysroot=%S/Inputs/debian_riscv64_multiarch_tree \
 // RUN:   | FileCheck --check-prefix=PURECAP \
@@ -69,6 +86,10 @@
 // compiler-rt is in the per-target runtime directory of gnu_purecap, not in
 // that of riscv64-linux-gnu (lp64d).
 // RUN: %clang --target=riscv64-linux-gnu_purecap -print-runtime-dir \
+// RUN:     -resource-dir=%S/Inputs/riscv64_gnu_purecap_resource_dir 2>&1 \
+// RUN:   | FileCheck --check-prefix=RUNTIME-PURECAP %s
+// RUN: %clang --target=riscv64-linux-gnu -march=rv64imafdc_zcheripurecap \
+// RUN:     -mabi=l64pc128d -print-runtime-dir \
 // RUN:     -resource-dir=%S/Inputs/riscv64_gnu_purecap_resource_dir 2>&1 \
 // RUN:   | FileCheck --check-prefix=RUNTIME-PURECAP %s
 // RUNTIME-PURECAP: lib{{/|\\}}riscv64-unknown-linux-gnu_purecap{{$}}
