@@ -167,6 +167,8 @@ std::string Linux::getMultiarchTriple(const Driver &D,
   case llvm::Triple::riscv64:
     if (IsAndroid)
       return "riscv64-linux-android";
+    if (TargetEnvironment == llvm::Triple::GNUPurecap)
+      return "riscv64-linux-gnu_purecap";
     return "riscv64-linux-gnu";
   case llvm::Triple::sparc:
     return "sparc-linux-gnu";

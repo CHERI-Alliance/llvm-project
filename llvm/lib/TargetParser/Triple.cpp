@@ -348,6 +348,7 @@ StringRef Triple::getEnvironmentTypeName(EnvironmentType Kind) {
   case GNUSF: return "gnusf";
   case GNUX32: return "gnux32";
   case GNUILP32: return "gnu_ilp32";
+  case GNUPurecap: return "gnu_purecap";
   case Itanium: return "itanium";
   case MSVC: return "msvc";
   case MacABI: return "macabi";
@@ -740,6 +741,7 @@ static Triple::EnvironmentType parseEnvironment(StringRef EnvironmentName) {
       .StartsWith("gnusf", Triple::GNUSF)
       .StartsWith("gnux32", Triple::GNUX32)
       .StartsWith("gnu_ilp32", Triple::GNUILP32)
+      .StartsWith("gnu_purecap", Triple::GNUPurecap)
       .StartsWith("code16", Triple::CODE16)
       .StartsWith("gnut64", Triple::GNUT64)
       .StartsWith("gnu", Triple::GNU)

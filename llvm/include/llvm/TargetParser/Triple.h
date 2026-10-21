@@ -260,6 +260,7 @@ public:
     GNUSF,
     GNUX32,
     GNUILP32,
+    GNUPurecap, // glibc with the CHERI pure-capability ABI
     CODE16,
     EABI,
     EABIHF,
@@ -643,7 +644,8 @@ public:
            Env == Triple::GNUEABI || Env == Triple::GNUEABIT64 ||
            Env == Triple::GNUEABIHF || Env == Triple::GNUEABIHFT64 ||
            Env == Triple::GNUF32 || Env == Triple::GNUF64 ||
-           Env == Triple::GNUSF || Env == Triple::GNUX32;
+           Env == Triple::GNUSF || Env == Triple::GNUX32 ||
+           Env == Triple::GNUPurecap;
   }
 
   /// Tests whether the OS is Haiku.

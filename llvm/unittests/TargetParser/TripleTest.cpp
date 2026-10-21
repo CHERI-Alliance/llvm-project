@@ -1382,6 +1382,13 @@ TEST(TripleTest, ParsedIDs) {
   EXPECT_EQ(Triple::Linux, T.getOS());
   EXPECT_EQ(Triple::PAuthTest, T.getEnvironment());
 
+  T = Triple("riscv64-unknown-linux-gnu_purecap");
+  EXPECT_EQ(Triple::riscv64, T.getArch());
+  EXPECT_EQ(Triple::UnknownVendor, T.getVendor());
+  EXPECT_EQ(Triple::Linux, T.getOS());
+  EXPECT_EQ(Triple::GNUPurecap, T.getEnvironment());
+  EXPECT_TRUE(T.isGNUEnvironment());
+
   // Gentoo time64 triples
   T = Triple("i686-pc-linux-gnut64");
   EXPECT_EQ(Triple::x86, T.getArch());
@@ -1698,6 +1705,8 @@ TEST(TripleTest, Normalization) {
             Triple::normalize("wasm32-wasi")); // wasm32-unknown-wasi
   EXPECT_EQ("wasm64-unknown-wasi",
             Triple::normalize("wasm64-wasi")); // wasm64-unknown-wasi
+  EXPECT_EQ("riscv64-unknown-linux-gnu_purecap",
+            Triple::normalize("riscv64-linux-gnu_purecap"));
 }
 
 TEST(TripleTest, MutateNameCHERI) {

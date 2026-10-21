@@ -67,6 +67,20 @@ static bool isCheriPurecapABIName(StringRef ABI) {
       .Default(false);
 }
 
+// Returns the pure-capability ABI with the same XLEN and floating-point
+// calling convention as ABI.
+static StringRef getCheriPurecapABIName(StringRef ABI) {
+  return llvm::StringSwitch<StringRef>(ABI)
+      .Case("ilp32", "il32pc64")
+      .Case("ilp32f", "il32pc64f")
+      .Case("ilp32d", "il32pc64d")
+      .Case("ilp32e", "il32pc64e")
+      .Case("lp64", "l64pc128")
+      .Case("lp64f", "l64pc128f")
+      .Case("lp64d", "l64pc128d")
+      .Default(ABI);
+}
+
 bool riscv::isCheriPurecap(const llvm::opt::ArgList &Args,
                            const llvm::Triple &Triple) {
   return isCheriPurecapABIName(getRISCVABI(Args, Triple));
@@ -215,17 +229,17 @@ void riscv::getRISCVTargetFeatures(const Driver &D, const llvm::Triple &Triple,
   handleTargetFeaturesGroup(D, Triple, Args, Features,
                             options::OPT_m_riscv_Features_Group);
 
-  if (Arg *A = Args.getLastArg(options::OPT_mabi_EQ)) {
-    bool IsPureCapability = isCheriPurecapABIName(A->getValue());
-    if (IsPureCapability) {
-      if (!IsCheri) {
-        D.Diag(diag::err_riscv_invalid_abi)
-            << A->getValue()
-            << "pure capability ABI requires CHERI extension to be specified";
-        return;
-      }
-      Features.push_back("+cap-mode");
+  // The ABI is either given with -mabi or implied by the gnu_purecap
+  // environment.
+  StringRef ABI = getRISCVABI(Args, Triple);
+  if (isCheriPurecapABIName(ABI)) {
+    if (!IsCheri) {
+      D.Diag(diag::err_riscv_invalid_abi)
+          << ABI
+          << "pure capability ABI requires CHERI extension to be specified";
+      return;
     }
+    Features.push_back("+cap-mode");
   }
 }
 
@@ -255,6 +269,14 @@ StringRef riscv::getRISCVABI(const ArgList &Args, const llvm::Triple &Triple) {
   // 1. If `-mabi=` is specified, use it.
   if (const Arg *A = Args.getLastArg(options::OPT_mabi_EQ))
     return A->getValue();
+
+  // The gnu_purecap environment selects the pure-capability variant of the
+  // default from 2. and 3., as gnuabin32 selects n32 on MIPS.
+  if (Triple.getEnvironment() == llvm::Triple::GNUPurecap) {
+    llvm::Triple NonPurecapTriple(Triple);
+    NonPurecapTriple.setEnvironment(llvm::Triple::GNU);
+    return getCheriPurecapABIName(getRISCVABI(Args, NonPurecapTriple));
+  }
 
   // 2. Choose a default based on the target architecture.
   //
@@ -378,7 +400,12 @@ std::string riscv::getRISCVArch(const llvm::opt::ArgList &Args,
   //
   // We deviate from GCC's defaults here:
   // - On `riscv{XLEN}-unknown-elf` we default to `rv{XLEN}imac`
+  // - On `riscv{XLEN}-unknown-linux-gnu_purecap` we add the minimal CHERI
+  //   extension the pure-capability ABI needs: `rv{XLEN}imafdc_zcheripurecap`
   // - On all other OSs we use `rv{XLEN}imafdc` (equivalent to `rv{XLEN}gc`)
+  if (Triple.getEnvironment() == llvm::Triple::GNUPurecap)
+    return Triple.isRISCV32() ? "rv32imafdc_zcheripurecap"
+                              : "rv64imafdc_zcheripurecap";
   if (Triple.isRISCV32()) {
     if (Triple.getOS() == llvm::Triple::UnknownOS)
       return "rv32imac";
