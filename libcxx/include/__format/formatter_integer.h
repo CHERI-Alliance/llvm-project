@@ -73,8 +73,7 @@ struct formatter<__int128_t, _CharT> : public __formatter_integer<_CharT> {};
 #  endif
 #  if __has_feature(capabilities)
 template <__fmt_char_type _CharT>
-struct _LIBCPP_TEMPLATE_VIS formatter<__intcap, _CharT>
-    : public __formatter_integer<_CharT> {};
+struct formatter<__intcap, _CharT> : public __formatter_integer<_CharT> {};
 #  endif
 
 // Unsigned integral types.
@@ -94,8 +93,7 @@ struct formatter<__uint128_t, _CharT> : public __formatter_integer<_CharT> {};
 #  endif
 #  if __has_feature(capabilities)
 template <__fmt_char_type _CharT>
-struct _LIBCPP_TEMPLATE_VIS formatter<unsigned __intcap, _CharT>
-    : public __formatter_integer<_CharT> {};
+struct formatter<unsigned __intcap, _CharT> : public __formatter_integer<_CharT> {};
 #  endif
 
 #  if _LIBCPP_STD_VER >= 23
