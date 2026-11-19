@@ -55,6 +55,10 @@ yeq x1, x2, x3
 ymoder x1, x2
 # CHECK-NEXT: scmode cra, csp, gp # encoding: [0xb3,0x70,0x31,0x0c]
 ymodew x1, x2, x3
+# CHECK-NEXT: modesw.cap # encoding: [0x33,0x10,0x00,0x12]
+ymodeswy
+# CHECK-NEXT: modesw.int # encoding: [0x33,0x10,0x00,0x14]
+ymodeswi
 
 ## Check that ABI register names work as expected
 # CHECK: gcperm ra, csp # encoding: [0xb3,0x00,0x11,0x10]
