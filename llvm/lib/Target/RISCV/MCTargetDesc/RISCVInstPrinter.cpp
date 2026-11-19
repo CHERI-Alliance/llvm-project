@@ -149,9 +149,9 @@ void RISCVInstPrinter::printCheriCSRSystemRegister(const MCInst *MI,
   unsigned Imm = MI->getOperand(OpNo).getImm();
   auto CheriSysReg = RISCVCheriSysReg::lookupCheriSysRegByEncoding(Imm);
   if(CheriSysReg)
-    O << CheriSysReg->Name;
+    markup(O, Markup::Register) << CheriSysReg->Name;
   else 
-    O << Imm;
+    markup(O, Markup::Register) << formatImm(Imm);
 }
 
 void RISCVInstPrinter::printFenceArg(const MCInst *MI, unsigned OpNo,
