@@ -184,43 +184,6 @@ def : InstAlias<"yeq $rd, $cs1, $cs2", (SCEQ GPR:$rd, YGPR:$cs1, YGPR:$cs2), 0>;
 }
 
 //===----------------------------------------------------------------------===//
-// Control-Flow Instructions
-//===----------------------------------------------------------------------===//
-
-let isCall = 1, hasSideEffects = 0, mayLoad = 0, mayStore = 0 in {
-  let Predicates = [IsCapMode, HasZCheriPurecap], DecoderNamespace="CapModeOnly_" in {
-    def JALR_MODE_CAP : RVInstI<0b001, OPC_JALR, (outs GPR:$rd),
-                                (ins GPR:$rs1, immzero:$imm12),
-                                "jalr.mode", "$rd, ${imm12}(${rs1})">,
-                        Sched<[WriteJalr, ReadJalr]>;
-  } // Predicates = [IsCapMode, HasZCheriPurecap, NotHasZCheriHybrid]
-
-  let Predicates = [NotCapMode, HasZCheriHybrid] in {
-    def JALR_MODE_LEG : RVInstI<0b001, OPC_JALR, (outs GPCR:$rd),
-                                (ins GPCR:$rs1, immzero:$imm12),
-                                "jalr.mode", "$rd, ${imm12}(${rs1})">,
-                        Sched<[WriteJalr, ReadJalr]>;
-
-  } // Predicates = [NotCapMode, HasZCheriHybrid]
-} // isCall, hasSideEffects, mayLoad, mayStore
-
-let Predicates = [IsCapMode, HasZCheriPurecap] in {
-  def : InstAlias<"jalr.mode $rd, $rs1"            , (JALR_MODE_CAP GPR:$rd, GPR:$rs1, 0             ), 2>;
-  def : InstAlias<"jalr.mode $rs1"                 , (JALR_MODE_CAP X1     , GPR:$rs1, 0             ), 2>;
-  def : InstAlias<"jr.mode $rs1"                   , (JALR_MODE_CAP X0     , GPR:$rs1, 0             ), 2>;
-  def : InstAlias<"ret.mode"                  , (JALR_MODE_CAP X0     , X1      , 0             ), 2>;
-} // Predicates = [IsCapMode, HasZCheriPurecap]
-
-let Predicates = [NotCapMode, HasZCheriHybrid] in {
-  def : InstAlias<"jalr $rd, ${imm12}(${rs1})", (JALR_MODE_LEG GPCR:$rd, GPCR:$rs1, immzero:$imm12), 2>;
-  def : InstAlias<"jalr $rd, $rs1"            , (JALR_MODE_LEG GPCR:$rd, GPCR:$rs1, 0             ), 2>;
-  def : InstAlias<"jalr $rs1"                 , (JALR_MODE_LEG C1      , GPCR:$rs1, 0             ), 2>;
-  def : InstAlias<"jr $rs1"                   , (JALR_MODE_LEG C0      , GPCR:$rs1, 0             ), 2>;
-  def : InstAlias<"ret.mode"                  , (JALR_MODE_LEG C0      , C1       , 0             ), 2>;
-} // Predicates = [NotCapMode, HasZCheriHybrid]
-
-
-//===----------------------------------------------------------------------===//
 // Special Capabilty Register Access Instructions
 //===----------------------------------------------------------------------===//
 
