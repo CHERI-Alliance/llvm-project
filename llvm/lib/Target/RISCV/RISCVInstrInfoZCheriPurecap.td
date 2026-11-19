@@ -471,7 +471,7 @@ def : PatGpcrGpcr<riscv_cap_equal_exact, SCEQ, XLenVT>;
 
 /// Special Capability Register Access Instructions
 
-let Predicates = [HasZCheriPurecap, HasZCheriHybrid] in
+let Predicates = [HasZCheriHybrid] in
 def : Pat<(int_cheri_ddc_get), (CHERI_CSRRC CSR_DDC.Encoding, (XLenVT X0))>;
 
 
