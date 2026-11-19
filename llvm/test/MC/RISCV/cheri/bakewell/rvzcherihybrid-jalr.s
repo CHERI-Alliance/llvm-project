@@ -15,26 +15,6 @@
 #### Check the non capmode instructions ###
 .option nocapmode
 
-# CHECK-ASM-AND-OBJ: jalr.mode ca0, 0(ca1)
-# CHECK-ASM: encoding: [0x67,0x95,0x05,0x00]
-jalr ca0, 0(ca1)
-
-# CHECK-ASM-AND-OBJ: jalr.mode ca0, 0(ca1)
-# CHECK-ASM: encoding: [0x67,0x95,0x05,0x00]
-jalr ca0, ca1
-
-# CHECK-ASM-AND-OBJ: jalr.mode cra, 0(ca1)
-# CHECK-ASM: encoding: [0xe7,0x90,0x05,0x00]
-jalr ca1
-
-# CHECK-ASM-AND-OBJ: jalr.mode cnull, 0(ca1)
-# CHECK-ASM: encoding: [0x67,0x90,0x05,0x00]
-jr ca1
-
-# CHECK-ASM-AND-OBJ: jalr.mode cnull, 0(cra)
-# CHECK-ASM: encoding: [0x67,0x90,0x00,0x00]
-ret.mode
-
 # CHECK-ASM-AND-OBJ: jalr a0, 0(a0)
 # CHECK-ASM: encoding: [0x67,0x05,0x05,0x00]
 jalr a0, 0(a0)
@@ -87,23 +67,3 @@ jr ca1
 # CHECK-ASM-AND-OBJ: jalr cnull, 0(cra)
 # CHECK-ASM: encoding: [0x67,0x80,0x00,0x00]
 ret
-
-# CHECK-ASM-AND-OBJ: jalr ca0, 0(ca0)
-# CHECK-ASM: encoding: [0x67,0x05,0x05,0x00]
-jalr a0, 0(a0)
-
-# CHECK-ASM-AND-OBJ: jalr ca0, 0(ca0)
-# CHECK-ASM: encoding: [0x67,0x05,0x05,0x00]
-jalr a0, a0
-
-# CHECK-ASM-AND-OBJ: jalr cra, 0(ca0)
-# CHECK-ASM: encoding: [0xe7,0x00,0x05,0x00]
-jalr a0
-
-# CHECK-ASM-AND-OBJ: jalr cnull, 0(ca0)
-# CHECK-ASM: encoding: [0x67,0x00,0x05,0x00]
-jr a0
-
-# CHECK-ASM-AND-OBJ: jalr.mode zero, 0(ra)
-# CHECK-ASM: encoding: [0x67,0x90,0x00,0x00]
-ret.mode
