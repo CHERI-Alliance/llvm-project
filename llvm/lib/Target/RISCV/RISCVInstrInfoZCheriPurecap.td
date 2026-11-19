@@ -454,7 +454,6 @@ def : PatGpcrGpr<int_cheri_cap_flags_set, SCMODE>;
 let Predicates = [IsPureCapABI, HasZCheriPurecap] in {
 def : Pat<(inttoptr (XLenVT GPR:$rs2)), (CADD C0, GPR:$rs2)>;
 def : Pat<(inttoptr simm12:$imm12), (CADDI C0, simm12:$imm12)>;
-def : Pat<(XLenVT (ptrtoint GPCR:$rs1)), (PseudoCGetAddr GPCR:$rs1)>;
 }
 
 let Predicates = [HasZCheriPurecap] in {
