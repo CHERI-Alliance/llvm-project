@@ -239,10 +239,10 @@ def : InstAlias<"csrr $cd, $csr",
                 (CHERI_CSRRS GPCR: $cd, cheri_csr_sysreg:$csr,           X0)>;
 def : InstAlias<"csrw $csr, $cs",
                 (CHERI_CSRRW        C0, cheri_csr_sysreg:$csr,     GPCR:$cs)>;
-def : InstAlias<"csrs $csr, $cs",
-                (CHERI_CSRRS        C0, cheri_csr_sysreg:$csr,      GPR:$cs)>;
-def : InstAlias<"csrc $csr, $cs",
-                (CHERI_CSRRC        C0, cheri_csr_sysreg:$csr,      GPR:$cs)>;
+def : InstAlias<"csrs $csr, $rs",
+                (CHERI_CSRRS        C0, cheri_csr_sysreg:$csr,      GPR:$rs)>;
+def : InstAlias<"csrc $csr, $rs",
+                (CHERI_CSRRC        C0, cheri_csr_sysreg:$csr,      GPR:$rs)>;
 
 def : InstAlias<"csrwi $csr, $imm",
                 (CHERI_CSRRWI       C0, cheri_csr_sysreg:$csr,   uimm5:$imm)>;
