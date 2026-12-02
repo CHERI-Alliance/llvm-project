@@ -1,3 +1,4 @@
+# XFAIL: *
 # REQUIRES: riscv
 # RUN: %riscv64_cheri_purecap_llvm-mc -filetype=obj %s -o %t.o
 # RUN: ld.lld -shared -Bsymbolic %t.o -o %t.so

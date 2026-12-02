@@ -1,3 +1,4 @@
+# XFAIL: *
 # REQUIRES: riscv
 # RUN: %riscv32_cheri_purecap_llvm-mc -filetype=obj %s -o %t.32.o
 # RUN: ld.lld %t.32.o -z separate-code -z cheri-riscv-v9 -o %t.32

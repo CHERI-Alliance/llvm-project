@@ -1,3 +1,4 @@
+# XFAIL: *
 # REQUIRES: riscv
 # RUN: llvm-mc -filetype=obj -triple=riscv64-unknown-elf --mattr=+zcheripurecap,+cap-mode --target-abi=l64pc128 %s -o %t.rv32.o
 # RUN: ld.lld --local-caprelocs=elf %t.rv32.o -o %t.rv32

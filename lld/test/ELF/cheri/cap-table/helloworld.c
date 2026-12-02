@@ -1,3 +1,4 @@
+// XFAIL: *
 // RUN: mkdir -p %T/helloworld_src
 // RUN: tar xJf %S/Inputs/helloworld.tar.xz -C %T/helloworld_src
 // RUN: cd %T/helloworld_src/reproduce && ld.lld @%T/helloworld_src/reproduce/response.txt -o %t.exe

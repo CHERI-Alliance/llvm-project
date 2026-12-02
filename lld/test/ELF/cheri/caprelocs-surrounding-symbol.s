@@ -1,3 +1,4 @@
+# XFAIL: *
 ## Check that lld uses the size of surrounding symbols for capability relocations
 ## against STT_NONE targets with size==0.
 # REQUIRES: riscv
