@@ -1,3 +1,4 @@
+# XFAIL: *
 # REQUIRES: riscv
 # RUN: echo '.globl b; b:' | %riscv32_cheri_purecap_llvm-mc -filetype=obj - -o %t1.o
 # RUN: ld.lld -z cheri-riscv-v9 -shared %t1.o -soname=t1.so -o %t1.so

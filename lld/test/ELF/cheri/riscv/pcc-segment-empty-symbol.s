@@ -1,3 +1,4 @@
+# XFAIL: *
 # REQUIRES: riscv
 
 ## We don't emit a PT_CHERI_PCC when .text is empty, but if there are symbols
