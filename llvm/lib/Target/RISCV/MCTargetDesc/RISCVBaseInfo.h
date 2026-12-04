@@ -515,9 +515,8 @@ struct CheriSysReg {
   unsigned Encoding;
 };
 
-#define GET_CheriSysRegsList_DECL
+#define GET_ZCheriSysRegsList_DECL
 #include "RISCVGenSearchableTables.inc"
-#undef GET_CheriSysRegsList_DECL
 } // end namespace RISCVCheriSysReg
 
 namespace RISCVInsnOpcode {
