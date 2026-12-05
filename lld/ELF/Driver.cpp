@@ -1518,6 +1518,8 @@ static void readConfigs(Ctx &ctx, opt::InputArgList &args) {
   ctx.arg.whyExtract = args.getLastArgValue(OPT_why_extract);
   ctx.arg.zCapTableDebug = getZFlag(args, "captabledebug", "nocaptabledebug", false);
   ctx.arg.zCheriRiscvV9 = hasZOption(args, "cheri-riscv-v9");
+  ctx.arg.zCheriForceNoPccSegment =
+      hasZOption(args, "cheri-force-no-pcc-segment");
   ctx.arg.zCombreloc = getZFlag(args, "combreloc", "nocombreloc", true);
   ctx.arg.zCopyreloc = getZFlag(args, "copyreloc", "nocopyreloc", true);
   ctx.arg.zForceBti = hasZOption(args, "force-bti");
