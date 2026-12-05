@@ -2256,9 +2256,14 @@ ParseStatus RISCVAsmParser::parseCSRSystemRegister(OperandVector &Operands) {
     if (auto *CE = dyn_cast<MCConstantExpr>(E)) {
       int64_t Imm = CE->getValue();
       if (isUInt<12>(Imm)) {
-        auto CheriSysReg = RISCVCheriSysReg::lookupCheriSysRegByEncoding(Imm);
-        if (CheriSysReg && STI->hasFeature(RISCV::FeatureCapMode)) {
-          return RISCVOperand::createCheriSysReg(CheriSysReg->Name, S, Imm);
+        if (STI->hasFeature(RISCV::FeatureCapMode)) {
+          const RISCVCheriSysReg::CheriSysReg *Reg;
+          if (STI->hasFeature(RISCV::FeatureStdExtZCheriPureCap))
+            Reg = RISCVCheriSysReg::lookupZCheriSysRegByEncoding(Imm);
+          else
+            Reg = nullptr;
+          if (Reg)
+            return RISCVOperand::createCheriSysReg(Reg->Name, S, Imm);
         }
         auto Range = RISCVSysReg::lookupSysRegByEncoding(Imm);
         // Accept an immediate representing a named Sys Reg if it satisfies the
@@ -2302,11 +2307,20 @@ ParseStatus RISCVAsmParser::parseCSRSystemRegister(OperandVector &Operands) {
     if (getParser().parseIdentifier(Identifier))
       return ParseStatus::Failure;
 
-    const auto *CheriSysReg = RISCVCheriSysReg::lookupCheriSysRegByName(Identifier);
+    const RISCVCheriSysReg::CheriSysReg *CheriSysReg;
+    if (STI->hasFeature(RISCV::FeatureStdExtZCheriPureCap)) {
+      CheriSysReg = RISCVCheriSysReg::lookupZCheriSysRegByName(Identifier);
+      if (!CheriSysReg)
+        CheriSysReg =
+            RISCVCheriSysReg::lookupZCheriAliasSysRegByName(Identifier);
+    } else
+      CheriSysReg = nullptr;
     if (CheriSysReg) {
-      Operands.push_back(RISCVOperand::createCheriSysReg(
-          Identifier, S, CheriSysReg->Encoding));
-      return ParseStatus::Success;
+      if (!CheriSysReg->IsExt || STI->hasFeature(RISCV::FeatureCapMode)) {
+        Operands.push_back(RISCVOperand::createCheriSysReg(
+            Identifier, S, CheriSysReg->Encoding));
+        return ParseStatus::Success;
+      }
     }
 
     const auto *SysReg = RISCVSysReg::lookupSysRegByName(Identifier);
