@@ -1122,7 +1122,9 @@ uint64_t getCapMetaBits(Ctx &ctx, int64_t a, const Symbol &sym,
 
 // CHERI-MIPS using the PLT and fndesc ABIs uses a different mechanism for
 // determining the bounds of PCC.
-bool needsCheriPccSegment(Ctx &ctx) { return !isCheriMipsTrampolineAbi(ctx); }
+bool needsCheriPccSegment(Ctx &ctx) {
+  return !isCheriMipsTrampolineAbi(ctx) && !ctx.arg.zCheriForceNoPccSegment;
+}
 
 // Determine the required alignment for a single PT_CHERI_PCC segment.  Apply
 // the alignment to the first OutputSection and adjust the length of the padding

@@ -367,6 +367,7 @@ struct Config {
   // -z captabledebug: add additional symbols $captable_load_<symbols> before
   // each captable clc instruction that indicates which symbol should be loaded
   bool zCapTableDebug;
+  bool zCheriForceNoPccSegment;
   bool zCheriRiscvV9;
   bool zCombreloc;
   bool zCopyreloc;
