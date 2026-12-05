@@ -595,7 +595,36 @@ void RISCVPassConfig::addPreEmitPass() {
     addPass(createMachineCopyPropagationPass(true));
   addPass(&BranchRelaxationPassID);
   addPass(createRISCVMakeCompressibleOptPass());
+#if 0
+  // XXX: Miscompiles:
+  //
+  //   void foo(long, long);
+  //   void bar(void *p) {
+  //     foo((long)p, (long)p);
+  //   }
+  //
+  // as:
+  //
+  //    mv      a0, a0
+  //    cmv     ca1, ca0
+  //    tail    foo
+  //
+  // which incorrectly exposes capabilities despite explicit metadata
+  // stripping. See PseudoCGetAddr and the CheriGetAddressElim pass which
+  // carefully and conservatively ensure this does not happen, and whose
+  // semantics must be preserved.
+  //
+  // XXX: Assertion failures reachable for hybrid ABIs; ADDI can have an
+  // operand that isn't a constant immediate, e.g. %pcrel_lo in:
+  //
+  //   void foo(long);
+  //   void bar(void) {
+  //     foo((long)&foo);
+  //   }
+  //
+  // Disable until sound.
   addPass(createRISCVCheriCMVOptPass());
+#endif
 }
 
 void RISCVPassConfig::addPreEmitPass2() {
