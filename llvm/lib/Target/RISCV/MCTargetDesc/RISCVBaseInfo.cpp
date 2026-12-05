@@ -37,6 +37,7 @@ namespace RISCVSpecialCapReg {
 
 namespace RISCVCheriSysReg {
 #define GET_ZCheriSysRegsList_IMPL
+#define GET_ZCheriAliasSysRegsList_IMPL
 #include "RISCVGenSearchableTables.inc"
 } // namespace RISCVCheriSysReg
 

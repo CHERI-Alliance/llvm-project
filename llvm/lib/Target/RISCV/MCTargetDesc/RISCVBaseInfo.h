@@ -513,9 +513,11 @@ namespace RISCVCheriSysReg {
 struct CheriSysReg {
   const char *Name;
   unsigned Encoding;
+  bool IsExt;
 };
 
 #define GET_ZCheriSysRegsList_DECL
+#define GET_ZCheriAliasSysRegsList_DECL
 #include "RISCVGenSearchableTables.inc"
 } // end namespace RISCVCheriSysReg
 

@@ -19,20 +19,33 @@
 class CheriSysReg<string name, bits<12> op> {
   string Name = name;
   bits<12> Encoding = op;
+  bit isExt = 0;
+  bit isZcheri = 1;
+  bit isZcheriAlias = 0;
 }
 
 class ZCheriSysReg<string name, bits<12> op>
     : CheriSysReg<name, op>;
 
-multiclass CheriExtSysReg<string name, bits<12> op> {
-  def C  : ZCheriSysReg<!strconcat(name, "c"), op>;
+class ZCheriAliasSysReg<string name, bits<12> op>
+    : CheriSysReg<name, op> {
+  let isZcheri = 0;
+  let isZcheriAlias = 1;
 }
 
-multiclass CheriSysRegsList {
+multiclass CheriExtSysReg<string name, bits<12> op> {
+  let isExt = 1 in {
+    def C  : ZCheriSysReg<!strconcat(name, "c"), op>;
+    def CY : ZCheriAliasSysReg<name, op>;
+  }
+}
+
+multiclass CheriSysRegsList<string kind> {
   def NAME # SysRegsList : GenericTable {
     let FilterClass = "CheriSysReg";
+    let FilterClassField = "is" # kind;
     let Fields = [
-      "Name", "Encoding"
+      "Name", "Encoding", "isExt"
     ];
 
     let PrimaryKey = [ "Encoding" ];
@@ -45,7 +58,8 @@ multiclass CheriSysRegsList {
   }
 }
 
-defm ZCheri : CheriSysRegsList;
+defm ZCheri : CheriSysRegsList<"Zcheri">;
+defm ZCheriAlias : CheriSysRegsList<"ZcheriAlias">;
 
 //===----------------------------------------------------------------------===//
 // Debug-mode Cheri CSRs
@@ -54,6 +68,7 @@ defm : CheriExtSysReg<"dpc", 0x7b1>;
 defm : CheriExtSysReg<"dscratch0", 0x7b2>;
 defm : CheriExtSysReg<"dscratch1", 0x7b3>;
 def : ZCheriSysReg<"dinfc", 0x7bd>;
+def : ZCheriAliasSysReg<"drootc", 0x7bd>;
 
 //===----------------------------------------------------------------------===//
 // Machine-mode Cheri CSRs
