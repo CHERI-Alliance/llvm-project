@@ -1,4 +1,3 @@
-# XFAIL: *
 # REQUIRES: mips
 # We should not be adding this symbol for MIPS output
 # RUN: llvm-mc -position-independent -filetype=obj -triple=mips64-none-freebsd %s -o %t-mips.o

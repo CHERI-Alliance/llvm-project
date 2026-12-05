@@ -1,4 +1,3 @@
-# XFAIL: *
 # REQUIRES: riscv
 
 ## Ensure that we allow would-be-relro sections to be included in PCC bounds

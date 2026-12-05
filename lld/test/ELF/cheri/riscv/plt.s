@@ -1,4 +1,3 @@
-# XFAIL: *
 # REQUIRES: riscv
 # RUN: echo '.globl bar, weak; .type bar,@function; .type weak,@function; bar: weak:' > %t1.s
 

@@ -1,4 +1,3 @@
-# XFAIL: *
 # REQUIRES: riscv
 # RUN: split-file %s %t
 

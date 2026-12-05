@@ -1,4 +1,3 @@
-; XFAIL: *
 ; REQUIRES: mips, riscv
 ; RUN: split-file %s %t
 ; RUN: %cheri_purecap_llc --relocation-model=pic < %t/input.ll -filetype=obj -o %t/mips.o

@@ -1,4 +1,3 @@
-# XFAIL: *
 # RUN: %cheri128_purecap_llvm-mc -filetype=obj %s -o %t.o
 # RUN: ld.lld -z now -shared -o %t %t.o -local-caprelocs=legacy
 # RUN: llvm-readobj -r %t | FileCheck %s --check-prefix ELF-PREEMPTIBLE-LEGACY-LOCAL-ELF-RELOCS
