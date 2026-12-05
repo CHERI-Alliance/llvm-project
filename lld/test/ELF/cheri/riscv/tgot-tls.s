@@ -1,4 +1,3 @@
-# XFAIL: *
 # REQUIRES: riscv
 # RUN: echo '.tbss; .globl evar; evar: .zero 4' > %t.s
 

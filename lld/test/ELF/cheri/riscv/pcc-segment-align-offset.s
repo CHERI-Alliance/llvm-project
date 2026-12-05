@@ -1,4 +1,3 @@
-# XFAIL: *
 # REQUIRES: riscv
 
 ## If PCC's representable alignment will exceed page alignment, ensure that the
