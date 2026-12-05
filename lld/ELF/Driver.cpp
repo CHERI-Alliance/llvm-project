@@ -1641,6 +1641,8 @@ static void readConfigs(Ctx &ctx, opt::InputArgList &args) {
   ctx.arg.whyExtract = args.getLastArgValue(OPT_why_extract);
   ctx.arg.zCapTableDebug = getZFlag(args, "captabledebug", "nocaptabledebug", false);
   ctx.arg.zCheriRiscvV9 = hasZOption(args, "cheri-riscv-v9");
+  ctx.arg.zCheriForceNoPccSegment =
+      hasZOption(args, "cheri-force-no-pcc-segment");
   for (opt::Arg *arg : args.filtered(OPT_why_live)) {
     StringRef value(arg->getValue());
     if (Expected<GlobPattern> pat = GlobPattern::create(arg->getValue())) {
