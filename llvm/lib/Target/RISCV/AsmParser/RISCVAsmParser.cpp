@@ -2308,12 +2308,15 @@ ParseStatus RISCVAsmParser::parseCSRSystemRegister(OperandVector &Operands) {
       return ParseStatus::Failure;
 
     const RISCVCheriSysReg::CheriSysReg *CheriSysReg;
-    if (STI->hasFeature(RISCV::FeatureStdExtZCheriPureCap))
+    if (STI->hasFeature(RISCV::FeatureStdExtZCheriPureCap)) {
       CheriSysReg = RISCVCheriSysReg::lookupZCheriSysRegByName(Identifier);
-    else
+      if (!CheriSysReg)
+        CheriSysReg =
+            RISCVCheriSysReg::lookupZCheriAliasSysRegByName(Identifier);
+    } else
       CheriSysReg = nullptr;
     if (CheriSysReg) {
-      if (STI->hasFeature(RISCV::FeatureCapMode)) {
+      if (!CheriSysReg->IsExt || STI->hasFeature(RISCV::FeatureCapMode)) {
         Operands.push_back(RISCVOperand::createCheriSysReg(
             Identifier, S, CheriSysReg->Encoding));
         return ParseStatus::Success;
