@@ -1458,7 +1458,7 @@ def : InstAlias<"c.cj $offset", (C_J simm12_lsb0:$offset), 0>;
 // Pseudo-instructions and codegen patterns
 //===----------------------------------------------------------------------===//
 
-let Predicates = [HasZCheriPurecapOrCheri, IsCapMode] in {
+let Predicates = [HasYOrZCheriPurecapOrCheri, IsCapMode] in {
 let hasSideEffects = 0, mayLoad = 0, mayStore = 0, isCodeGenOnly = 0,
     isAsmParserOnly = 1, Size = 8 in
 def PseudoCLLC : Pseudo<(outs GPCR:$dst), (ins bare_symbol:$src), [],
@@ -1534,7 +1534,7 @@ def : Pat<(riscv_load_tgot GPCR:$base, tglobaltlsaddr:$lo),
           (CLC_128 GPCR:$base, tglobaltlsaddr:$lo)>;
 }
 
-let Predicates = [HasZCheriPurecapOrCheri, HasStdExtD, IsRV32] in {
+let Predicates = [HasYOrZCheriPurecapOrCheri, HasStdExtD, IsRV32] in {
 
 // Stores an FPR via splitting to two GPRs.
 let hasSideEffects = 0, mayLoad = 0, mayStore = 1,
@@ -1552,7 +1552,7 @@ def CheriSplitStoreF64Pseudo
     : Pseudo<(outs GPR:$tmplo, GPR:$tmphi, GPCR:$tmpdst),
              (ins FPR64:$src, GPCR:$dst), []>;
 
-} // Predicates = [HasZCheriPurecapOrCheri, HasStdExtD, IsRV32]
+} // Predicates = [HasYOrZCheriPurecapOrCheri, HasStdExtD, IsRV32]
 
 class PatGpcr<SDPatternOperator OpNode, RVInstCheriSrcDst Inst, ValueType RetVt=XLenVT>
     : Pat<(RetVt (OpNode GPCR:$rs1)), (Inst GPCR:$rs1)>;
@@ -1583,7 +1583,7 @@ def : PatGpcr<riscv_cap_tag_get, CGetTag>;
 def : PatGpcr<riscv_cap_sealed_get, CGetSealed>;
 def : PatGpcr<int_cheri_cap_offset_get, CGetOffset>;
 def : PatGpcr<int_cheri_cap_flags_get, CGetFlags>;
-def : Pat<(XLenVT (int_cheri_cap_address_get GPCR:$cs1)), (PseudoCGetAddr GPCR:$cs1)>{ let Predicates = [HasZCheriPurecapOrCheri]; }
+def : Pat<(XLenVT (int_cheri_cap_address_get GPCR:$cs1)), (PseudoCGetAddr GPCR:$cs1)>{ let Predicates = [HasYOrZCheriPurecapOrCheri]; }
 def : PatGpcr<int_cheri_cap_high_get, CGetHigh>;
 }
 
@@ -1630,7 +1630,7 @@ def : Pat<(XLenVT (int_cheri_cap_diff GPCR:$cs1, GPCR:$cs2)),
           (SUB (XLenVT (EXTRACT_SUBREG GPCR:$cs1, sub_cap_addr)),
                (XLenVT (EXTRACT_SUBREG GPCR:$cs2, sub_cap_addr)))>;
 
-let Predicates = [IsPureCapABI, NotHasZCheriPurecap] in {
+let Predicates = [IsPureCapABI, NotHasZCheriPurecap, NoStdExtY] in {
 def : Pat<(inttoptr (XLenVT GPR:$rs2)), (CIncOffset C0, GPR:$rs2)>;
 def : Pat<(inttoptr simm12:$imm12), (CIncOffsetImm C0, simm12:$imm12)>;
 }
@@ -1761,10 +1761,10 @@ def : PatGpcrGpcr<riscv_cap_equal_exact, CSEQX, XLenVT>;
 
 let Predicates = [HasCheri] in
 def : Pat<(int_cheri_ddc_get), (CSpecialRW SCR_DDC.Encoding, C0)>;
-let Predicates = [HasZCheriPurecapOrCheri, IsPureCapABI] in
+let Predicates = [HasYOrZCheriPurecapOrCheri, IsPureCapABI] in
 def : Pat<(int_cheri_stack_cap_get), (CLenVT (COPY C2))>;
 
-let Predicates = [HasZCheriPurecapOrCheri, IsCapMode] in
+let Predicates = [HasYOrZCheriPurecapOrCheri, IsCapMode] in
 def : Pat<(int_cheri_pcc_get), (AUIPCC 0)>;
 
 let Predicates = [HasCheri, NotCapMode] in
@@ -1971,7 +1971,7 @@ def : StPat<atomic_store_cap, SC_128, GPCR, c128>;
 defm : AMOCapPat<"128", "atomic_swap_cap", "AMOSWAP_C">;
 } // Predicates = [HasCheri, HasStdExtA, IsRV64, NotCapMode]
 
-let Predicates = [HasZCheriPurecapOrCheri, HasStdExtA] in {
+let Predicates = [HasYOrZCheriPurecapOrCheri, HasStdExtA] in {
 def PseudoAtomicLoadAddCap : PseudoAMO<GPCR> { let Size = 16; }
 def PseudoAtomicLoadSubCap : PseudoAMO<GPCR> { let Size = 20; }
 def PseudoAtomicLoadAndCap : PseudoAMO<GPCR> { let Size = 20; }
@@ -1983,9 +1983,9 @@ def PseudoAtomicLoadUMaxCap : PseudoAMO<GPCR> { let Size = 24; }
 def PseudoAtomicLoadUMinCap : PseudoAMO<GPCR> { let Size = 24; }
 def PseudoAtomicLoadNandCap : PseudoAMO<GPCR> { let Size = 24; }
 def PseudoCmpXchgCap : PseudoCmpXchg<GPCR> { let Size = 16; }
-} // Predicates = [HasZCheriPurecapOrCheri, HasStdExtA]f
+} // Predicates = [HasYOrZCheriPurecapOrCheri, HasStdExtA]f
 
-let Predicates = [HasZCheriPurecapOrCheri, HasStdExtA, NotCapMode] in {
+let Predicates = [HasYOrZCheriPurecapOrCheri, HasStdExtA, NotCapMode] in {
 defm : PseudoAMOPat<"atomic_load_add_cap", PseudoAtomicLoadAddCap, GPCR>;
 defm : PseudoAMOPat<"atomic_load_sub_cap", PseudoAtomicLoadSubCap, GPCR>;
 defm : PseudoAMOPat<"atomic_load_and_cap", PseudoAtomicLoadAndCap, GPCR>;
@@ -1997,7 +1997,7 @@ defm : PseudoAMOPat<"atomic_load_umax_cap", PseudoAtomicLoadUMaxCap, GPCR>;
 defm : PseudoAMOPat<"atomic_load_umin_cap", PseudoAtomicLoadUMinCap, GPCR>;
 defm : PseudoAMOPat<"atomic_load_nand_cap", PseudoAtomicLoadNandCap, GPCR>;
 defm : PseudoCmpXchgPat<"atomic_cmp_swap_cap", PseudoCmpXchgCap, CLenVT, GPCR>;
-} // Predicates = [HasZCheriPurecapOrCheri, HasStdExtA, NotCapMode]
+} // Predicates = [HasYOrZCheriPurecapOrCheri, HasStdExtA, NotCapMode]
 
 /// Capability Mode Instructions
 
@@ -2102,7 +2102,7 @@ multiclass CheriAMOCapPat<string CLenStr, string AtomicOp, string BaseInst> {
                     !cast<RVInst>(BaseInst#"_AQ_RL"#optUnderScore#CLenStr), CLenVT>;
 }
 
-let Predicates = [HasZCheriPurecapOrCheri, HasStdExtA] in {
+let Predicates = [HasYOrZCheriPurecapOrCheri, HasStdExtA] in {
 def PseudoCheriAtomicSwap8 : PseudoCheriAMO { let Size = 16; }
 def PseudoCheriAtomicLoadAdd8 : PseudoCheriAMO { let Size = 16; }
 def PseudoCheriAtomicLoadSub8 : PseudoCheriAMO { let Size = 16; }
@@ -2143,16 +2143,16 @@ def PseudoCheriAtomicLoadUMaxCap : PseudoCheriAMO<GPCR> { let Size = 24; }
 def PseudoCheriAtomicLoadUMinCap : PseudoCheriAMO<GPCR> { let Size = 24; }
 def PseudoCheriAtomicLoadNandCap : PseudoCheriAMO<GPCR> { let Size = 24; }
 def PseudoCheriCmpXchgCap : PseudoCheriCmpXchg<GPCR> { let Size = 16; }
-} // Predicates = [HasZCheriPurecapOrCheri, HasStdExtA]
+} // Predicates = [HasYOrZCheriPurecapOrCheri, HasStdExtA]
 
-let Predicates = [HasZCheriPurecapOrCheri, HasStdExtA, IsRV64] in {
+let Predicates = [HasYOrZCheriPurecapOrCheri, HasStdExtA, IsRV64] in {
 def PseudoCheriAtomicLoadNand64 : PseudoCheriAMO { let Size = 20; }
 def PseudoCheriCmpXchg64 : PseudoCheriCmpXchg { let Size = 16; }
-} // Predicates = [HasZCheriPurecapOrCheri, HasStdExtA, IsRV64]
+} // Predicates = [HasYOrZCheriPurecapOrCheri, HasStdExtA, IsRV64]
 
 /// 'I' (Integer) base
 
-let Predicates = [HasZCheriPurecapOrCheri, IsCapMode, IsPureCapABI] in {
+let Predicates = [HasYOrZCheriPurecapOrCheri, IsCapMode, IsPureCapABI] in {
 let isBarrier = 1, isBranch = 1, isTerminator = 1 in
 def PseudoCBR : Pseudo<(outs), (ins simm21_lsb0_jal:$imm20), [(br bb:$imm20)]>,
                 PseudoInstExpansion<(CJAL C0, simm21_lsb0_jal:$imm20)>;
@@ -2165,7 +2165,7 @@ def PseudoCBRIND : Pseudo<(outs), (ins GPCR:$rs1, simm12:$imm12), []>,
 def : Pat<(brind GPCR:$rs1), (PseudoCBRIND GPCR:$rs1, 0)>;
 def : Pat<(brind (cptradd GPCR:$rs1, simm12:$imm12)),
           (PseudoCBRIND GPCR:$rs1, simm12:$imm12)>;
-} // Predicates = [HasZCheriPurecapOrCheri, IsCapMode, IsPureCapABI]
+} // Predicates = [HasYOrZCheriPurecapOrCheri, IsCapMode, IsPureCapABI]
 
 let Predicates = [HasYOrZCheriPurecapOrCheri, IsCapMode],
     isCall = 1, isBarrier = 1, isCodeGenOnly = 0, hasSideEffects = 0,
@@ -2189,20 +2189,20 @@ def : InstAlias<"ccall $func",
                   (PseudoCCALL cap_call_symbol:$func),
                   0>;
 
-let Predicates = [HasZCheriPurecapOrCheri, IsCapMode, IsPureCapABI] in {
+let Predicates = [HasYOrZCheriPurecapOrCheri, IsCapMode, IsPureCapABI] in {
 def : Pat<(riscv_cap_call tglobaladdr:$func),
           (PseudoCCALL tglobaladdr:$func)>;
 def : Pat<(riscv_cap_call texternalsym:$func),
           (PseudoCCALL texternalsym:$func)>;
-} // Predicates = [HasZCheriPurecapOrCheri, IsCapMode, IsPureCapABI]
+} // Predicates = [HasYOrZCheriPurecapOrCheri, IsCapMode, IsPureCapABI]
 
-let Predicates = [HasZCheriPurecapOrCheri, IsCapMode, IsPureCapABI],
+let Predicates = [HasYOrZCheriPurecapOrCheri, IsCapMode, IsPureCapABI],
     isCall = 1, Defs = [C1] in
 def PseudoCCALLIndirect : Pseudo<(outs), (ins GPCR:$rs1),
                                  [(riscv_cap_call GPCR:$rs1)]>,
                           PseudoInstExpansion<(CJALR C1, GPCR:$rs1, 0)>;
 
-let Predicates = [HasZCheriPurecapOrCheri, IsCapMode, IsPureCapABI],
+let Predicates = [HasYOrZCheriPurecapOrCheri, IsCapMode, IsPureCapABI],
     isBarrier = 1, isReturn = 1, isTerminator = 1 in
 def PseudoCRET : Pseudo<(outs), (ins), [(riscv_ret_glue)]>,
                  PseudoInstExpansion<(CJALR C0, C1, 0)>;
@@ -2218,18 +2218,18 @@ def : InstAlias<"ctail $dst",
                   (PseudoCTAIL cap_call_symbol:$dst),
                   0>, Requires<[HasCheri]>;
 
-let Predicates = [HasZCheriPurecapOrCheri, IsCapMode, IsPureCapABI],
+let Predicates = [HasYOrZCheriPurecapOrCheri, IsCapMode, IsPureCapABI],
     isCall = 1, isTerminator = 1, isReturn = 1, isBarrier = 1, Uses = [C2] in
 def PseudoCTAILIndirect : Pseudo<(outs), (ins GPCRTC:$rs1),
                                  [(riscv_cap_tail GPCRTC:$rs1)]>,
                           PseudoInstExpansion<(CJALR C0, GPCR:$rs1, 0)>;
 
-let Predicates = [HasZCheriPurecapOrCheri, IsCapMode, IsPureCapABI] in {
+let Predicates = [HasYOrZCheriPurecapOrCheri, IsCapMode, IsPureCapABI] in {
 def : Pat<(riscv_cap_tail tglobaladdr:$dst),
           (PseudoCTAIL texternalsym:$dst)>;
 def : Pat<(riscv_cap_tail texternalsym:$dst),
           (PseudoCTAIL texternalsym:$dst)>;
-} // Predicates = [HasZCheriPurecapOrCheri, IsCapMode, IsPureCapABI]
+} // Predicates = [HasYOrZCheriPurecapOrCheri, IsCapMode, IsPureCapABI]
 
 let Predicates = [HasYOrZCheriPurecapOrCheri, IsCapMode, IsPureCapABI] in
 let isCall = 0, isBarrier = 1, isBranch = 1, isTerminator = 1, Size = 8,
@@ -2242,19 +2242,19 @@ let Predicates = [HasZCheriPurecapOrCheri, IsCapMode, IsPureCapABI] in
 def : InstAlias<"cjump $target, $rd",
                 (PseudoCJump GPCR:$rd, pseudo_cap_jump_symbol:$target), 0>;
 
-defm : CheriLdPat<sextloadi8, CLB>, Requires<[HasZCheriPurecapOrCheri, IsCapMode]>;
-defm : CheriLdPat<extloadi8, CLB>, Requires<[HasZCheriPurecapOrCheri, IsCapMode]>;
-defm : CheriLdPat<sextloadi16, CLH>, Requires<[HasZCheriPurecapOrCheri, IsCapMode]>;
-defm : CheriLdPat<extloadi16, CLH>, Requires<[HasZCheriPurecapOrCheri, IsCapMode]>;
-defm : CheriLdPat<load, CLW>, Requires<[HasZCheriPurecapOrCheri, IsRV32, IsCapMode]>;
-defm : CheriLdPat<zextloadi8, CLBU>, Requires<[HasZCheriPurecapOrCheri, IsCapMode]>;
-defm : CheriLdPat<zextloadi16, CLHU>, Requires<[HasZCheriPurecapOrCheri, IsCapMode]>;
+defm : CheriLdPat<sextloadi8, CLB>, Requires<[HasYOrZCheriPurecapOrCheri, IsCapMode]>;
+defm : CheriLdPat<extloadi8, CLB>, Requires<[HasYOrZCheriPurecapOrCheri, IsCapMode]>;
+defm : CheriLdPat<sextloadi16, CLH>, Requires<[HasYOrZCheriPurecapOrCheri, IsCapMode]>;
+defm : CheriLdPat<extloadi16, CLH>, Requires<[HasYOrZCheriPurecapOrCheri, IsCapMode]>;
+defm : CheriLdPat<load, CLW>, Requires<[HasYOrZCheriPurecapOrCheri, IsRV32, IsCapMode]>;
+defm : CheriLdPat<zextloadi8, CLBU>, Requires<[HasYOrZCheriPurecapOrCheri, IsCapMode]>;
+defm : CheriLdPat<zextloadi16, CLHU>, Requires<[HasYOrZCheriPurecapOrCheri, IsCapMode]>;
 
-defm : CheriStPat<truncstorei8, CSB, GPR>, Requires<[HasZCheriPurecapOrCheri, IsCapMode]>;
-defm : CheriStPat<truncstorei16, CSH, GPR>, Requires<[HasZCheriPurecapOrCheri, IsCapMode]>;
-defm : CheriStPat<store, CSW, GPR>, Requires<[HasZCheriPurecapOrCheri, IsRV32, IsCapMode]>;
+defm : CheriStPat<truncstorei8, CSB, GPR>, Requires<[HasYOrZCheriPurecapOrCheri, IsCapMode]>;
+defm : CheriStPat<truncstorei16, CSH, GPR>, Requires<[HasYOrZCheriPurecapOrCheri, IsCapMode]>;
+defm : CheriStPat<store, CSW, GPR>, Requires<[HasYOrZCheriPurecapOrCheri, IsRV32, IsCapMode]>;
 
-let Predicates = [HasZCheriPurecapOrCheri, IsRV64, IsCapMode] in {
+let Predicates = [HasYOrZCheriPurecapOrCheri, IsRV64, IsCapMode] in {
 
 /// Loads
 
@@ -2267,23 +2267,23 @@ defm : CheriLdPat<load, CLD>;
 
 defm : CheriStPat<truncstorei32, CSW, GPR>;
 defm : CheriStPat<store, CSD, GPR>;
-} // Predicates = [HasZCheriPurecapOrCheri, IsRV64, IsCapMode]
+} // Predicates = [HasYOrZCheriPurecapOrCheri, IsRV64, IsCapMode]
 
 /// Other pseudo-instructions
 
 // Pessimistically assume the stack pointer will be clobbered
-let Predicates = [HasZCheriPurecapOrCheri, IsPureCapABI] in {
+let Predicates = [HasYOrZCheriPurecapOrCheri, IsPureCapABI] in {
 let Defs = [C2], Uses = [C2] in {
 def ADJCALLSTACKDOWNCAP : Pseudo<(outs), (ins i32imm:$amt1, i32imm:$amt2),
                                  [(callseq_start timm:$amt1, timm:$amt2)]>;
 def ADJCALLSTACKUPCAP   : Pseudo<(outs), (ins i32imm:$amt1, i32imm:$amt2),
                                  [(callseq_end timm:$amt1, timm:$amt2)]>;
 } // Defs = [C2], Uses = [C2]
-} // Predicates = [HasZCheriPurecapOrCheri, IsPureCapABI]
+} // Predicates = [HasYOrZCheriPurecapOrCheri, IsPureCapABI]
 
 /// 'A' (Atomic Instructions) extension
 
-let Predicates = [HasZCheriPurecapOrCheri, HasStdExtA, IsCapMode] in {
+let Predicates = [HasYOrZCheriPurecapOrCheri, HasStdExtA, IsCapMode] in {
 
 /// Atomic loads and stores
 
@@ -2358,9 +2358,9 @@ defm : PseudoCheriCmpXchgPat<"atomic_cmp_swap_i32", PseudoCheriCmpXchg32>;
 
 defm : PseudoCheriCmpXchgPat<"atomic_cmp_swap_cap", PseudoCheriCmpXchgCap, GPCR>;
 
-} // Predicates = [HasZCheriPurecapOrCheri, HasStdExtA, IsCapMode]
+} // Predicates = [HasYOrZCheriPurecapOrCheri, HasStdExtA, IsCapMode]
 
-let Predicates = [HasZCheriPurecapOrCheri, HasStdExtA, IsRV64, IsCapMode] in {
+let Predicates = [HasYOrZCheriPurecapOrCheri, HasStdExtA, IsRV64, IsCapMode] in {
 
 /// 64-bit atomic loads and stores
 
@@ -2390,7 +2390,7 @@ defm : PseudoCheriAMOPat<"atomic_load_nand_i64", PseudoCheriAtomicLoadNand64>;
 
 defm : PseudoCheriCmpXchgPat<"atomic_cmp_swap_i64", PseudoCheriCmpXchg64>;
 
-} // Predicates = [HasZCheriPurecapOrCheri, HasStdExtA, IsRV64, IsCapMode]
+} // Predicates = [HasYOrZCheriPurecapOrCheri, HasStdExtA, IsRV64, IsCapMode]
 
 let Predicates = [HasCheri, HasStdExtA, IsRV32, IsCapMode] in {
 defm : CheriLdPat<atomic_load_cap, CLC_64, CLenVT>;
@@ -2406,7 +2406,7 @@ defm : CheriAMOCapPat<"128", "atomic_swap_cap", "CAMOSWAP_C">;
 
 /// 'F' (Single-Precision Floating-Point) extension
 
-let Predicates = [HasZCheriPurecapOrCheri, HasStdExtF, IsCapMode] in {
+let Predicates = [HasYOrZCheriPurecapOrCheri, HasStdExtF, IsCapMode] in {
 
 /// Loads
 
@@ -2416,11 +2416,11 @@ defm : CheriLdPat<load, CFLW, f32>;
 
 defm : CheriStPat<store, CFSW, FPR32, f32>;
 
-} // Predicates = [HasZCheriPurecapOrCheri, HasStdExtF, IsCapMode]
+} // Predicates = [HasYOrZCheriPurecapOrCheri, HasStdExtF, IsCapMode]
 
 /// 'D' (Single-Precision Floating-Point) extension
 
-let Predicates = [HasZCheriPurecapOrCheri, HasStdExtD, IsCapMode] in {
+let Predicates = [HasYOrZCheriPurecapOrCheri, HasStdExtD, IsCapMode] in {
 
 /// Loads
 
@@ -2430,7 +2430,7 @@ defm : CheriLdPat<load, CFLD, f64>;
 
 defm : CheriStPat<store, CFSD, FPR64, f64>;
 
-} // Predicates = [HasZCheriPurecapOrCheri, HasStdExtD, IsCapMode]
+} // Predicates = [HasYOrZCheriPurecapOrCheri, HasStdExtD, IsCapMode]
 
 /// 'XCheri' extension
 
