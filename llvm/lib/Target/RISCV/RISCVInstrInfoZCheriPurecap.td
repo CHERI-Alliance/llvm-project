@@ -554,11 +554,9 @@ def CHLV_HU  : CHLoad_r<0b0110010, 0b00001, "hlv.hu">, Sched<[]>;
 def CHLVX_HU : CHLoad_r<0b0110010, 0b00011, "hlvx.hu">, Sched<[]>;
 def CHLV_W   : CHLoad_r<0b0110100, 0b00000, "hlv.w">, Sched<[]>;
 def CHLVX_WU : CHLoad_r<0b0110100, 0b00011, "hlvx.wu">, Sched<[]>;
-def CHLV_C   : CHLoad_r<0b0111000, 0b00000, "hlv.c", GPCR>, Sched<[]>;
 def CHSV_B   : CHStore_rr<0b0110001, "hsv.b">, Sched<[]>;
 def CHSV_H   : CHStore_rr<0b0110011, "hsv.h">, Sched<[]>;
 def CHSV_W   : CHStore_rr<0b0110101, "hsv.w">, Sched<[]>;
-def CHSV_C   : CHStore_rr<0b0111001, "hsv.c", GPCR>, Sched<[]>;
 }
 let Predicates = [IsRV64, HasStdExtH, HasZCheriPurecap, IsCapMode] in {
 def CHLV_WU  : CHLoad_r<0b0110100, 0b00001, "hlv.wu">, Sched<[]>;
@@ -566,10 +564,20 @@ def CHLV_D   : CHLoad_r<0b0110110, 0b00000, "hlv.d">, Sched<[]>;
 def CHSV_D   : CHStore_rr<0b0110111, "hsv.d">, Sched<[]>;
 }
 }
+let Predicates = [HasStdExtH, HasZCheriPurecap, IsCapMode] in {
+let DecoderNamespace = "CapModeOnly_" in {
+def CHLV_C   : CHLoad_r<0b0111000, 0b00000, "hlv.c", GPCR>, Sched<[]>;
+def CHSV_C   : CHStore_rr<0b0111001, "hsv.c", GPCR>, Sched<[]>;
+}
+def : InstAlias<"hlv.y $rd, $rs1", (CHLV_C YGPR:$rd, YGPRMemZeroOffset:$rs1)>;
+def : InstAlias<"hsv.y $rs2, $rs1", (CHSV_C YGPR:$rs2, YGPRMemZeroOffset:$rs1)>;
+}
 
 let Predicates = [HasStdExtH, HasZCheriPurecap, NotCapMode] in {
 def HLV_C    : HLoad_r<0b0111000, 0b00000, "hlv.c", GPCR>, Sched<[]>;
 def HSV_C    : HStore_rr<0b0111001, "hsv.c", GPCR>, Sched<[]>;
+def : InstAlias<"hlv.y $rd, $rs1", (HLV_C YGPR:$rd, GPRMemZeroOffset:$rs1)>;
+def : InstAlias<"hsv.y $rs2, $rs1", (HSV_C YGPR:$rs2, GPRMemZeroOffset:$rs1)>;
 }
 
 //===----------------------------------------------------------------------===//

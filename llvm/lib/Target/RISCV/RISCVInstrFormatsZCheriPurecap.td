@@ -127,14 +127,14 @@ let hasSideEffects = 0, mayLoad = 1, mayStore = 0 in
 class CHLoad_r<bits<7> funct7, bits<5> funct5, string opcodestr,
                DAGOperand rty = GPR>
     : RVInstR<funct7, 0b100, OPC_SYSTEM, (outs rty:$rd),
-              (ins GPCRMemZeroOffset:$rs1), opcodestr, "$rd, $rs1"> {
+              (ins RVYCompatMemZeroOffset:$rs1), opcodestr, "$rd, $rs1"> {
   let rs2 = funct5;
 }
 
 let hasSideEffects = 0, mayLoad = 0, mayStore = 1 in
 class CHStore_rr<bits<7> funct7, string opcodestr, DAGOperand rty = GPR>
     : RVInstR<funct7, 0b100, OPC_SYSTEM, (outs),
-              (ins rty:$rs2, GPCRMemZeroOffset:$rs1),
+              (ins rty:$rs2, RVYCompatMemZeroOffset:$rs1),
                opcodestr, "$rs2, $rs1"> {
   let rd = 0;
 }
