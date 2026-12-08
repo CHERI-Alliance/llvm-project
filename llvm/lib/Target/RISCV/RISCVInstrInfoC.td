@@ -293,6 +293,11 @@ class CA_ALU<bits<6> funct6, bits<2> funct2, string OpcodeStr>
 // Instructions
 //===----------------------------------------------------------------------===//
 
+def NotHasYAndCapMode
+    : Predicate<"!(Subtarget->hasY() && Subtarget->hasCapMode())">,
+      AssemblerPredicate<(any_of (not FeatureStdExtY), (not FeatureCapMode)),
+                         "NotHasYAndCapMode">;
+
 def NotHasZCheriPurecapAndCapMode
     : Predicate<"!(Subtarget->hasZCheriPurecap() && Subtarget->hasCapMode())">,
       AssemblerPredicate<
@@ -1040,7 +1045,7 @@ def : CompressPat<(JALR X0, GPRNoX0:$rs1, 0),
 let Predicates = [HasStdExtZca] in {
 // `c.mv` in capmode is uncompressed to a capability move so we can't compress
 // an integer move to this instruction in this case.
-let Predicates = [HasStdExtZca, NotHasZCheriPurecapAndCapMode] in {
+let Predicates = [HasStdExtZca, NotHasYAndCapMode, NotHasZCheriPurecapAndCapMode] in {
 let isCompressOnly = true in {
 def : CompressPat<(ADD GPRNoX0:$rs1, X0, GPRNoX0:$rs2),
                   (C_MV GPRNoX0:$rs1, GPRNoX0:$rs2)>;
@@ -1049,7 +1054,7 @@ def : CompressPat<(ADD GPRNoX0:$rs1, GPRNoX0:$rs2, X0),
 }
 def : CompressPat<(ADDI GPRNoX0:$rs1, GPRNoX0:$rs2, 0),
                   (C_MV GPRNoX0:$rs1, GPRNoX0:$rs2)>;
-} // HasStdExtC, NotHasZCheriPurecapAndCapMode
+} // HasStdExtC, NotHasYAndCapMode, NotHasZCheriPurecapAndCapMode
 def : CompressPat<(EBREAK), (C_EBREAK)>;
 def : CompressPat<(UNIMP), (C_UNIMP)>;
 } // Predicates = [HasStdExtZca]

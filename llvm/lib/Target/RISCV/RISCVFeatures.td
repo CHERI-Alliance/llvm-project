@@ -1100,6 +1100,28 @@ def HasStdExtZbbOrZbkbOrP
                          "'Zbkb' (Bitmanip instructions for Cryptography) or "
                          "'Base P' (Packed-SIMD)">;
 
+// "Y" extension (CHERI support)
+
+def FeatureStdExtY : RISCVExtension<0, 910, "'Base Y' (CHERI)">;
+def HasStdExtY : Predicate<"Subtarget->hasStdExtY()">,
+                 AssemblerPredicate<(all_of FeatureStdExtY), "'Base Y' (CHERI)">;
+def NoStdExtY : Predicate<"!Subtarget->hasStdExtY()">;
+
+def FeatureStdExtZyhybrid
+    : RISCVExtension<0, 910, "CHERI Pointer Modes", [FeatureStdExtY]>;
+def HasStdExtZyhybrid :
+      Predicate<"Subtarget->hasStdExtZyhybrid()">,
+      AssemblerPredicate<(all_of FeatureStdExtZyhybrid),
+                         "'Zyhybrid' (CHERI Pointer Modes)">;
+
+def FeatureStdExtZylg
+    : RISCVExtension<0, 910, "CHERI 2-Level (Local/Global) Information Flow Control",
+                     [FeatureStdExtY]>;
+def HasStdExtZylg :
+      Predicate<"Subtarget->hasStdExtZylg()">,
+      AssemblerPredicate<(all_of FeatureStdExtZylg),
+                         "'Zylg' (CHERI 2-Level (Local/Global) Information Flow Control)">;
+
 //===----------------------------------------------------------------------===//
 // Vendor extensions
 //===----------------------------------------------------------------------===//
@@ -1692,6 +1714,22 @@ def HasZCheriPurecapOrCheri
                 "'Zcheripurecap' (CHERI aware Instructions) or "
                 "Implements CHERI extension">;
 
+def HasYOrZCheriPurecap
+    : Predicate<"Subtarget->hasStdExtY() || "
+                "Subtarget->hasStdExtZCheriPureCap()">,
+      AssemblerPredicate<(any_of FeatureStdExtY, FeatureStdExtZCheriPureCap),
+                         "'Base Y' (CHERI) or "
+                         "'Zcheripurecap' (CHERI aware Instructions)">;
+
+def HasYOrZCheriPurecapOrCheri
+    : Predicate<"Subtarget->hasStdExtY() || Subtarget->hasCheri() || "
+                "Subtarget->hasStdExtZCheriPureCap()">,
+      AssemblerPredicate<(any_of FeatureStdExtY, FeatureStdExtXCheri,
+                                 FeatureStdExtZCheriPureCap),
+                         "'Base Y' (CHERI) or "
+                         "'Zcheripurecap' (CHERI aware Instructions) or "
+                         "Implements CHERI extension">;
+
 def NotHasZCheriPurecap
     : Predicate<"!Subtarget->hasStdExtZCheriPureCap()">,
                 AssemblerPredicate<(all_of (not FeatureStdExtZCheriPureCap)),
@@ -1707,6 +1745,14 @@ def HasZCheriHybrid
     : Predicate<"Subtarget->hasStdExtZCheriHybrid()">,
                 AssemblerPredicate<(all_of FeatureStdExtZCheriHybrid),
                 "'Zcherihybrid' (Backwards compatiblity for 'Zcheripurecap' with RISCV)">;
+
+def HasZyhybridOrZCheriHybrid
+    : Predicate<"Subtarget->hasStdExtZyhybrid() || "
+                "Subtarget->hasStdExtZCheriHybrid()">,
+      AssemblerPredicate<(any_of FeatureStdExtZyhybrid,
+                                 FeatureStdExtZCheriHybrid),
+                         "'Zyhybrid' (CHERI Pointer Modes)"
+                         "'Zcherihybrid' (Backwards compatiblity for 'Zcheripurecap' with RISCV)">;
 
 def NotHasZCheriHybrid
     : Predicate<"!Subtarget->hasStdExtZCheriHybrid()">,

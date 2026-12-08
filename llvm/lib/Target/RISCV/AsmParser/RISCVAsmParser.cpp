@@ -125,6 +125,7 @@ class RISCVAsmParser : public MCTargetAsmParser {
 
   bool isCheri() const override {
     return getSTI().getFeatureBits()[RISCV::FeatureStdExtXCheri] ||
+           getSTI().getFeatureBits()[RISCV::FeatureStdExtY] ||
            getSTI().getFeatureBits()[RISCV::FeatureStdExtZCheriPureCap];
   }
 
@@ -909,6 +910,10 @@ public:
     return IsConstantImm && isInt<N>(fixImmediateForRV32(Imm, isRV64Imm()));
   }
 
+  bool isYBNDSWImm() const {
+    return isUImmPred([](int64_t Imm) { return RISCV::isValidYBNDSWImm(Imm); });
+  }
+
   bool isCSetBndImm() const {
     if (!isImm())
       return false;
@@ -1601,6 +1606,7 @@ unsigned RISCVAsmParser::validateTargetOperandClass(MCParsedAsmOperand &AsmOp,
     CoerceInAllModes = true;
     break;
   case MCK_RVYCompatGPCRNoC0:
+  case MCK_YGPRNoX0ZeroOffsetMemOpOperand:
     RC = &RISCVMCRegisterClasses[RISCV::GPCRNoC0RegClassID];
     break;
   case MCK_YGPRC:
@@ -1970,6 +1976,12 @@ bool RISCVAsmParser::matchAndEmitInstruction(SMLoc IDLoc, unsigned &Opcode,
   case Match_InvalidRnumArg: {
     return generateImmOutOfRangeError(Operands, ErrorInfo, 0, 10);
   }
+  case Match_InvalidYBNDSWImm: {
+    const SMLoc ErrorLoc = ((RISCVOperand &)*Operands[ErrorInfo]).getStartLoc();
+    return Error(ErrorLoc, "immediate must be an integer in the range "
+                           "[1, 255], a multiple of 8 in the range [256, 504], "
+                           "or a multiple of 16 in the range [512, 4096]");
+  }
   case Match_InvalidCSetBndImm: {
     const SMLoc ErrorLoc = ((RISCVOperand &)*Operands[ErrorInfo]).getStartLoc();
     return Error(ErrorLoc, "immediate must be an integer in range [0, 31] "
@@ -2220,7 +2232,9 @@ ParseStatus RISCVAsmParser::parseCSRSystemRegister(OperandVector &Operands) {
       if (isUInt<12>(Imm)) {
         if (STI->hasFeature(RISCV::FeatureCapMode)) {
           const RISCVCheriSysReg::CheriSysReg *Reg;
-          if (STI->hasFeature(RISCV::FeatureStdExtZCheriPureCap))
+          if (STI->hasFeature(RISCV::FeatureStdExtY))
+            Reg = RISCVCheriSysReg::lookupRVYSysRegByEncoding(Imm);
+          else if (STI->hasFeature(RISCV::FeatureStdExtZCheriPureCap))
             Reg = RISCVCheriSysReg::lookupZCheriSysRegByEncoding(Imm);
           else
             Reg = nullptr;
@@ -2270,7 +2284,9 @@ ParseStatus RISCVAsmParser::parseCSRSystemRegister(OperandVector &Operands) {
       return ParseStatus::Failure;
 
     const RISCVCheriSysReg::CheriSysReg *CheriSysReg;
-    if (STI->hasFeature(RISCV::FeatureStdExtZCheriPureCap)) {
+    if (STI->hasFeature(RISCV::FeatureStdExtY))
+      CheriSysReg = RISCVCheriSysReg::lookupRVYSysRegByName(Identifier);
+    else if (STI->hasFeature(RISCV::FeatureStdExtZCheriPureCap)) {
       CheriSysReg = RISCVCheriSysReg::lookupZCheriSysRegByName(Identifier);
       if (!CheriSysReg)
         CheriSysReg =
@@ -3644,9 +3660,11 @@ bool RISCVAsmParser::parseDirectiveOption() {
       return true;
 
     if (!(getSTI().hasFeature(RISCV::FeatureStdExtXCheri) ||
+          getSTI().hasFeature(RISCV::FeatureStdExtY) ||
           getSTI().hasFeature(RISCV::FeatureStdExtZCheriPureCap)))
       return Error(Parser.getTok().getLoc(),
-                   "option requires 'xcheri' or 'zcheripurecap' extension");
+                   "option requires 'xcheri' or 'zcheripurecap' extension, "
+                   "or 'y' base ISA");
 
     getTargetStreamer().emitDirectiveOptionCapMode();
     setFeatureBits(RISCV::FeatureCapMode, "cap-mode");
@@ -3658,9 +3676,11 @@ bool RISCVAsmParser::parseDirectiveOption() {
       return true;
 
     if (!(getSTI().hasFeature(RISCV::FeatureStdExtXCheri) ||
+          getSTI().hasFeature(RISCV::FeatureStdExtY) ||
           getSTI().hasFeature(RISCV::FeatureStdExtZCheriPureCap)))
       return Error(Parser.getTok().getLoc(),
-                   "option requires 'xcheri' or 'zcheripurecap' extension");
+                   "option requires 'xcheri' or 'zcheripurecap' extension, "
+                   "or 'y' base ISA");
 
     getTargetStreamer().emitDirectiveOptionNoCapMode();
     clearFeatureBits(RISCV::FeatureCapMode, "cap-mode");
@@ -4343,11 +4363,14 @@ void RISCVAsmParser::emitCapLoadLocalCap(MCInst &Inst, SMLoc IDLoc,
   //             CINCOFFSET cdest, cdest, %pcrel_lo(TmpLabel)
   MCOperand DestReg = Inst.getOperand(0);
   const MCExpr *Symbol = Inst.getOperand(1).getExpr();
+  const bool HasY = STI->hasFeature(RISCV::FeatureStdExtY);
   const bool HasZCheriPurecap =
       STI->hasFeature(RISCV::FeatureStdExtZCheriPureCap);
+  unsigned SecondOpcode = HasY               ? RISCV::YADDI
+                          : HasZCheriPurecap ? RISCV::CADDI
+                                             : RISCV::CIncOffsetImm;
   emitAuipccInstPair(DestReg, DestReg, Symbol, ELF::R_RISCV_PCREL_HI20,
-                     HasZCheriPurecap ? RISCV::CADDI : RISCV::CIncOffsetImm,
-                     IDLoc, Out);
+                     SecondOpcode, IDLoc, Out);
 }
 
 void RISCVAsmParser::emitCapLoadGlobalCap(MCInst &Inst, SMLoc IDLoc,
@@ -4362,7 +4385,9 @@ void RISCVAsmParser::emitCapLoadGlobalCap(MCInst &Inst, SMLoc IDLoc,
   const MCExpr *Symbol = Inst.getOperand(1).getExpr();
   const bool HasZCheriPurecap =
       STI->hasFeature(RISCV::FeatureStdExtZCheriPureCap);
-  unsigned SecondOpcode = HasZCheriPurecap
+  const bool HasY = STI->hasFeature(RISCV::FeatureStdExtY);
+  unsigned SecondOpcode = HasY ? RISCV::CLY
+                          : HasZCheriPurecap
                               ? RISCV::CLC
                               : (isRV64() ? RISCV::CLC_128 : RISCV::CLC_64);
   emitAuipccInstPair(DestReg, DestReg, Symbol, ELF::R_RISCV_GOT_HI20,
@@ -4404,10 +4429,13 @@ void RISCVAsmParser::emitCapLoadTLSGDCap(MCInst &Inst, SMLoc IDLoc,
     VKHi = ELF::R_RISCV_CHERI_TLS_TGOT_GD_HI20;
   else
     VKHi = ELF::R_RISCV_TLS_GD_HI20;
+  const bool HasY = STI->hasFeature(RISCV::FeatureStdExtY);
   const bool HasZCheriPurecap =
       STI->hasFeature(RISCV::FeatureStdExtZCheriPureCap);
-  const unsigned IncOpc = HasZCheriPurecap ? RISCV::CADDI : RISCV::CIncOffsetImm;
-  emitAuipccInstPair(DestReg, DestReg, Symbol, VKHi, IncOpc, IDLoc, Out);
+  unsigned SecondOpcode = HasY               ? RISCV::YADDI
+                          : HasZCheriPurecap ? RISCV::CADDI
+                                             : RISCV::CIncOffsetImm;
+  emitAuipccInstPair(DestReg, DestReg, Symbol, VKHi, SecondOpcode, IDLoc, Out);
 }
 
 bool RISCVAsmParser::checkPseudoCIncOffsetTPRel(MCInst &Inst,

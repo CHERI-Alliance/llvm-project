@@ -36,7 +36,8 @@ gcbase x1, x2
 yadd c1, x2, x3
 # CHECK: :[[@LINE+1]]:10: error: operand must be a GPR
 yadd x1, c2, x3
-# CHECK: :[[@LINE+1]]:14: error: operand must be a symbol with %lo/%pcrel_lo/%tprel_lo specifier or an integer in the range [-2048, 2047]
+# CHECK-INT: :[[@LINE+2]]:14: error: operand must be a symbol with %lo/%pcrel_lo/%tprel_lo specifier or an integer in the range [-2048, 2047]
+# CHECK-CAP: :[[@LINE+1]]:14: error: register must be a GPR excluding zero (x0)
 yadd x1, x2, c3
 
 # CHECK: :[[@LINE+1]]:12: error: operand must be a GPR

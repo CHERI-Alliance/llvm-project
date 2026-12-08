@@ -2347,6 +2347,11 @@ include "RISCVInstrInfoZclsd.td"
 // Short Forward Branch
 include "RISCVInstrInfoSFB.td"
 
+// CHERI
+include "RISCVInstrInfoXCheri.td"
+include "RISCVInstrInfoZCheriPurecap.td"
+include "RISCVInstrInfoY.td"
+
 //===----------------------------------------------------------------------===//
 // Vendor extensions
 //===----------------------------------------------------------------------===//
@@ -2362,13 +2367,6 @@ include "RISCVInstrInfoXqccmp.td"
 include "RISCVInstrInfoXMips.td"
 include "RISCVInstrInfoXRivos.td"
 include "RISCVInstrInfoXAndes.td"
-
-//===----------------------------------------------------------------------===//
-// Non-standard Extensions
-//===----------------------------------------------------------------------===//
-
-include "RISCVInstrInfoXCheri.td"
-include "RISCVInstrInfoZCheriPurecap.td"
 
 //===----------------------------------------------------------------------===//
 // Global ISel

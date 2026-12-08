@@ -406,7 +406,7 @@ bool RISCVAsmPrinter::PrintAsmOperand(const MachineInstr *MI, unsigned OpNo,
       return true; // Unknown modifier.
     case 'z':      // Print zero register if zero, regular printing otherwise.
       if (MO.isImm() && MO.getImm() == 0) {
-        OS << RISCVInstPrinter::getRegisterName(RISCV::X0);
+        OS << RISCVInstPrinter::getRegisterName(*STI, RISCV::X0);
         return false;
       }
       break;
@@ -436,7 +436,7 @@ bool RISCVAsmPrinter::PrintAsmOperand(const MachineInstr *MI, unsigned OpNo,
     MCRegister Reg = MO.getReg();
     if (GPCRAsGPR && Reg >= RISCV::C0 && Reg <= RISCV::C31)
       Reg = Reg - RISCV::C0 + RISCV::X0;
-    OS << RISCVInstPrinter::getRegisterName(Reg);
+    OS << RISCVInstPrinter::getRegisterName(*STI, Reg);
     return false;
   }
   case MachineOperand::MO_GlobalAddress:
@@ -497,7 +497,7 @@ bool RISCVAsmPrinter::PrintAsmMemoryOperand(const MachineInstr *MI,
   MCRegister Reg = AddrReg.getReg();
   if (GPCRAsGPR && Reg >= RISCV::C0 && Reg <= RISCV::C31)
     Reg = Reg - RISCV::C0 + RISCV::X0;
-  OS << "(" << RISCVInstPrinter::getRegisterName(Reg) << ")";
+  OS << "(" << RISCVInstPrinter::getRegisterName(*STI, Reg) << ")";
   return false;
 }
 
