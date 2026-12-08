@@ -184,6 +184,8 @@ Register RISCVInstrInfo::isLoadFromStackSlot(const MachineInstr &MI,
     break;
   case RISCV::CLC:
   case RISCV::LC:
+  case RISCV::CLY:
+  case RISCV::LY:
     MemBytes = TypeSize::getFixed(STI.isRV32() ? 8 : 16);
     break;
   case RISCV::VL1RE8_V:
@@ -251,6 +253,8 @@ Register RISCVInstrInfo::isStoreToStackSlot(const MachineInstr &MI,
     break;
   case RISCV::SC:
   case RISCV::CSC:
+  case RISCV::SY:
+  case RISCV::CSY:
     MemBytes = TypeSize::getFixed(STI.isRV32() ? 8 : 16);
     break;
   case RISCV::VS1R_V:
@@ -566,10 +570,14 @@ void RISCVInstrInfo::copyPhysReg(MachineBasicBlock &MBB,
     return;
   } else if (RISCV::GPCRRegClass.contains(DstReg)) {
     // GPCR -> GPCR can use CMove
+    const bool HasY = Subtarget.hasFeature(RISCV::FeatureStdExtY);
     const bool HasZCheriPureCap =
         Subtarget.hasFeature(RISCV::FeatureStdExtZCheriPureCap);
     if (RISCV::GPCRRegClass.contains(SrcReg)) {
-      BuildMI(MBB, MBBI, DL, get(HasZCheriPureCap ? RISCV::CMV : RISCV::CMove),
+      BuildMI(MBB, MBBI, DL,
+              get(HasY               ? RISCV::YMV
+                  : HasZCheriPureCap ? RISCV::CMV
+                                     : RISCV::CMove),
               DstReg)
           .addReg(SrcReg, getKillRegState(KillSrc))
           .setMIFlag(Flag);
@@ -719,7 +727,8 @@ void RISCVInstrInfo::storeRegToStackSlot(MachineBasicBlock &MBB,
       Opcode = TRI->getRegSizeInBits(RISCV::GPRRegClass) == 32 ? RISCV::CSW
                                                                : RISCV::CSD;
     } else if (RISCV::GPCRRegClass.hasSubClassEq(RC)) {
-      Opcode = ST.hasStdExtZCheriPureCap()
+      Opcode = ST.hasStdExtY() ? RISCV::CSY
+               : ST.hasStdExtZCheriPureCap()
                    ? RISCV::CSC
                    : (ST.isRV64() ? RISCV::CSC_128 : RISCV::CSC_64);
     } else if (RISCV::FPR32RegClass.hasSubClassEq(RC)) {
@@ -734,7 +743,8 @@ void RISCVInstrInfo::storeRegToStackSlot(MachineBasicBlock &MBB,
       Opcode = TRI->getRegSizeInBits(RISCV::GPRRegClass) == 32 ? RISCV::SW
                                                                : RISCV::SD;
     } else if (RISCV::GPCRRegClass.hasSubClassEq(RC)) {
-      Opcode = ST.hasStdExtZCheriPureCap()
+      Opcode = ST.hasStdExtY() ? RISCV::SY
+               : ST.hasStdExtZCheriPureCap()
                    ? RISCV::SC
                    : (ST.isRV64() ? RISCV::SC_128 : RISCV::SC_64);
     } else if (RISCV::GPRF16RegClass.hasSubClassEq(RC)) {
@@ -828,7 +838,8 @@ void RISCVInstrInfo::loadRegFromStackSlot(MachineBasicBlock &MBB,
       Opcode = TRI->getRegSizeInBits(RISCV::GPRRegClass) == 32 ? RISCV::CLW
                                                                : RISCV::CLD;
     } else if (RISCV::GPCRRegClass.hasSubClassEq(RC)) {
-      Opcode = ST.hasStdExtZCheriPureCap()
+      Opcode = ST.hasStdExtY() ? RISCV::CLY
+               : ST.hasStdExtZCheriPureCap()
                    ? RISCV::CLC
                    : (ST.isRV64() ? RISCV::CLC_128 : RISCV::CLC_64);
     } else if (RISCV::FPR32RegClass.hasSubClassEq(RC)) {
@@ -843,7 +854,8 @@ void RISCVInstrInfo::loadRegFromStackSlot(MachineBasicBlock &MBB,
       Opcode = TRI->getRegSizeInBits(RISCV::GPRRegClass) == 32 ? RISCV::LW
                                                                : RISCV::LD;
     } else if (RISCV::GPCRRegClass.hasSubClassEq(RC)) {
-      Opcode = ST.hasStdExtZCheriPureCap()
+      Opcode = ST.hasStdExtY() ? RISCV::LY
+               : ST.hasStdExtZCheriPureCap()
                    ? RISCV::LC
                    : (ST.isRV64() ? RISCV::LC_128 : RISCV::LC_64);
     } else if (RISCV::GPRF16RegClass.hasSubClassEq(RC)) {
@@ -4888,17 +4900,19 @@ bool RISCV::isPrefetchInstr(const MachineInstr &MI) {
 
 unsigned RISCV::getPtrAddImmInst(const RISCVSubtarget &STI) {
   bool IsPurecap = RISCVABI::isCheriPureCapABI(STI.getTargetABI());
+  bool IsY = STI.hasStdExtY();
   bool IsZCheri = STI.hasStdExtZCheriPureCap();
   if (IsPurecap)
-    return IsZCheri ? RISCV::CADDI : RISCV::CIncOffsetImm;
+    return IsY ? RISCV::YADDI : IsZCheri ? RISCV::CADDI : RISCV::CIncOffsetImm;
   return RISCV::ADDI;
 }
 
 unsigned RISCV::getPtrAddInst(const RISCVSubtarget &STI) {
   bool IsPurecap = RISCVABI::isCheriPureCapABI(STI.getTargetABI());
+  bool IsY = STI.hasStdExtY();
   bool IsZCheri = STI.hasStdExtZCheriPureCap();
   if (IsPurecap)
-    return IsZCheri ? RISCV::CADD : RISCV::CIncOffset;
+    return IsY ? RISCV::YADD : IsZCheri ? RISCV::CADD : RISCV::CIncOffset;
   return RISCV::ADD;
 }
 

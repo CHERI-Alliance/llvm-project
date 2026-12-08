@@ -90,7 +90,7 @@ declare ptr addrspace(200) @llvm.cheri.cap.type.copy(ptr addrspace(200), ptr add
 declare ptr addrspace(200) @llvm.cheri.cap.conditional.seal(ptr addrspace(200), ptr addrspace(200))
 declare ptr addrspace(200) @llvm.cheri.cap.seal.entry(ptr addrspace(200))
 
-#if !(defined(RISCV32BAKEWELL) | defined(RISCV64BAKEWELL))
+#if !(defined(RISCV32BAKEWELL) | defined(RISCV64BAKEWELL) | defined(RISCV32Y) | defined(RISCV64Y))
 define ptr addrspace(200) @seal(ptr addrspace(200) %cap1, ptr addrspace(200) %cap2) nounwind {
   %sealed = call ptr addrspace(200) @llvm.cheri.cap.seal(ptr addrspace(200) %cap1, ptr addrspace(200) %cap2)
   ret ptr addrspace(200) %sealed
@@ -156,7 +156,7 @@ define ptr addrspace(200) @build(ptr addrspace(200) %cap1, ptr addrspace(200) %c
   ret ptr addrspace(200) %built
 }
 
-#if !(defined(RISCV32BAKEWELL) | defined(RISCV64BAKEWELL))
+#if !(defined(RISCV32BAKEWELL) | defined(RISCV64BAKEWELL) | defined(RISCV32Y) | defined(RISCV64Y))
 define ptr addrspace(200) @type_copy(ptr addrspace(200) %cap1, ptr addrspace(200) %cap2) nounwind {
   %newcap = call ptr addrspace(200) @llvm.cheri.cap.type.copy(ptr addrspace(200) %cap1, ptr addrspace(200) %cap2)
   ret ptr addrspace(200) %newcap
