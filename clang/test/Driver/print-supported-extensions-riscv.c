@@ -6,6 +6,7 @@
 // CHECK-NEXT:     Name                 Version   Description
 // CHECK-NEXT:     i                    2.1       'I' (Base Integer Instruction Set)
 // CHECK-NEXT:     e                    2.0       'E' (Embedded Instruction Set with 16 GPRs)
+// CHECK-NEXT:     y                    0.910     'Y' ('Base Y' (CHERI))
 // CHECK-NEXT:     m                    2.0       'M' (Integer Multiplication and Division)
 // CHECK-NEXT:     a                    2.1       'A' (Atomic Instructions)
 // CHECK-NEXT:     f                    2.2       'F' (Single-Precision Floating-Point)
@@ -31,6 +32,8 @@
 // CHECK-NEXT:     zihpm                2.0       'Zihpm' (Hardware Performance Counters)
 // CHECK-NEXT:     zimop                1.0       'Zimop' (May-Be-Operations)
 // CHECK-NEXT:     zish4add             0.9       'Zish4add' (Address Generation Instructions for wide-pointers.)
+// CHECK-NEXT:     zyhybrid             0.910     'Zyhybrid' (CHERI Pointer Modes)
+// CHECK-NEXT:     zylg                 0.910     'Zylg' (CHERI 2-Level (Local/Global) Information Flow Control)
 // CHECK-NEXT:     zmmul                1.0       'Zmmul' (Integer Multiplication)
 // CHECK-NEXT:     za128rs              1.0       'Za128rs' (Reservation Set Size of at Most 128 Bytes)
 // CHECK-NEXT:     za64rs               1.0       'Za64rs' (Reservation Set Size of at Most 64 Bytes)

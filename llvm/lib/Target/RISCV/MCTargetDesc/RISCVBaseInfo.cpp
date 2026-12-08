@@ -36,6 +36,7 @@ namespace RISCVSpecialCapReg {
 } // namespace RISCVSpecialCapReg
 
 namespace RISCVCheriSysReg {
+#define GET_RVYSysRegsList_IMPL
 #define GET_ZCheriSysRegsList_IMPL
 #define GET_ZCheriAliasSysRegsList_IMPL
 #include "RISCVGenSearchableTables.inc"
@@ -68,7 +69,9 @@ ABI computeTargetABI(const Triple &TT, const FeatureBitset &FeatureBits,
               "target-abi)\n";
     TargetABI = ABI_Unknown;
   } else if ((ABIName.starts_with("il32pc") || ABIName.starts_with("l64pc")) &&
-             !(FeatureBits[RISCV::FeatureStdExtXCheri] || FeatureBits[RISCV::FeatureStdExtZCheriPureCap])) {
+             !(FeatureBits[RISCV::FeatureStdExtXCheri] ||
+               FeatureBits[RISCV::FeatureStdExtY] ||
+               FeatureBits[RISCV::FeatureStdExtZCheriPureCap])) {
     errs() << "Pure-capability ABI can't be used for a target that "
               "doesn't support the XCheri instruction set extension (ignoring "
               "target-abi)\n";
@@ -151,7 +154,9 @@ void validate(const Triple &TT, const FeatureBitset &FeatureBits) {
       FeatureBits[RISCV::Feature64Bit])
     report_fatal_error("RV32 and RV64 can't be combined");
   // TODO: Support capability variant of R_RISCV_ADD
-  if (FeatureBits[RISCV::FeatureStdExtXCheri] && FeatureBits[RISCV::FeatureRelax])
+  if ((FeatureBits[RISCV::FeatureStdExtXCheri] ||
+       FeatureBits[RISCV::FeatureStdExtY]) &&
+      FeatureBits[RISCV::FeatureRelax])
     report_fatal_error("CHERI does not currently support linker relaxation");
 }
 
