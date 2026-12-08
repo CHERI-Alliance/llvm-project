@@ -22,8 +22,14 @@ class ArchSpecificValues(object):
                  base_architecture: str = None):
         self.hybrid_datalayout = datalayout
         self.purecap_datalayout = datalayout + b"-A200-P200-G200"
-        self.hybrid_softfloat_args = (" ".join(common_args + hybrid_sf_args)).encode("utf-8")
-        self.hybrid_hardfloat_args = (" ".join(common_args + hybrid_hf_args)).encode("utf-8")
+        if hybrid_sf_args is not None:
+            self.hybrid_softfloat_args = (" ".join(common_args + hybrid_sf_args)).encode("utf-8")
+        else:
+            self.hybrid_softfloat_args = None
+        if hybrid_hf_args is not None:
+            self.hybrid_hardfloat_args = (" ".join(common_args + hybrid_hf_args)).encode("utf-8")
+        else:
+            self.hybrid_hardfloat_args = None
         self.purecap_softfloat_args = (" ".join(common_args + purecap_sf_args)).encode("utf-8")
         self.purecap_hardfloat_args = (" ".join(common_args + purecap_hf_args)).encode("utf-8")
         self.cap_width = cap_width
@@ -75,8 +81,25 @@ RISCV64BakewellConfig = ArchSpecificValues(
     purecap_sf_args=["-target-abi", "l64pc128", "-mattr=+zcheripurecap,+cap-mode,-f,-d"],
     purecap_hf_args=["-target-abi", "l64pc128d", "-mattr=+zcheripurecap,+cap-mode,+f,+d"],
     datalayout=b"e-m:e-pf200:128:128:128:64-p:64:64-i64:64-i128:128-n64-S128")
+RISCV32YConfig = ArchSpecificValues(
+    "RISCV32Y", base_architecture="RISCV", cap_range=32, cap_width=64,
+    common_args=["-mtriple=riscv32", "--relocation-model=pic"],
+    hybrid_sf_args=None,
+    hybrid_hf_args=None,
+    purecap_sf_args=["-target-abi", "il32pc64", "-mattr=+y,+zyhybrid,+cap-mode,-f"],
+    purecap_hf_args=["-target-abi", "il32pc64f", "-mattr=+y,+zyhybrid,+cap-mode,+f"],
+    datalayout=b"e-m:e-pf200:64:64:64:32-p:32:32-i64:64-n32-S128")
+RISCV64YConfig = ArchSpecificValues(
+    "RISCV64Y", base_architecture="RISCV", cap_range=64, cap_width=128,
+    common_args=["-mtriple=riscv64", "--relocation-model=pic"],
+    hybrid_sf_args=None,
+    hybrid_hf_args=None,
+    purecap_sf_args=["-target-abi", "l64pc128", "-mattr=+y,+zyhybrid,+cap-mode,-f,-d"],
+    purecap_hf_args=["-target-abi", "l64pc128d", "-mattr=+y,+zyhybrid,+cap-mode,+f,+d"],
+    datalayout=b"e-m:e-pf200:128:128:128:64-p:64:64-i64:64-i128:128-n64-S128")
 
-ALL_ARCHITECTURES = [MIPSConfig, RISCV32Config, RISCV64Config, RISCV32BakewellConfig, RISCV64BakewellConfig]
+ALL_ARCHITECTURES = [MIPSConfig, RISCV32Config, RISCV64Config, RISCV32BakewellConfig, RISCV64BakewellConfig,
+                     RISCV32YConfig, RISCV64YConfig]
 ALL_ARCHITECTURE_IF_STRS = set([b"@IF-" + arch_def.name.encode() + b"@" for arch_def in ALL_ARCHITECTURES] + [
                             b"@IF-" + arch_def.base_name.encode() + b"@" for arch_def in ALL_ARCHITECTURES])
 ALL_ARCHITECTURE_IFNOT_STRS = set([b"@IFNOT-" + arch_def.name.encode() + b"@" for arch_def in ALL_ARCHITECTURES] + [
@@ -159,6 +182,9 @@ def update_one_test(test_name: str, input_file: typing.BinaryIO,
         result = subprocess.run(clang_preprocess.command(), stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True)
         processed_output = result.stdout.decode('utf-8')
 
+        # Hybrid-only tests shouldn't be written for RVY; they're pointless and
+        # break update_llc_test_checks.py
+        wrote_run_line = False
         for line in [(l+'\n').encode() for l in processed_output.splitlines()]:
             if b"!DO NOT AUTOGEN!" in line:
                 manual_checks_only = True
@@ -230,15 +256,32 @@ def update_one_test(test_name: str, input_file: typing.BinaryIO,
             # include it in their commandline
             converted_line = converted_line.replace(b"@PURECAP_DATALAYOUT@", arch_def.purecap_datalayout)
             converted_line = converted_line.replace(b"@HYBRID_DATALAYOUT@", arch_def.hybrid_datalayout)
-            converted_line = converted_line.replace(b"@HYBRID_SOFTFLOAT_ARGS@", arch_def.hybrid_softfloat_args)
-            converted_line = converted_line.replace(b"@HYBRID_HARDFLOAT_ARGS@", arch_def.hybrid_hardfloat_args)
+            if arch_def.hybrid_softfloat_args is None:
+                if b"@HYBRID_SOFTFLOAT_ARGS@" in converted_line:
+                    print("Skipping @HYBRID_SOFTFLOAT_ARGS@ line: ", line)
+                    continue
+            else:
+                converted_line = converted_line.replace(b"@HYBRID_SOFTFLOAT_ARGS@", arch_def.hybrid_softfloat_args)
+            if arch_def.hybrid_hardfloat_args is None:
+                if b"@HYBRID_HARDFLOAT_ARGS@" in converted_line:
+                    print("Skipping @HYBRID_HARDFLOAT_ARGS@ line: ", line)
+                    continue
+            else:
+                converted_line = converted_line.replace(b"@HYBRID_HARDFLOAT_ARGS@", arch_def.hybrid_hardfloat_args)
             converted_line = converted_line.replace(b"@PURECAP_SOFTFLOAT_ARGS@", arch_def.purecap_softfloat_args)
             converted_line = converted_line.replace(b"@PURECAP_HARDFLOAT_ARGS@", arch_def.purecap_hardfloat_args)
+            if b"RUN:" in converted_line:
+                wrote_run_line = True
             if args.verbose and converted_line != line:
                 print("Adjusted line:")
                 print("  Before:", line)
                 print("  After: ", converted_line)
             output_file.write(converted_line)
+    if not wrote_run_line:
+        assert arch_def.hybrid_softfloat_args is None or arch_def.hybrid_hardfloat_args is None
+        print("Removing generated hybrid-only test", output_file.name)
+        output_path.unlink()
+        return
     print("Wrote pre-processed test input to", output_file.name)
 
     if manual_checks_only:
