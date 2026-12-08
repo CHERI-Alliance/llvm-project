@@ -321,6 +321,7 @@ enum OperandType : unsigned {
   OPERAND_UIMM8_LSB000,
   OPERAND_UIMM8_GE32,
   OPERAND_UIMM9_LSB000,
+  OPERAND_UIMM9_YBNDSWI,
   OPERAND_UIMM10,
   OPERAND_UIMM10_LSB00_NONZERO,
   OPERAND_UIMM11,
@@ -516,6 +517,7 @@ struct CheriSysReg {
   bool IsExt;
 };
 
+#define GET_RVYSysRegsList_DECL
 #define GET_ZCheriSysRegsList_DECL
 #define GET_ZCheriAliasSysRegsList_DECL
 #include "RISCVGenSearchableTables.inc"
@@ -725,6 +727,14 @@ inline static bool getSpimm(unsigned RlistVal, unsigned &SpimmVal,
 
 void printRlist(unsigned SlistEncode, raw_ostream &OS);
 } // namespace RISCVZC
+
+namespace RISCV {
+inline bool isValidYBNDSWImm(int64_t Imm) {
+  return (Imm >= 1 && Imm <= 255) ||
+         (Imm >= 256 && Imm <= 504 && (Imm % 8) == 0) ||
+         (Imm >= 512 && Imm <= 4096 && (Imm % 16) == 0);
+}
+} // namespace RISCV
 
 } // namespace llvm
 
