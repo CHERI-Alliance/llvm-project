@@ -380,7 +380,12 @@ static DecodeStatus decodeCheriSysReg(MCInst &Inst, uint64_t Imm,
                                       int64_t Address,
                                       const MCDisassembler *Decoder) {
   assert(isUInt<12>(Imm) && "Invalid immediate");
-  const auto CheriSysReg = RISCVCheriSysReg::lookupCheriSysRegByEncoding(Imm);
+  const RISCVCheriSysReg::CheriSysReg *CheriSysReg;
+  const auto &STI = Decoder->getSubtargetInfo();
+  if (STI.hasFeature(RISCV::FeatureStdExtZCheriPureCap))
+    CheriSysReg = RISCVCheriSysReg::lookupZCheriSysRegByEncoding(Imm);
+  else
+    CheriSysReg = nullptr;
   if (!CheriSysReg)
     return MCDisassembler::Fail;
   Inst.addOperand(MCOperand::createImm(Imm));

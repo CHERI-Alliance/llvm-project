@@ -17,62 +17,89 @@
 
 
 class CheriSysReg<string name, bits<12> op> {
-    string Name = name;
-    bits<12> Encoding = op;
+  string Name = name;
+  bits<12> Encoding = op;
+  bit isExt = 0;
+  bit isZcheri = 1;
+  bit isZcheriAlias = 0;
 }
 
-def CheriSysRegsList : GenericTable {
+class ZCheriSysReg<string name, bits<12> op>
+    : CheriSysReg<name, op>;
+
+class ZCheriAliasSysReg<string name, bits<12> op>
+    : CheriSysReg<name, op> {
+  let isZcheri = 0;
+  let isZcheriAlias = 1;
+}
+
+multiclass CheriExtSysReg<string name, bits<12> op> {
+  let isExt = 1 in {
+    def C  : ZCheriSysReg<!strconcat(name, "c"), op>;
+    def CY : ZCheriAliasSysReg<name, op>;
+  }
+}
+
+multiclass CheriSysRegsList<string kind> {
+  def NAME # SysRegsList : GenericTable {
     let FilterClass = "CheriSysReg";
+    let FilterClassField = "is" # kind;
     let Fields = [
-        "Name", "Encoding"
+      "Name", "Encoding", "isExt"
     ];
+
     let PrimaryKey = [ "Encoding" ];
-    let PrimaryKeyName = "lookupCheriSysRegByEncoding";
+    let PrimaryKeyName = "lookup" # NAME # "SysRegByEncoding";
+  }
+
+  def lookup # NAME # SysRegByName : SearchIndex {
+    let Table = !cast<GenericTable>(NAME # "SysRegsList");
+    let Key = [ "Name" ];
+  }
 }
 
-def lookupCheriSysRegByName : SearchIndex {
-    let Table = CheriSysRegsList;
-    let Key = [ "Name" ];
-}
+defm ZCheri : CheriSysRegsList<"Zcheri">;
+defm ZCheriAlias : CheriSysRegsList<"ZcheriAlias">;
 
 //===----------------------------------------------------------------------===//
 // Debug-mode Cheri CSRs
 //===----------------------------------------------------------------------===//
-def : CheriSysReg<"dpcc", 0x7b1>;
-def : CheriSysReg<"dscratch0c", 0x7b2>;
-def : CheriSysReg<"dscratch1c", 0x7b3>;
-def : CheriSysReg<"dinfc", 0x7bd>;
+defm : CheriExtSysReg<"dpc", 0x7b1>;
+defm : CheriExtSysReg<"dscratch0", 0x7b2>;
+defm : CheriExtSysReg<"dscratch1", 0x7b3>;
+def : ZCheriSysReg<"dinfc", 0x7bd>;
+def : ZCheriAliasSysReg<"drootc", 0x7bd>;
 
 //===----------------------------------------------------------------------===//
 // Machine-mode Cheri CSRs
 //===----------------------------------------------------------------------===//
-def : CheriSysReg<"mtvecc", 0x305>;
-def : CheriSysReg<"mscratchc", 0x340>;
-def : CheriSysReg<"mepcc", 0x341>;
-def : CheriSysReg<"mtidc", 0x780>;
+defm : CheriExtSysReg<"mtvec", 0x305>;
+defm : CheriExtSysReg<"mscratch", 0x340>;
+defm : CheriExtSysReg<"mepc", 0x341>;
+def : ZCheriSysReg<"mtidc", 0x780>;
 
 //===----------------------------------------------------------------------===//
 // Supervisor-mode Cheri CSRs
 //===----------------------------------------------------------------------===//
-def : CheriSysReg<"stvecc", 0x105>;
-def : CheriSysReg<"sscratchc", 0x140>;
-def : CheriSysReg<"sepcc", 0x141>;
+defm : CheriExtSysReg<"stvec", 0x105>;
+defm : CheriExtSysReg<"sscratch", 0x140>;
+defm : CheriExtSysReg<"sepc", 0x141>;
 def : SysReg<"stval2", 0x14b>;
-def : CheriSysReg<"stidc", 0x580>;
+def : ZCheriSysReg<"stidc", 0x580>;
 
 //===----------------------------------------------------------------------===//
 // User-mode Cheri CSRs
 //===----------------------------------------------------------------------===//
-def : CheriSysReg<"jvtc", 0x017>;
-def : CheriSysReg<"utidc", 0x480>;
+defm : CheriExtSysReg<"jvt", 0x017>;
+def : ZCheriSysReg<"utidc", 0x480>;
 
 //===----------------------------------------------------------------------===//
 // Zcherihybrid CSRs
 //===----------------------------------------------------------------------===//
-def : CheriSysReg<"dddc", 0x7bc>;
-def : CheriSysReg<"mtdc", 0x74c>;
-def : CheriSysReg<"stdc", 0x163>;
-def CSR_DDC : CheriSysReg<"ddc" , 0x416>;
+def : ZCheriSysReg<"dddc", 0x7bc>;
+def : ZCheriSysReg<"mtdc", 0x74c>;
+def : ZCheriSysReg<"stdc", 0x163>;
+def CSR_DDC : ZCheriSysReg<"ddc", 0x416>;
 
 //===----------------------------------------------------------------------===//
 // Hypervisor Trap Handling
@@ -82,9 +109,9 @@ def : SysReg<"htval2", 0x64b>;
 //===----------------------------------------------------------------------===//
 // Virtual Supervisor Registers
 //===----------------------------------------------------------------------===//
-def : CheriSysReg<"vstvecc", 0x205>;
-def : CheriSysReg<"vsscratchc", 0x240>;
-def : CheriSysReg<"vsepcc", 0x241>;
-def : CheriSysReg<"vstdc", 0x245>;
+defm : CheriExtSysReg<"vstvec", 0x205>;
+defm : CheriExtSysReg<"vsscratch", 0x240>;
+defm : CheriExtSysReg<"vsepc", 0x241>;
+def : ZCheriSysReg<"vstdc", 0x245>;
 def : SysReg<"vstval2", 0x24b>;
-def : CheriSysReg<"vstidc", 0xa80>;
+def : ZCheriSysReg<"vstidc", 0xa80>;

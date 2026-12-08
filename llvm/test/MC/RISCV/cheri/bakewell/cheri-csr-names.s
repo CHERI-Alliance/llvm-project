@@ -23,10 +23,16 @@
 # CHECK-INST: csrrs ct2, dpcc, zero
 # CHECK-ENC: encoding: [0xf3,0x23,0x10,0x7b]
 # CHECK-INST-ALIAS: csrr ct2, dpcc
+# RVY alias
+# CHECK-INST: csrrs ct1, dpcc, zero
+# CHECK-ENC: encoding: [0x73,0x23,0x10,0x7b]
+# CHECK-INST-ALIAS: csrr ct1, dpcc
 # name
 csrrs ct1, dpcc, zero
 # uimm12
 csrrs ct2, 0x7b1, zero
+# RVY alias
+csrrs t1, dpc, zero
 
 # dscratch0c
 # name
@@ -37,10 +43,16 @@ csrrs ct2, 0x7b1, zero
 # CHECK-INST: csrrs ct2, dscratch0c, zero
 # CHECK-ENC: encoding: [0xf3,0x23,0x20,0x7b]
 # CHECK-INST-ALIAS: csrr ct2, dscratch0c
+# RVY alias
+# CHECK-INST: csrrs ct1, dscratch0c, zero
+# CHECK-ENC: encoding: [0x73,0x23,0x20,0x7b]
+# CHECK-INST-ALIAS: csrr ct1, dscratch0c
 # name
 csrrs ct1, dscratch0c, zero
 # uimm12
 csrrs ct2, 0x7b2, zero
+# RVY alias
+csrrs t1, dscratch0, zero
 
 # dscratch1c
 # name
@@ -51,10 +63,16 @@ csrrs ct2, 0x7b2, zero
 # CHECK-INST: csrrs ct2, dscratch1c, zero
 # CHECK-ENC: encoding: [0xf3,0x23,0x30,0x7b]
 # CHECK-INST-ALIAS: csrr ct2, dscratch1c
+# RVY alias
+# CHECK-INST: csrrs ct1, dscratch1c, zero
+# CHECK-ENC: encoding: [0x73,0x23,0x30,0x7b]
+# CHECK-INST-ALIAS: csrr ct1, dscratch1c
 # name
 csrrs ct1, dscratch1c, zero
 # uimm12
 csrrs ct2, 0x7b3, zero
+# RVY alias
+csrrs t1, dscratch1, zero
 
 # dinfc
 # name
@@ -65,10 +83,16 @@ csrrs ct2, 0x7b3, zero
 # CHECK-INST: csrrs ct2, dinfc, zero
 # CHECK-ENC: encoding: [0xf3,0x23,0xd0,0x7b]
 # CHECK-INST-ALIAS: csrr ct2, dinfc
+# RVY alias
+# CHECK-INST: csrrs ct1, dinfc, zero
+# CHECK-ENC: encoding: [0x73,0x23,0xd0,0x7b]
+# CHECK-INST-ALIAS: csrr ct1, dinfc
 # name
 csrrs ct1, dinfc, zero
 # uimm12
 csrrs ct2, 0x7bd, zero
+# RVY alias
+csrrs t1, drootc, zero
 
 # utidc
 # name
@@ -79,10 +103,16 @@ csrrs ct2, 0x7bd, zero
 # CHECK-INST: csrrs ct2, utidc, zero
 # CHECK-ENC: encoding: [0xf3,0x23,0x00,0x48]
 # CHECK-INST-ALIAS: csrr ct2, utidc
+# RVY alias
+# CHECK-INST: csrrs ct1, utidc, zero
+# CHECK-ENC: encoding: [0x73,0x23,0x00,0x48]
+# CHECK-INST-ALIAS: csrr ct1, utidc
 # name
 csrrs ct1, utidc, zero
 # uimm12
 csrrs ct2, 0x480, zero
+# RVY alias
+csrrs t1, utidc, zero
 
 # stidc
 # name
@@ -93,10 +123,16 @@ csrrs ct2, 0x480, zero
 # CHECK-INST: csrrs ct2, stidc, zero
 # CHECK-ENC: encoding: [0xf3,0x23,0x00,0x58]
 # CHECK-INST-ALIAS: csrr ct2, stidc
+# RVY alias
+# CHECK-INST: csrrs ct1, stidc, zero
+# CHECK-ENC: encoding: [0x73,0x23,0x00,0x58]
+# CHECK-INST-ALIAS: csrr ct1, stidc
 # name
 csrrs ct1, stidc, zero
 # uimm12
 csrrs ct2, 0x580, zero
+# RVY alias
+csrrs t1, stidc, zero
 
 
 ##################################
@@ -112,10 +148,16 @@ csrrs ct2, 0x580, zero
 # CHECK-INST: csrrs ct2, mtvecc, zero
 # CHECK-ENC: encoding: [0xf3,0x23,0x50,0x30]
 # CHECK-INST-ALIAS: csrr ct2, mtvecc
+# RVY alias
+# CHECK-INST: csrrs ct1, mtvecc, zero
+# CHECK-ENC: encoding: [0x73,0x23,0x50,0x30]
+# CHECK-INST-ALIAS: csrr ct1, mtvecc
 # name
 csrrs ct1, mtvecc, zero
 # uimm12
 csrrs ct2, 0x305, zero
+# RVY alias
+csrrs t1, mtvec, zero
 
 
 # mepcc
@@ -127,10 +169,16 @@ csrrs ct2, 0x305, zero
 # CHECK-INST: csrrs ct2, mepcc, zero
 # CHECK-ENC: encoding: [0xf3,0x23,0x10,0x34]
 # CHECK-INST-ALIAS: csrr ct2, mepcc
+# RVY alias
+# CHECK-INST: csrrs ct1, mepcc, zero
+# CHECK-ENC: encoding: [0x73,0x23,0x10,0x34]
+# CHECK-INST-ALIAS: csrr ct1, mepcc
 # name
 csrrs ct1, mepcc, zero
 # uimm12
 csrrs ct2, 0x341, zero
+# RVY alias
+csrrs t1, mepc, zero
 
 # mscratchc
 # name
@@ -141,10 +189,16 @@ csrrs ct2, 0x341, zero
 # CHECK-INST: csrrs ct2, mscratchc, zero
 # CHECK-ENC: encoding: [0xf3,0x23,0x00,0x34]
 # CHECK-INST-ALIAS: csrr ct2, mscratchc
+# RVY alias
+# CHECK-INST: csrrs ct1, mscratchc, zero
+# CHECK-ENC: encoding: [0x73,0x23,0x00,0x34]
+# CHECK-INST-ALIAS: csrr ct1, mscratchc
 # name
 csrrs ct1, mscratchc, zero
 # uimm12
 csrrs ct2, 0x340, zero
+# RVY alias
+csrrs t1, mscratch, zero
 
 # mtidc
 # name
@@ -155,10 +209,16 @@ csrrs ct2, 0x340, zero
 # CHECK-INST: csrrs ct2, mtidc, zero
 # CHECK-ENC: encoding: [0xf3,0x23,0x00,0x78]
 # CHECK-INST-ALIAS: csrr ct2, mtidc
+# RVY alias
+# CHECK-INST: csrrs ct1, mtidc, zero
+# CHECK-ENC: encoding: [0x73,0x23,0x00,0x78]
+# CHECK-INST-ALIAS: csrr ct1, mtidc
 # name
 csrrs ct1, mtidc, zero
 # uimm12
 csrrs ct2, 0x780, zero
+# RVY alias
+csrrs t1, mtidc, zero
 
 ##################################
 # Supervisor Information Registers
@@ -173,10 +233,16 @@ csrrs ct2, 0x780, zero
 # CHECK-INST: csrrs ct2, stvecc, zero
 # CHECK-ENC: encoding: [0xf3,0x23,0x50,0x10]
 # CHECK-INST-ALIAS: csrr ct2, stvecc
+# RVY alias
+# CHECK-INST: csrrs ct1, stvecc, zero
+# CHECK-ENC: encoding: [0x73,0x23,0x50,0x10]
+# CHECK-INST-ALIAS: csrr ct1, stvecc
 # name
 csrrs ct1, stvecc, zero
 # uimm12
 csrrs ct2, 0x105, zero
+# RVY alias
+csrrs t1, stvec, zero
 
 # sscratchc
 # name
@@ -187,10 +253,16 @@ csrrs ct2, 0x105, zero
 # CHECK-INST: csrrs ct2, sscratchc, zero
 # CHECK-ENC: encoding: [0xf3,0x23,0x00,0x14]
 # CHECK-INST-ALIAS: csrr ct2, sscratchc
+# RVY alias
+# CHECK-INST: csrrs ct1, sscratchc, zero
+# CHECK-ENC: encoding: [0x73,0x23,0x00,0x14]
+# CHECK-INST-ALIAS: csrr ct1, sscratchc
 # name
 csrrs ct1, sscratchc, zero
 # uimm12
 csrrs ct2, 0x140, zero
+# RVY alias
+csrrs t1, sscratch, zero
 
 # sepcc
 # name
@@ -201,10 +273,16 @@ csrrs ct2, 0x140, zero
 # CHECK-INST: csrrs ct2, sepcc, zero
 # CHECK-ENC: encoding: [0xf3,0x23,0x10,0x14]
 # CHECK-INST-ALIAS: csrr ct2, sepcc
+# RVY alias
+# CHECK-INST: csrrs ct1, sepcc, zero
+# CHECK-ENC: encoding: [0x73,0x23,0x10,0x14]
+# CHECK-INST-ALIAS: csrr ct1, sepcc
 # name
 csrrs ct1, sepcc, zero
 # uimm12
 csrrs ct2, 0x141, zero
+# RVY alias
+csrrs t1, sepc, zero
 
 # stval2
 # name
@@ -233,10 +311,16 @@ csrrs t2, 0x14b, zero
 # CHECK-INST: csrrs ct2, jvtc, zero
 # CHECK-ENC: encoding: [0xf3,0x23,0x70,0x01]
 # CHECK-INST-ALIAS: csrr ct2, jvtc
+# RVY alias
+# CHECK-INST: csrrs ct1, jvtc, zero
+# CHECK-ENC: encoding: [0x73,0x23,0x70,0x01]
+# CHECK-INST-ALIAS: csrr ct1, jvtc
 # name
 csrrs ct1, jvtc, zero
 # uimm12
 csrrs ct2, 0x017, zero
+# RVY alias
+csrrs t1, jvt, zero
 
 ##################################
 # Cheri Hybrid Registers
@@ -251,10 +335,16 @@ csrrs ct2, 0x017, zero
 # CHECK-INST: csrrs ct2, dddc, zero
 # CHECK-ENC: encoding: [0xf3,0x23,0xc0,0x7b]
 # CHECK-INST-ALIAS: csrr ct2, dddc
+# RVY alias
+# CHECK-INST: csrrs ct1, dddc, zero
+# CHECK-ENC: encoding: [0x73,0x23,0xc0,0x7b]
+# CHECK-INST-ALIAS: csrr ct1, dddc
 # name
 csrrs ct1, dddc, zero
 # uimm12
 csrrs ct2, 0x7bc, zero
+# RVY alias
+csrrs t1, dddc, zero
 
 # mtdc
 # name
@@ -293,10 +383,16 @@ csrrs ct2, 0x163, zero
 # CHECK-INST: csrrs ct2, ddc, zero
 # CHECK-ENC: encoding: [0xf3,0x23,0x60,0x41]
 # CHECK-INST-ALIAS: csrr ct2, ddc
+# RVY alias
+# CHECK-INST: csrrs ct1, ddc, zero
+# CHECK-ENC: encoding: [0x73,0x23,0x60,0x41]
+# CHECK-INST-ALIAS: csrr ct1, ddc
 # name
 csrrs ct1, ddc, zero
 # uimm12
 csrrs ct2, 0x416, zero
+# RVY alias
+csrrs t1, ddc, zero
 
 ##################################
 # Hypervisor Registers
@@ -329,10 +425,16 @@ csrrs t2, 0x64b, zero
 # CHECK-INST: csrrs ct2, vstvecc, zero
 # CHECK-ENC: encoding: [0xf3,0x23,0x50,0x20]
 # CHECK-INST-ALIAS: csrr ct2, vstvecc
+# RVY alias
+# CHECK-INST: csrrs ct1, vstvecc, zero
+# CHECK-ENC: encoding: [0x73,0x23,0x50,0x20]
+# CHECK-INST-ALIAS: csrr ct1, vstvecc
 # name
 csrrs ct1, vstvecc, zero
 # uimm12
 csrrs ct2, 0x205, zero
+# RVY alias
+csrrs t1, vstvec, zero
 
 # vsscratchc
 # name
@@ -343,10 +445,16 @@ csrrs ct2, 0x205, zero
 # CHECK-INST: csrrs ct2, vsscratchc, zero
 # CHECK-ENC: encoding: [0xf3,0x23,0x00,0x24]
 # CHECK-INST-ALIAS: csrr ct2, vsscratchc
+# RVY alias
+# CHECK-INST: csrrs ct1, vsscratchc, zero
+# CHECK-ENC: encoding: [0x73,0x23,0x00,0x24]
+# CHECK-INST-ALIAS: csrr ct1, vsscratchc
 # name
 csrrs ct1, vsscratchc, zero
 # uimm12
 csrrs ct2, 0x240, zero
+# RVY alias
+csrrs t1, vsscratch, zero
 
 # vsepcc
 # name
@@ -357,10 +465,16 @@ csrrs ct2, 0x240, zero
 # CHECK-INST: csrrs ct2, vsepcc, zero
 # CHECK-ENC: encoding: [0xf3,0x23,0x10,0x24]
 # CHECK-INST-ALIAS: csrr ct2, vsepcc
+# RVY alias
+# CHECK-INST: csrrs ct1, vsepcc, zero
+# CHECK-ENC: encoding: [0x73,0x23,0x10,0x24]
+# CHECK-INST-ALIAS: csrr ct1, vsepcc
 # name
 csrrs ct1, vsepcc, zero
 # uimm12
 csrrs ct2, 0x241, zero
+# RVY alias
+csrrs t1, vsepc, zero
 
 # vstdc
 # name
@@ -399,7 +513,13 @@ csrrs t2, 0x24b, zero
 # CHECK-INST: csrrs ct2, vstidc, zero
 # CHECK-ENC: encoding: [0xf3,0x23,0x00,0xa8]
 # CHECK-INST-ALIAS: csrr ct2, vstidc
+# RVY alias
+# CHECK-INST: csrrs ct1, vstidc, zero
+# CHECK-ENC: encoding: [0x73,0x23,0x00,0xa8]
+# CHECK-INST-ALIAS: csrr ct1, vstidc
 # name
 csrrs ct1, vstidc, zero
 # uimm12
 csrrs ct2, 0xa80, zero
+# RVY alias
+csrrs t1, vstidc, zero

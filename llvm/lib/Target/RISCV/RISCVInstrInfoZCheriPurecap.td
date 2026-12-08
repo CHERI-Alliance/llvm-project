@@ -143,6 +143,8 @@ def : InstAlias<"ymodew $rd, $rs1, $rs2", (SCMODE YGPR:$rd, YGPR:$rs1, GPR:$rs2)
 let Predicates = [HasZCheriHybrid] in {
 def MODESW_CAP : CheriModeSwitchInstr<0x9, OPC_OP, "modesw.cap">;
 def MODESW_INT : CheriModeSwitchInstr<0xA, OPC_OP, "modesw.int">;
+def : InstAlias<"ymodeswy", (MODESW_CAP), 0>;
+def : InstAlias<"ymodeswi", (MODESW_INT), 0>;
 } // HasZCheriHybrid
 
 //===----------------------------------------------------------------------===//
@@ -184,43 +186,6 @@ def : InstAlias<"yeq $rd, $cs1, $cs2", (SCEQ GPR:$rd, YGPR:$cs1, YGPR:$cs2), 0>;
 }
 
 //===----------------------------------------------------------------------===//
-// Control-Flow Instructions
-//===----------------------------------------------------------------------===//
-
-let isCall = 1, hasSideEffects = 0, mayLoad = 0, mayStore = 0 in {
-  let Predicates = [IsCapMode, HasZCheriPurecap], DecoderNamespace="CapModeOnly_" in {
-    def JALR_MODE_CAP : RVInstI<0b001, OPC_JALR, (outs GPR:$rd),
-                                (ins GPR:$rs1, immzero:$imm12),
-                                "jalr.mode", "$rd, ${imm12}(${rs1})">,
-                        Sched<[WriteJalr, ReadJalr]>;
-  } // Predicates = [IsCapMode, HasZCheriPurecap, NotHasZCheriHybrid]
-
-  let Predicates = [NotCapMode, HasZCheriHybrid] in {
-    def JALR_MODE_LEG : RVInstI<0b001, OPC_JALR, (outs GPCR:$rd),
-                                (ins GPCR:$rs1, immzero:$imm12),
-                                "jalr.mode", "$rd, ${imm12}(${rs1})">,
-                        Sched<[WriteJalr, ReadJalr]>;
-
-  } // Predicates = [NotCapMode, HasZCheriHybrid]
-} // isCall, hasSideEffects, mayLoad, mayStore
-
-let Predicates = [IsCapMode, HasZCheriPurecap] in {
-  def : InstAlias<"jalr.mode $rd, $rs1"            , (JALR_MODE_CAP GPR:$rd, GPR:$rs1, 0             ), 2>;
-  def : InstAlias<"jalr.mode $rs1"                 , (JALR_MODE_CAP X1     , GPR:$rs1, 0             ), 2>;
-  def : InstAlias<"jr.mode $rs1"                   , (JALR_MODE_CAP X0     , GPR:$rs1, 0             ), 2>;
-  def : InstAlias<"ret.mode"                  , (JALR_MODE_CAP X0     , X1      , 0             ), 2>;
-} // Predicates = [IsCapMode, HasZCheriPurecap]
-
-let Predicates = [NotCapMode, HasZCheriHybrid] in {
-  def : InstAlias<"jalr $rd, ${imm12}(${rs1})", (JALR_MODE_LEG GPCR:$rd, GPCR:$rs1, immzero:$imm12), 2>;
-  def : InstAlias<"jalr $rd, $rs1"            , (JALR_MODE_LEG GPCR:$rd, GPCR:$rs1, 0             ), 2>;
-  def : InstAlias<"jalr $rs1"                 , (JALR_MODE_LEG C1      , GPCR:$rs1, 0             ), 2>;
-  def : InstAlias<"jr $rs1"                   , (JALR_MODE_LEG C0      , GPCR:$rs1, 0             ), 2>;
-  def : InstAlias<"ret.mode"                  , (JALR_MODE_LEG C0      , C1       , 0             ), 2>;
-} // Predicates = [NotCapMode, HasZCheriHybrid]
-
-
-//===----------------------------------------------------------------------===//
 // Special Capabilty Register Access Instructions
 //===----------------------------------------------------------------------===//
 
@@ -236,35 +201,35 @@ def CHERI_CSRRCI: CheriCSR_ii<0b111, "csrrci">;
 }
 
 def : InstAlias<"csrr $cd, $csr",
-                (CHERI_CSRRS GPCR: $cd, cheri_csr_sysreg:$csr,           X0)>;
+                (CHERI_CSRRS RVYCompatGPCR:$cd, cheri_csr_sysreg:$csr,                X0)>;
 def : InstAlias<"csrw $csr, $cs",
-                (CHERI_CSRRW        C0, cheri_csr_sysreg:$csr,     GPCR:$cs)>;
-def : InstAlias<"csrs $csr, $cs",
-                (CHERI_CSRRS        C0, cheri_csr_sysreg:$csr,      GPR:$cs)>;
-def : InstAlias<"csrc $csr, $cs",
-                (CHERI_CSRRC        C0, cheri_csr_sysreg:$csr,      GPR:$cs)>;
+                (CHERI_CSRRW                C0, cheri_csr_sysreg:$csr, RVYCompatGPCR:$cs)>;
+def : InstAlias<"csrs $csr, $rs",
+                (CHERI_CSRRS                C0, cheri_csr_sysreg:$csr,           GPR:$rs)>;
+def : InstAlias<"csrc $csr, $rs",
+                (CHERI_CSRRC                C0, cheri_csr_sysreg:$csr,           GPR:$rs)>;
 
 def : InstAlias<"csrwi $csr, $imm",
-                (CHERI_CSRRWI       C0, cheri_csr_sysreg:$csr,   uimm5:$imm)>;
+                (CHERI_CSRRWI C0, cheri_csr_sysreg:$csr, uimm5:$imm)>;
 def : InstAlias<"csrsi $csr, $imm",
-                (CHERI_CSRRSI       C0, cheri_csr_sysreg:$csr,   uimm5:$imm)>;
+                (CHERI_CSRRSI C0, cheri_csr_sysreg:$csr, uimm5:$imm)>;
 def : InstAlias<"csrci $csr, $imm",
-                (CHERI_CSRRCI       C0, cheri_csr_sysreg:$csr,   uimm5:$imm)>;
+                (CHERI_CSRRCI C0, cheri_csr_sysreg:$csr, uimm5:$imm)>;
 
 let EmitPriority = 0 in {
 def : InstAlias<"csrw $csr, $imm",
-                (CHERI_CSRRWI       C0, cheri_csr_sysreg:$csr,   uimm5:$imm)>;
+                (CHERI_CSRRWI C0, cheri_csr_sysreg:$csr, uimm5:$imm)>;
 def : InstAlias<"csrs $csr, $imm",
-                (CHERI_CSRRSI       C0, cheri_csr_sysreg:$csr,   uimm5:$imm)>;
+                (CHERI_CSRRSI C0, cheri_csr_sysreg:$csr, uimm5:$imm)>;
 def : InstAlias<"csrc $csr, $imm",
-                (CHERI_CSRRCI       C0, cheri_csr_sysreg:$csr,   uimm5:$imm)>;
+                (CHERI_CSRRCI C0, cheri_csr_sysreg:$csr, uimm5:$imm)>;
 
 def : InstAlias<"csrrw $cd, $csr, $imm",
-                (CHERI_CSRRWI GPCR:$cd, cheri_csr_sysreg:$csr,   uimm5:$imm)>;
+                (CHERI_CSRRWI RVYCompatGPCR:$cd, cheri_csr_sysreg:$csr, uimm5:$imm)>;
 def : InstAlias<"csrrs $cd, $csr, $imm",
-                (CHERI_CSRRSI GPCR:$cd, cheri_csr_sysreg:$csr,   uimm5:$imm)>;
+                (CHERI_CSRRSI RVYCompatGPCR:$cd, cheri_csr_sysreg:$csr, uimm5:$imm)>;
 def : InstAlias<"csrrc $cd, $csr, $imm",
-                (CHERI_CSRRCI GPCR:$cd, cheri_csr_sysreg:$csr,   uimm5:$imm)>;
+                (CHERI_CSRRCI RVYCompatGPCR:$cd, cheri_csr_sysreg:$csr, uimm5:$imm)>;
 }
 
 } // Predicates = [HasZCheriPurecap]
@@ -454,7 +419,6 @@ def : PatGpcrGpr<int_cheri_cap_flags_set, SCMODE>;
 let Predicates = [IsPureCapABI, HasZCheriPurecap] in {
 def : Pat<(inttoptr (XLenVT GPR:$rs2)), (CADD C0, GPR:$rs2)>;
 def : Pat<(inttoptr simm12:$imm12), (CADDI C0, simm12:$imm12)>;
-def : Pat<(XLenVT (ptrtoint GPCR:$rs1)), (PseudoCGetAddr GPCR:$rs1)>;
 }
 
 let Predicates = [HasZCheriPurecap] in {
@@ -465,13 +429,15 @@ def : PatGpr<int_cheri_representable_alignment_mask, CRAM_>;
 
 /// Assertion Instructions
 
+let Predicates = [HasZCheriPurecap] in {
 def : PatGpcrGpcr<riscv_cap_subset_test, SCSS, XLenVT>;
 def : PatGpcrGpcr<riscv_cap_equal_exact, SCEQ, XLenVT>;
+}
 
 /// Special Capability Register Access Instructions
 
-let Predicates = [HasZCheriPurecap, HasZCheriHybrid] in
-def : Pat<(int_cheri_ddc_get), (CHERI_CSRRC CSR_DDC.Encoding, (XLenVT X0))>;
+let Predicates = [HasZCheriHybrid] in
+def : Pat<(int_cheri_ddc_get), (CHERI_CSRRS CSR_DDC.Encoding, (XLenVT X0))>;
 
 
 // Pseudo instruction to handle getting pcc when in integer mode
@@ -588,11 +554,9 @@ def CHLV_HU  : CHLoad_r<0b0110010, 0b00001, "hlv.hu">, Sched<[]>;
 def CHLVX_HU : CHLoad_r<0b0110010, 0b00011, "hlvx.hu">, Sched<[]>;
 def CHLV_W   : CHLoad_r<0b0110100, 0b00000, "hlv.w">, Sched<[]>;
 def CHLVX_WU : CHLoad_r<0b0110100, 0b00011, "hlvx.wu">, Sched<[]>;
-def CHLV_C   : CHLoad_r<0b0111000, 0b00000, "hlv.c">, Sched<[]>;
 def CHSV_B   : CHStore_rr<0b0110001, "hsv.b">, Sched<[]>;
 def CHSV_H   : CHStore_rr<0b0110011, "hsv.h">, Sched<[]>;
 def CHSV_W   : CHStore_rr<0b0110101, "hsv.w">, Sched<[]>;
-def CHSV_C   : CHStore_rr<0b0111001, "hsv.c">, Sched<[]>;
 }
 let Predicates = [IsRV64, HasStdExtH, HasZCheriPurecap, IsCapMode] in {
 def CHLV_WU  : CHLoad_r<0b0110100, 0b00001, "hlv.wu">, Sched<[]>;
@@ -600,10 +564,20 @@ def CHLV_D   : CHLoad_r<0b0110110, 0b00000, "hlv.d">, Sched<[]>;
 def CHSV_D   : CHStore_rr<0b0110111, "hsv.d">, Sched<[]>;
 }
 }
+let Predicates = [HasStdExtH, HasZCheriPurecap, IsCapMode] in {
+let DecoderNamespace = "CapModeOnly_" in {
+def CHLV_C   : CHLoad_r<0b0111000, 0b00000, "hlv.c", GPCR>, Sched<[]>;
+def CHSV_C   : CHStore_rr<0b0111001, "hsv.c", GPCR>, Sched<[]>;
+}
+def : InstAlias<"hlv.y $rd, $rs1", (CHLV_C YGPR:$rd, YGPRMemZeroOffset:$rs1)>;
+def : InstAlias<"hsv.y $rs2, $rs1", (CHSV_C YGPR:$rs2, YGPRMemZeroOffset:$rs1)>;
+}
 
 let Predicates = [HasStdExtH, HasZCheriPurecap, NotCapMode] in {
-def HLV_C    : CHLoad_r<0b0111000, 0b00000, "hlv.c", GPRMemZeroOffset>, Sched<[]>;
-def HSV_C    : CHStore_rr<0b0111001, "hsv.c", GPRMemZeroOffset>, Sched<[]>;
+def HLV_C    : HLoad_r<0b0111000, 0b00000, "hlv.c", GPCR>, Sched<[]>;
+def HSV_C    : HStore_rr<0b0111001, "hsv.c", GPCR>, Sched<[]>;
+def : InstAlias<"hlv.y $rd, $rs1", (HLV_C YGPR:$rd, GPRMemZeroOffset:$rs1)>;
+def : InstAlias<"hsv.y $rs2, $rs1", (HSV_C YGPR:$rs2, GPRMemZeroOffset:$rs1)>;
 }
 
 //===----------------------------------------------------------------------===//

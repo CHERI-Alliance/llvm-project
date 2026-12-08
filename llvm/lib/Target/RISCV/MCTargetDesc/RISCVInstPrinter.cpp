@@ -147,11 +147,16 @@ void RISCVInstPrinter::printCheriCSRSystemRegister(const MCInst *MI,
                                                    const MCSubtargetInfo &STI,
                                                    raw_ostream &O) {
   unsigned Imm = MI->getOperand(OpNo).getImm();
-  auto CheriSysReg = RISCVCheriSysReg::lookupCheriSysRegByEncoding(Imm);
-  if(CheriSysReg)
-    O << CheriSysReg->Name;
-  else 
-    O << Imm;
+  const RISCVCheriSysReg::CheriSysReg *Reg;
+  if (STI.hasFeature(RISCV::FeatureStdExtZCheriPureCap))
+    Reg = RISCVCheriSysReg::lookupZCheriSysRegByEncoding(Imm);
+  else
+    Reg = nullptr;
+  if (Reg) {
+    markup(O, Markup::Register) << Reg->Name;
+    return;
+  }
+  markup(O, Markup::Register) << formatImm(Imm);
 }
 
 void RISCVInstPrinter::printFenceArg(const MCInst *MI, unsigned OpNo,
