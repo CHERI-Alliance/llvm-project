@@ -3,12 +3,12 @@ name: Build and Package
 on:
   workflow_dispatch:
   push:
-    branches: [ "master", "dev" ]
+    branches: [ "master", "dev", "codasip-cheri-riscv-20" ]
 
 jobs:
   build_docker_image:
     name: Build Docker Image for CI
-    if: github.repository_owner == 'CTSRD-CHERI'
+    if: github.repository_owner == 'CTSRD-CHERI' || github.repository_owner == 'CHERI-Alliance'
     runs-on: ubuntu-24.04
     permissions:
       contents: read
