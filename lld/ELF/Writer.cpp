@@ -2766,6 +2766,11 @@ Writer<ELFT>::createPhdrs(Partition &part) {
     // they may no longer implicitly be the start of the first (or any other)
     // RW PT_LOAD (specifically if there's at least one RW(PCC,RELRO) section);
     // for why this is needed see fixSectionAlignments.
+    //
+    // Similarly, with PCC-based sorting RW(PCC,RELRO) sections come after the
+    // RW(PCC,non-RELRO) ones, so we start a new segment at the start of the
+    // RELRO region to place it on separate pages. Only do this when PCC bounds
+    // are in use so as to not change the layout for non-CHERI links.
     uint64_t newFlags = computeFlags(ctx, sec->getPhdrFlags());
     uint64_t incompatible = flags ^ newFlags;
     if (!(newFlags & PF_W)) {
@@ -2782,7 +2787,8 @@ Writer<ELFT>::createPhdrs(Partition &part) {
 
     bool sameLMARegion =
         load && !sec->lmaExpr && sec->lmaRegion == load->firstSec->lmaRegion;
-    if (load && sec != relRo->firstSec && sec != relroEnd &&
+    bool pccSorted = ctx.in.pccPadding && ctx.in.pccPadding->isNeeded();
+    if (load && !(pccSorted && sec == relRo->firstSec) && sec != relroEnd &&
         sec->memRegion == load->firstSec->memRegion &&
         ((load->firstSec->flags & SHF_TLS) || !(sec->flags & SHF_TLS)) &&
         (sameLMARegion || load->lastSec == ctx.out.programHeaders.get()) &&
