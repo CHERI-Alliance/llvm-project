@@ -2588,29 +2588,29 @@ def : CompressPat<(CSD GPR:$rs2, RVYCompatCSPMem:$rs1, uimm9_lsb000:$imm),
 
 let DecoderNamespace = "CapModeOnly_" in {
 
-let Predicates = [HasStdExtZba, HasZCheriPurecapOrCheri, IsCapMode] in {
+let Predicates = [HasStdExtZba, HasZCheriPurecap, IsCapMode] in {
 def C_SH1ADD : C_ALU_rr<0b0010000, 0b010, "sh1add">,
              Sched<[WriteSHXADD, ReadSHXADD, ReadSHXADD]>;
 def C_SH2ADD : C_ALU_rr<0b0010000, 0b100, "sh2add">,
              Sched<[WriteSHXADD, ReadSHXADD, ReadSHXADD]>;
 def C_SH3ADD : C_ALU_rr<0b0010000, 0b110, "sh3add">,
              Sched<[WriteSHXADD, ReadSHXADD, ReadSHXADD]>;
-} // Predicates = [HasStdExtZba, HasZCheriPurecapOrCheri, IsCapMode]
+} // Predicates = [HasStdExtZba, HasZCheriPurecap, IsCapMode]
 
-let Predicates = [HasStdExtZba, IsRV64, HasZCheriPurecapOrCheri, IsCapMode] in {
+let Predicates = [HasStdExtZba, IsRV64, HasZCheriPurecap, IsCapMode] in {
 def C_SH1ADD_UW : C_ALUW_rr<0b0010000, 0b010, "sh1add.uw">,
                   Sched<[WriteSHXADD32, ReadSHXADD32, ReadSHXADD32]>;
 def C_SH2ADD_UW : C_ALUW_rr<0b0010000, 0b100, "sh2add.uw">,
                   Sched<[WriteSHXADD32, ReadSHXADD32, ReadSHXADD32]>;
 def C_SH3ADD_UW : C_ALUW_rr<0b0010000, 0b110, "sh3add.uw">,
                   Sched<[WriteSHXADD32, ReadSHXADD32, ReadSHXADD32]>;
-} // Predicates = [HasStdExtZba, IsRV64, HasZCheriPurecapOrCheri, IsCapMode]
+} // Predicates = [HasStdExtZba, IsRV64, HasZCheriPurecap, IsCapMode]
 
 
 } // DecoderNamespace = "CapModeOnly_"
 
 
-let Predicates = [HasStdExtZba, HasZCheriPurecapOrCheri, IsCapMode] in {
+let Predicates = [HasStdExtZba, HasZCheriPurecap, IsCapMode] in {
 
 foreach i = {1,2,3} in {
   defvar shxadd = !cast<Instruction>("C_SH"#i#"ADD");
@@ -2646,16 +2646,27 @@ defm : ZbaMultPat<24, C_SH3ADD, C_SH1ADD>;
 defm : ZbaMultPat<40, C_SH3ADD, C_SH2ADD>;
 defm : ZbaMultPat<72, C_SH3ADD, C_SH3ADD>;
 
-} // Predicates = [HasStdExtZba, HasZCheriPurecapOrCheri, IsCapMode]
+} // Predicates = [HasStdExtZba, HasZCheriPurecap, IsCapMode]
 
-let Predicates = [HasStdExtZba, HasZCheriPurecapOrCheri, IsRV64, IsCapMode] in {
+// Integer shift-and-add for use after register allocation (e.g. when scaling
+// VLENB in frame lowering). With Zcheripurecap in capability mode the SHxADD
+// encodings are the capability forms, which give the integer result in the
+// address field when the sources hold integers, so these expand to C_SHxADD on
+// the containing capability registers.
+let Predicates = [HasStdExtZba, HasZCheriPurecap, IsCapMode],
+    hasSideEffects = 0, mayLoad = 0, mayStore = 0, Size = 4 in
+foreach i = {1,2,3} in
+def PseudoCapModeSH#i#ADD : Pseudo<(outs GPR:$rd), (ins GPR:$rs1, GPR:$rs2), []>,
+                            Sched<[WriteSHXADD, ReadSHXADD, ReadSHXADD]>;
+
+let Predicates = [HasStdExtZba, HasZCheriPurecap, IsRV64, IsCapMode] in {
 def : Pat<(cptradd GPCR:$rs2, (shl (and (XLenVT GPR:$rs1), 0xFFFFFFFF), (i64 1))),
           (C_SH1ADD_UW GPR:$rs1, GPCR:$rs2)>;
 def : Pat<(cptradd GPCR:$rs2, (shl (and (XLenVT GPR:$rs1), 0xFFFFFFFF), (i64 2))),
           (C_SH2ADD_UW GPR:$rs1, GPCR:$rs2)>;
 def : Pat<(cptradd GPCR:$rs2, (shl (and (XLenVT GPR:$rs1), 0xFFFFFFFF), (i64 3))),
           (C_SH3ADD_UW GPR:$rs1, GPCR:$rs2)>;
-} // Predicates = [HasStdExtZba, HasZCheriPurecapOrCheri, IsRV64, IsCapMode]
+} // Predicates = [HasStdExtZba, HasZCheriPurecap, IsRV64, IsCapMode]
 
 //===----------------------------------------------------------------------===//
 // Zish4add
@@ -2705,7 +2716,8 @@ def : Pat<(XLenVT (add_non_imm12 (shl GPR:$rs1, (XLenVT 4)), GPR:$rs2)),
 defm : ZbaMultPat<272, C_SH4ADD, C_SH4ADD>;
 }
 
-let Predicates = [HasStdExtZish4add, HasStdExtZba, IsCapMode, IsRV64] in {
+let Predicates = [HasStdExtZish4add, HasStdExtZba, HasZCheriPurecap, IsCapMode,
+                  IsRV64] in {
 defm : ZbaMultPat<34 , C_SH1ADD, C_SH4ADD>;
 defm : ZbaMultPat<68 , C_SH2ADD, C_SH4ADD>;
 defm : ZbaMultPat<136, C_SH3ADD, C_SH4ADD>;

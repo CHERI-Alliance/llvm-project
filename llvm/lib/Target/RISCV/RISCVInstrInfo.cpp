@@ -4174,13 +4174,13 @@ void RISCVInstrInfo::mulImm(MachineFunction &MF, MachineBasicBlock &MBB,
     unsigned Opc;
     uint32_t ShiftAmount;
     if (Amount % 9 == 0) {
-      Opc = RISCV::SH3ADD;
+      Opc = RISCVCheriZba::getSHXADDOpcode(3, STI);
       ShiftAmount = Log2_64(Amount / 9);
     } else if (Amount % 5 == 0) {
-      Opc = RISCV::SH2ADD;
+      Opc = RISCVCheriZba::getSHXADDOpcode(2, STI);
       ShiftAmount = Log2_64(Amount / 5);
     } else if (Amount % 3 == 0) {
-      Opc = RISCV::SH1ADD;
+      Opc = RISCVCheriZba::getSHXADDOpcode(1, STI);
       ShiftAmount = Log2_64(Amount / 3);
     } else {
       llvm_unreachable("implied by if-clause");

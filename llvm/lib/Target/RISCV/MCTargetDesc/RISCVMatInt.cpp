@@ -7,6 +7,7 @@
 //===----------------------------------------------------------------------===//
 
 #include "RISCVMatInt.h"
+#include "MCTargetDesc/RISCVBaseInfo.h"
 #include "MCTargetDesc/RISCVMCTargetDesc.h"
 #include "llvm/ADT/APInt.h"
 #include "llvm/MC/MCInstBuilder.h"
@@ -362,13 +363,13 @@ InstSeq generateInstSeq(int64_t Val, const MCSubtargetInfo &STI) {
     // Select the opcode and divisor.
     if ((Val % 3) == 0 && isInt<32>(Val / 3)) {
       Div = 3;
-      Opc = RISCV::SH1ADD;
+      Opc = RISCVCheriZba::getSHXADDOpcode(1, STI);
     } else if ((Val % 5) == 0 && isInt<32>(Val / 5)) {
       Div = 5;
-      Opc = RISCV::SH2ADD;
+      Opc = RISCVCheriZba::getSHXADDOpcode(2, STI);
     } else if ((Val % 9) == 0 && isInt<32>(Val / 9)) {
       Div = 9;
-      Opc = RISCV::SH3ADD;
+      Opc = RISCVCheriZba::getSHXADDOpcode(3, STI);
     }
     // Build the new instruction sequence.
     if (Div > 0) {
@@ -384,13 +385,13 @@ InstSeq generateInstSeq(int64_t Val, const MCSubtargetInfo &STI) {
       Div = 0;
       if (isInt<32>(Hi52 / 3) && (Hi52 % 3) == 0) {
         Div = 3;
-        Opc = RISCV::SH1ADD;
+        Opc = RISCVCheriZba::getSHXADDOpcode(1, STI);
       } else if (isInt<32>(Hi52 / 5) && (Hi52 % 5) == 0) {
         Div = 5;
-        Opc = RISCV::SH2ADD;
+        Opc = RISCVCheriZba::getSHXADDOpcode(2, STI);
       } else if (isInt<32>(Hi52 / 9) && (Hi52 % 9) == 0) {
         Div = 9;
-        Opc = RISCV::SH3ADD;
+        Opc = RISCVCheriZba::getSHXADDOpcode(3, STI);
       }
       // Build the new instruction sequence.
       if (Div > 0) {
@@ -447,6 +448,15 @@ void generateMCInstSeq(int64_t Val, const MCSubtargetInfo &STI,
                           .addReg(RISCV::X0));
       break;
     case RISCVMatInt::RegReg:
+      // The MC layer cannot emit pseudos, so expand PseudoCapModeSHxADD here.
+      if (unsigned CapOpc =
+              RISCVCheriZba::getCapModeSHXADDExpansion(Inst.getOpcode())) {
+        Insts.push_back(MCInstBuilder(CapOpc)
+                            .addReg(DestReg - RISCV::X0 + RISCV::C0)
+                            .addReg(SrcReg)
+                            .addReg(SrcReg - RISCV::X0 + RISCV::C0));
+        break;
+      }
       Insts.push_back(MCInstBuilder(Inst.getOpcode())
                           .addReg(DestReg)
                           .addReg(SrcReg)
@@ -529,6 +539,9 @@ OpndKind Inst::getOpndKind() const {
   case RISCV::SH1ADD:
   case RISCV::SH2ADD:
   case RISCV::SH3ADD:
+  case RISCV::PseudoCapModeSH1ADD:
+  case RISCV::PseudoCapModeSH2ADD:
+  case RISCV::PseudoCapModeSH3ADD:
   case RISCV::PACK:
     return RISCVMatInt::RegReg;
   case RISCV::ADDI:

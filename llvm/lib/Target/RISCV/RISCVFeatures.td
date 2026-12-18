@@ -1487,6 +1487,12 @@ def NotCapMode : Predicate<"!Subtarget->isCapMode()">,
                            AssemblerPredicate<(all_of (not FeatureCapMode)),
                            "Integer Pointer Mode">;
 
+def NotHasZCheriPurecapAndCapMode
+    : Predicate<"!(Subtarget->hasStdExtZCheriPureCap() && Subtarget->isCapMode())">,
+      AssemblerPredicate<
+        (any_of (not FeatureStdExtZCheriPureCap), (not FeatureCapMode)),
+        "NotHasZCheriPurecapAndCapMode">;
+
 def IsPureCapABI
     : Predicate<"RISCVABI::isCheriPureCapABI(Subtarget->getTargetABI())">;
 def NotPureCapABI

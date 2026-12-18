@@ -70,6 +70,8 @@ private:
                              MachineBasicBlock::iterator MBBI,
                              MachineBasicBlock::iterator &NextMBBI);
   bool expandCGetAddr(MachineBasicBlock &MBB, MachineBasicBlock::iterator MBBI);
+  bool expandCapModeSHXADD(MachineBasicBlock &MBB,
+                           MachineBasicBlock::iterator MBBI);
   bool expandCheriPccGetIntMode(MachineBasicBlock &MBB,
                          MachineBasicBlock::iterator MBBI,
                          MachineBasicBlock::iterator &NextMBBI);
@@ -139,6 +141,10 @@ bool RISCVExpandPseudo::expandMI(MachineBasicBlock &MBB,
   switch (MBBI->getOpcode()) {
   case RISCV::PseudoCGetAddr:
     return expandCGetAddr(MBB, MBBI);
+  case RISCV::PseudoCapModeSH1ADD:
+  case RISCV::PseudoCapModeSH2ADD:
+  case RISCV::PseudoCapModeSH3ADD:
+    return expandCapModeSHXADD(MBB, MBBI);
   case RISCV::PseudoCLLC:
     return expandCapLoadLocalCap(MBB, MBBI, NextMBBI);
   case RISCV::PseudoCLGC:
@@ -315,6 +321,27 @@ bool RISCVExpandPseudo::expandCapLoadTLSGDCap(
                           : HasZCheriPurecap ? RISCV::CADDI
                                              : RISCV::CIncOffsetImm;
   return expandAuipccInstPair(MBB, MBBI, NextMBBI, FlagsHi, SecondOpcode);
+}
+
+bool RISCVExpandPseudo::expandCapModeSHXADD(MachineBasicBlock &MBB,
+                                            MachineBasicBlock::iterator MBBI) {
+  const TargetRegisterInfo *TRI =
+      MBB.getParent()->getSubtarget<RISCVSubtarget>().getRegisterInfo();
+
+  const MachineOperand &Rd = MBBI->getOperand(0);
+  const MachineOperand &Rs1 = MBBI->getOperand(1);
+  const MachineOperand &Rs2 = MBBI->getOperand(2);
+  Register DestCap = TRI->getMatchingSuperReg(Rd.getReg(), RISCV::sub_cap_addr,
+                                              &RISCV::GPCRRegClass);
+  Register SrcCap = TRI->getMatchingSuperReg(Rs2.getReg(), RISCV::sub_cap_addr,
+                                             &RISCV::GPCRRegClass);
+  unsigned Opcode = RISCVCheriZba::getCapModeSHXADDExpansion(MBBI->getOpcode());
+  BuildMI(MBB, MBBI, MBBI->getDebugLoc(), TII->get(Opcode), DestCap)
+      .addReg(Rs1.getReg(), getKillRegState(Rs1.isKill()))
+      .addReg(SrcCap, getKillRegState(Rs2.isKill()))
+      .setMIFlags(MBBI->getFlags());
+  MBBI->eraseFromParent();
+  return true;
 }
 
 bool RISCVExpandPseudo::expandCGetAddr(MachineBasicBlock &MBB,
