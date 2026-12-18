@@ -606,6 +606,21 @@ parseFeatureBits(bool IsRV64, const FeatureBitset &FeatureBits);
 
 } // namespace RISCVFeatures
 
+// With Zcheripurecap in capability mode the Zba SHxADD encodings are the
+// capability forms (C_SHxADD), so integer shift-and-add uses the
+// PseudoCapModeSHxADD pseudos. These have GPR operands and are implemented by
+// the capability form on the capability registers containing the operands,
+// which gives the integer result in the address field.
+namespace RISCVCheriZba {
+// The opcode for an integer shift-and-add by ShAmt (1-3): SHxADD, or
+// PseudoCapModeSHxADD with Zcheripurecap in capability mode.
+unsigned getSHXADDOpcode(unsigned ShAmt, const MCSubtargetInfo &STI);
+
+// If Opcode is a PseudoCapModeSHxADD, return the C_SHxADD implementing it,
+// otherwise 0.
+unsigned getCapModeSHXADDExpansion(unsigned Opcode);
+} // namespace RISCVCheriZba
+
 namespace RISCVRVC {
 bool compress(MCInst &OutInst, const MCInst &MI, const MCSubtargetInfo &STI);
 bool uncompress(MCInst &OutInst, const MCInst &MI, const MCSubtargetInfo &STI);

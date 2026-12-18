@@ -180,6 +180,35 @@ parseFeatureBits(bool IsRV64, const FeatureBitset &FeatureBits) {
 #define GEN_COMPRESS_INSTR
 #include "RISCVGenCompressInstEmitter.inc"
 
+unsigned RISCVCheriZba::getSHXADDOpcode(unsigned ShAmt,
+                                        const MCSubtargetInfo &STI) {
+  bool CapMode = STI.hasFeature(RISCV::FeatureStdExtZCheriPureCap) &&
+                 STI.hasFeature(RISCV::FeatureCapMode);
+  switch (ShAmt) {
+  default:
+    llvm_unreachable("Unexpected shift amount");
+  case 1:
+    return CapMode ? RISCV::PseudoCapModeSH1ADD : RISCV::SH1ADD;
+  case 2:
+    return CapMode ? RISCV::PseudoCapModeSH2ADD : RISCV::SH2ADD;
+  case 3:
+    return CapMode ? RISCV::PseudoCapModeSH3ADD : RISCV::SH3ADD;
+  }
+}
+
+unsigned RISCVCheriZba::getCapModeSHXADDExpansion(unsigned Opcode) {
+  switch (Opcode) {
+  default:
+    return 0;
+  case RISCV::PseudoCapModeSH1ADD:
+    return RISCV::C_SH1ADD;
+  case RISCV::PseudoCapModeSH2ADD:
+    return RISCV::C_SH2ADD;
+  case RISCV::PseudoCapModeSH3ADD:
+    return RISCV::C_SH3ADD;
+  }
+}
+
 bool RISCVRVC::compress(MCInst &OutInst, const MCInst &MI,
                         const MCSubtargetInfo &STI) {
   return compressInst(OutInst, MI, STI);

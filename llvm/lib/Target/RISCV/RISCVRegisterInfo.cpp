@@ -276,8 +276,7 @@ void RISCVRegisterInfo::adjustReg(MachineBasicBlock &MBB,
 
     if (ScalableAdjOpc == RISCV::ADD && ST.hasStdExtZba() &&
         (NumOfVReg == 2 || NumOfVReg == 4 || NumOfVReg == 8)) {
-      unsigned Opc = NumOfVReg == 2 ? RISCV::SH1ADD :
-        (NumOfVReg == 4 ? RISCV::SH2ADD : RISCV::SH3ADD);
+      unsigned Opc = RISCVCheriZba::getSHXADDOpcode(Log2_32(NumOfVReg), ST);
       BuildMI(MBB, II, DL, TII->get(Opc), DestReg)
           .addReg(ScratchReg, RegState::Kill).addReg(SrcReg)
           .setMIFlag(Flag);
@@ -335,10 +334,10 @@ void RISCVRegisterInfo::adjustReg(MachineBasicBlock &MBB,
   if (ST.hasStdExtZba() && (Val & 0xFFF) != 0 && !IsPureCapABI) {
     unsigned Opc = 0;
     if (isShiftedInt<12, 3>(Val)) {
-      Opc = RISCV::SH3ADD;
+      Opc = RISCVCheriZba::getSHXADDOpcode(3, ST);
       Val = Val >> 3;
     } else if (isShiftedInt<12, 2>(Val)) {
-      Opc = RISCV::SH2ADD;
+      Opc = RISCVCheriZba::getSHXADDOpcode(2, ST);
       Val = Val >> 2;
     }
     if (Opc) {

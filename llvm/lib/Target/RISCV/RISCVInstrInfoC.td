@@ -300,12 +300,6 @@ def NotHasYAndCapMode
       AssemblerPredicate<(any_of (not FeatureStdExtY), (not FeatureCapMode)),
                          "NotHasYAndCapMode">;
 
-def NotHasZCheriPurecapAndCapMode
-    : Predicate<"!(Subtarget->hasZCheriPurecap() && Subtarget->hasCapMode())">,
-      AssemblerPredicate<
-        (any_of (not FeatureStdExtZCheriPureCap),(not FeatureCapMode)),
-        "NotHasZCheriPurecapAndCapMode">;
-
 let Predicates = [HasStdExtCOrZca] in {
 
 let hasSideEffects = 0, mayLoad = 0, mayStore = 0, Uses = [X2],
